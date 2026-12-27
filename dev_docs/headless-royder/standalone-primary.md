@@ -139,7 +139,7 @@ user's own temporary folder, `TMP` in the user's environment, which the sign-in 
 since an agent's process has `C:\Dev\AgentTMP`. To roll back, run the update with the previous package's folder.
 
 **The first update from an installation in `%LOCALAPPDATA%/DotNetAnalysisAndRefactoringMcp`,** from before
-2026-12-08, moves it to Royder's folder ("Royder's folders" in the airule `Fprojs/Royder/CLAUDE`). It copies the
+2026-12-08, moves it to Royder's folder ("Royder's folders" in the airule `Royder/CLAUDE`). It copies the
 settings to `%LOCALAPPDATA%/Royder/primary` and installs from there, with the tools folder there too. Once the previous
 primary and its private Rider have stopped, `tools/Move-RoyderOutOfItsOldFolder.ps1` renames the old folder aside and
 puts a junction to Royder's folder in its place, for the desktop Riders started before their host moved, which read the
@@ -193,7 +193,7 @@ Build a package on the new Rider, verify it with `tests/headless/verify_on_deman
 
 - A cold `tools/list` works immediately. File tools open a trusted main checkout or linked worktree on first use: of
   the solutions Git lists there, the one that fits the files best, as for open solutions (`SolutionFit`, under
-  "Multi-solution support within a Rider plugin cluster" in the airule `Fprojs/Royder/CLAUDE`). Use an absolute `.sln`
+  "Multi-solution support within a Rider plugin cluster" in the airule `Royder/CLAUDE`). Use an absolute `.sln`
   or `.slnx` in `solutionName` when solution discovery is ambiguous. Use `warm_worktree` with `solutionPath` to start it
   explicitly. Concurrent callers share one open. Tool calls, including edits, are dispatched once.
 - **The private Rider serves one solution per worktree** (`OpenOrOpeningSolution`). A call naming files and no solution
@@ -214,7 +214,7 @@ Build a package on the new Rider, verify it with `tests/headless/verify_on_deman
   entry in `.mcp.json`, raises it. cloyt-owner-rep kept the default (2026-11-24): "still opening, retry" tells an
   agent more than a long wait.
 - An edit is never answered as failed, or unanswered, while it can still land (since 2026-12-03; "An edit that
-  runs out of time" in the airule `Fprojs/Royder/CLAUDE`). The primary gives the tools what is left of its deadline in
+  runs out of time" in the airule `Royder/CLAUDE`). The primary gives the tools what is left of its deadline in
   the call's `_meta`, and they cancel an edit Rider hasn't begun by then, which never begins, and say so. An edit they
   haven't answered by the deadline Rider has begun: the answer says it may still land, and where: the files the call
   names, and any other it changes, such as those that use the symbol it renames. An edit tool's definition says it is

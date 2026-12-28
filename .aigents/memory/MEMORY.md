@@ -1,2 +1,0 @@
-- [Keep the sandbox Riders off when idle](keep-the-sandbox-riders-off-when-idle.md) — stop the sandbox and peer as soon as you are done; they hold gigabytes
-- [His JetBrains license is ours to use](magnus-jetbrains-license-is-ours-to-use.md) — run JetBrains tools under it without asking; never bypass a license check

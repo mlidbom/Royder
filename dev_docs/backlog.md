@@ -511,14 +511,6 @@ a header in its `.mcp.json`, which Claude Code sends with every request, if the 
   break a removal (`PrimaryRequests.ClosedByTheDeadline`). A primary change, for the next package. An install no
   longer drops sessions' tools: since 2026-11-28 the running primary hands the new one its port and its clients' MCP
   session (`dev_docs/headless-royder/standalone-primary.md`).
-- **`sandbox start` gave up on one solution while the sandbox ran another** (royder-agent-rep, 2026-11-26). Three
-  probe solutions in one folder, opened by switching: `Relative.slnx`, then `Plain.slnx`, opened. `Missing.slnx`, whose
-  solution settings inject a layer by a relative path that resolves under the settings file itself, didn't open:
-  twice `sandbox start` gave up after five minutes, with `Plain` still open. `sandbox status` showed a sandbox window
-  'Open Project' on every desktop, Magnus's screen included, gone a minute later. A cold start opened it at once. Not
-  known: whether that injection makes Rider ask something as it switches, or the switch fails at times. If it recurs,
-  capture the window while `sandbox start` waits:
-  `ClaudeTooling.exe window capture <png> --process <pid> --title "Open Project"`.
 - **A peer that registers on a dead peer's port, between a refused call and its removal, is removed too**
   (royder-codex-3, 2026-11-22). A refused connection removes every registration on the port (`PeerSolution.Call`),
   since nothing listens there. The window is under a millisecond, and a peer registers only once its solution has

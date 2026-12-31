@@ -12,7 +12,7 @@ namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
 ///   Rider writes its settings files when it exits, over whatever was written meanwhile, so these are written only
 ///   while the sandbox isn't running.<br/>
 ///   Rider's Git integration asks whether to add each file Rider creates in a Git repository to Git, such as the file
-///   a Roslyn quick-fix adds, in a modal dialog. On the sandbox's hidden desktop nobody answers it, and until it is
+///   a Roslyn quick-fix adds, in a modal dialog. On the sandbox's hesk nobody answers it, and until it is
 ///   answered Rider's frontend makes no file writable: every edit after it hung (2026-12-10). The standalone primary's
 ///   private Rider has no Git integration either.
 /// </remarks>

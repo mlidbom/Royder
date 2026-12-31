@@ -32,8 +32,8 @@ static class Program
                                                       program and closes Rider, holding the sandbox turn throughout;
                                                       --without-caches deletes ReSharper's caches before the start, as a
                                                       new profile, such as each update of the standalone primary's, has none
-                          sandbox status              Whether it runs, its windows on the desktop nobody sees, what its MCP
-                                                      server answers, and who holds the sandbox turn
+                          sandbox status              Whether it runs, on which hesk, a hidden desktop of Windows, its windows
+                                                      there, what its MCP server answers, and who holds the sandbox turn
                           sandbox install             Builds the working tree and puts it in the sandbox: only the tools,
                                                       served from the next call, unless the plugin changed (its host or its
                                                       frontend jar); then the plugin, restarting the sandbox if it runs
@@ -43,7 +43,7 @@ static class Program
                           peer start [<solution>]     Starts the second sandbox Rider, the first one's peer, opens the
                                                       solution, waits until the first's MCP server lists it indexed
                           peer stop                   Closes the peer
-                          peer status                 Whether the peer runs, its windows on the desktop nobody sees
+                          peer status                 Whether the peer runs, on which hesk, and its windows there
                           everyday deploy             Builds the working tree and deploys it to the everyday Riders: the
                                                       tools, which every one of them serves from its next call, and the
                                                       plugin if it changed, which takes effect when they restart. Refuses

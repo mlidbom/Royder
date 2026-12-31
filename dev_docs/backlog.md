@@ -1603,11 +1603,11 @@ Magnus, 2026-12-09, topic b7375a8876954e3baa78bcde50765b69: Cloyt is "NOT intend
 Eventually I want it to run on linux and macs", so Windows-specific code goes behind replaceable interfaces in cfprojs,
 and is avoided where it isn't needed. Royder's part (topic 56b7e081e45a40879b18a96b3b33535f): the standalone primary's
 job objects, port owners, file replacement, file identity, socket hand-over, http.sys port and sign-in task, and the
-development tools' hidden desktops and sandbox turn. tooling-with-magnus's census of every Windows call by concept,
-which has Royder's list, settles where the shared pieces live (its `cfprojs/OperatingSystems`, `WindowsFacilities`,
-`WindowsJobs` overlap ours). Then Royder's go behind the same interfaces. Running on Linux and macOS is a port after
-that: an implementation of each, and a Rider and machine to test on. The Rider plugin itself probably runs there
-already, unverified.
+development tools' sandbox turn. Their hidden desktops are the package Hesks' since 2026-12-31. tooling-with-magnus's
+census of every Windows call by concept, which has Royder's list, settles where the shared pieces live (its
+`cfprojs/OperatingSystems`, `WindowsFacilities`, `WindowsJobs` overlap ours). Then Royder's go behind the same
+interfaces. Running on Linux and macOS is a port after that: an implementation of each, and a Rider and machine to test
+on. The Rider plugin itself probably runs there already, unverified.
 
 ## Decided against
 

@@ -3,16 +3,16 @@ using System.Globalization;
 using System.Text.Json;
 using Compze.SystemBX;
 using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Plugin;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Desktops;
 using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.ToolCallRecords;
+using Hesks;
 
 namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
 
 /// <summary>
 ///   A second Rider, with settings, caches, plugins and logs of its own and the plugin's MCP server on a port of its
-///   own, <see cref="McpPort"/>, on a <see cref="HiddenDesktop"/>, where nobody sees its windows. Claude
-///   starts it, tests builds in it and stops it, without touching the <see cref="EverydayRider"/> that Magnus and every
-///   session work in.
+///   own, <see cref="McpPort"/>, on a hesk, a hidden desktop of Windows, so that its windows neither cover Magnus's nor
+///   take the focus from them. Claude starts it, tests builds in it and stops it, without touching the
+///   <see cref="EverydayRider"/> that Magnus and every session work in.
 /// </summary>
 /// <remarks>
 ///   Its folders are under <c>sandbox</c> in <see cref="RoyderFolder.InTheTemporaryFolder"/>, the temporary folder of
@@ -66,7 +66,7 @@ public sealed class SandboxRider
    /// <summary>
    ///   A second sandbox, with folders of its own beside the first's, which runs as the first one's peer: its MCP server
    ///   takes the next free port after <see cref="McpPort"/> and registers its solutions with the first's, which
-   ///   forwards their calls. It serves the first sandbox's <see cref="Tools"/>, and runs on the first one's hidden desktop.
+   ///   forwards their calls. It serves the first sandbox's <see cref="Tools"/>, and runs on a hesk of its own.
    /// </summary>
    /// <remarks>
    ///   Beside the first sandbox's folder, not in it: a solution in the first sandbox is then picked out by a segment of
@@ -150,7 +150,7 @@ public sealed class SandboxRider
    /// <summary>Whether a build of the plugin is installed in the sandbox: none in a sandbox that has never run in this temporary folder.</summary>
    public bool HasThePluginInstalled => File.Exists(Path.Combine(PluginsFolder, "DotNetAnalysisAndRefactoringMcp", "dotnet", "DotNetAnalysisAndRefactoringMcp.dll"));
 
-   public bool IsRunning => RunningProcess() is not null;
+   public bool IsRunning => FindRunningProcess() is not null;
 
    /// <summary>
    ///   Deletes ReSharper's caches in the sandbox, its solutions' and its shell's, such as its database of the assemblies
@@ -165,10 +165,10 @@ public sealed class SandboxRider
    }
 
    /// <summary>The sandbox's frontend process, unless it isn't running: everyday Riders run the same executable.</summary>
-   public int? ProcessId => RunningProcess()?.Id;
+   public int? ProcessId => FindRunningProcess()?.Id;
 
    /// <summary>
-   ///   Starts the sandbox on its <see cref="HiddenDesktop"/> unless it's running. Given a <paramref name="solution"/>, it opens it,
+   ///   Starts the sandbox on a hesk unless it's running. Given a <paramref name="solution"/>, it opens it,
    ///   and returns once the plugin's MCP server on <see cref="McpPort"/> answers with the solution loaded and indexed:
    ///   for <see cref="ThePeer"/>, the first sandbox's, which the peer's registers its solutions with.
    /// </summary>
@@ -180,29 +180,30 @@ public sealed class SandboxRider
    /// </remarks>
    public void Start(string? solution = null)
    {
-      using var desktop = TheDesktop();
       var settings = new SandboxRiderSettings(Path.Combine(_root, "config"));
-      if(solution is not null && RunningProcess() is not null && !settings.Trust(solution))
+      if(solution is not null && IsRunning && !settings.Trust(solution))
          Stop(); // Its settings are written only while it doesn't run; without trust, Rider waits on its "Trust and open?" dialog.
 
-      if(RunningProcess() is null)
+      var wasRunning = IsRunning;
+      if(!wasRunning)
       {
          settings.Write(solution is null ? [SolutionsFolder] : [SolutionsFolder, Path.GetDirectoryName(Path.GetFullPath(solution))!]);
          WriteTheFoldersFile();
          File.WriteAllLines(JvmOptionsFile, [$"-Xmx{HeapLimitInMegabytes}m"]);
-         var process = Launch(desktop, solution);
-         File.WriteAllText(ProcessFile, $"{process.Id};{process.StartTime.Ticks}");
-      } else if(solution is not null)
-      {
-         Launch(desktop, solution); // A second launch hands the solution to the running sandbox and exits.
+         using var borrowed = IHesk.Borrow(ProgramLifetime.Independent); // The sandbox runs on after the command that starts it.
+         using var process = Launch(borrowed, solution);
+         SandboxProcess.Store(ProcessFile, process, borrowed);
       }
 
-      var running = RunningProcess() ?? throw new InvalidOperationException($"{Name} exited while starting. See its logs in " + Path.Combine(_root, "log"));
-      // Until it shows a window, Rider may not be on the desktop yet, which closing this process's handle would end.
-      WaitUntil(() => desktop.Run(() => FramesOf(running).Count > 0), HowLongStartingMayTake, $"{Name} to show a window");
+      var running = FindRunningProcess() ?? throw ExitedWhileStarting();
+      using var hesk = running.OpenHeskUnlessExited() ?? throw ExitedWhileStarting();
+      if(wasRunning && solution is not null) Launch(hesk, solution).Dispose(); // A second launch hands the solution to the running sandbox and exits.
+      WaitUntil(() => hesk.Run(() => running.Frames().Count > 0), HowLongStartingMayTake, $"{Name} to show a window");
       if(solution is null || !HasThePluginInstalled) return;
 
       WaitUntil(() => TheMcpServerHasIndexed(solution), HowLongStartingMayTake, $"the MCP server on port {McpPort} to answer with {solution} loaded and indexed");
+
+      InvalidOperationException ExitedWhileStarting() => new($"{Name} exited while starting. See its logs in " + Path.Combine(_root, "log"));
    }
 
    /// <summary>
@@ -212,69 +213,61 @@ public sealed class SandboxRider
    /// </summary>
    public void Stop()
    {
-      var running = RunningProcess();
-      if(running is null) return;
-      if(!ClosedByItsWindows(running))
-      {
-         running.Kill(entireProcessTree: true);
-         WaitUntil(() => running.HasExited, HowLongDyingMayTake, $"{Name} to die");
-      }
-
+      if(FindRunningProcess() is not {} running) return;
+      End(running);
       File.Delete(ProcessFile);
    }
 
-   bool ClosedByItsWindows(Process running)
+   void End(SandboxProcess running)
    {
-      using var desktop = TheDesktop();
-      var closing = Stopwatch.StartNew();
-      while(closing.Elapsed < HowLongClosingMayTake)
+      try
       {
-         if(running.HasExited) return true;
-         desktop.Run(() =>
-         {
-            foreach(var window in FramesOf(running)) window.AskToClose();
-            return true;
-         });
-         if(running.WaitForExit(TimeSpan.FromSeconds(5))) return true;
+         using var hesk = running.OpenHeskUnlessExited();
+         if(hesk is null || running.CloseWindowsUntilExited(hesk, HowLongClosingMayTake)) return;
+         hesk.EndAllPrograms();
       }
-
-      return running.HasExited;
+      catch(HeskNotBorrowedException)
+      {
+         // The process that holds hesks open was ended: the sandbox still runs on its hesk, but nobody can open that.
+         if(!running.Kill(HowLongDyingMayTake)) throw new TimeoutException($"{Name} still runs {HowLongDyingMayTake} after it was killed.");
+      }
    }
 
    /// <summary>
-   ///   Whether the sandbox runs, its windows on its hidden desktop, and what its MCP server's health endpoint answers.
+   ///   Whether the sandbox runs, on which hesk, its windows there, and what its MCP server's health endpoint answers.
    /// </summary>
    public IReadOnlyList<string> Status()
    {
-      if(RunningProcess() is not {} running) return [$"{Name} isn't running."];
+      var running = FindRunningProcess();
+      using var hesk = running?.OpenHeskUnlessExited();
+      if(running is null || hesk is null) return [$"{Name} isn't running."];
 
-      using var desktop = TheDesktop();
       return
       [
-         $"{Name} runs as process {running.Id}, on the hidden desktop {desktop.Name}.",
-         .. desktop.Run(() => FramesOf(running).Select(it => "  window: " + it.Description).ToList()),
+         $"{Name} runs as process {running.Id}, on the hesk {hesk.Name}.",
+         .. hesk.Run(() => running.Frames().Select(it => "  window: " + it.Description).ToList()),
          "  MCP health: " + (HasThePluginInstalled ? TheMcpServersHealth() ?? "nothing listens on port " + McpPort : "the plugin isn't installed")
       ];
    }
 
-   /// <summary>
-   ///   The <see cref="HiddenDesktop"/> both sandboxes run on, created unless it exists, and held until the machine
-   ///   restarts: one for both, as their windows are told apart by their processes, and each desktop held is a keeper's
-   ///   process more.
-   /// </summary>
-   static HiddenDesktop TheDesktop() => HiddenDesktop.HeldUntilTheMachineRestarts("RoyderSandbox");
-
+   /// <summary>Starts Rider with the sandbox's folders and port on <paramref name="hesk"/>, opening the <paramref name="solution"/> if one is given.</summary>
    /// <remarks>
-   ///   The environment variables are set on this process, whose environment the started one inherits.
+   ///   Detached, with none of this process's console handles: started with them, Rider's output came out in the
+   ///   development tools', and a pipe their output went into stayed open as long as Rider ran. An agent's shell reads such
+   ///   a pipe, and waits until it closes.
    /// </remarks>
-   Process Launch(HiddenDesktop desktop, string? solution)
-   {
-      Environment.SetEnvironmentVariable("RIDER_PROPERTIES", Path.Combine(_root, "idea.properties"));
-      Environment.SetEnvironmentVariable("RIDER_VM_OPTIONS", JvmOptionsFile);
-      Environment.SetEnvironmentVariable("DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT", McpPort.ToString(CultureInfo.InvariantCulture));
-      Environment.SetEnvironmentVariable("DOTNET_ANALYSIS_AND_REFACTORING_MCP_TOOLS", Tools.Folder);
-      return desktop.Start(_rider.Launcher, solution is null ? [] : [solution]);
-   }
+   Process Launch(IHesk hesk, string? solution) =>
+      hesk.Start(new ProcessStartInfo(_rider.Launcher, solution is null ? [] : [solution])
+                 {
+                    StartDetached = true,
+                    Environment =
+                    {
+                       ["RIDER_PROPERTIES"] = Path.Combine(_root, "idea.properties"),
+                       ["RIDER_VM_OPTIONS"] = JvmOptionsFile,
+                       ["DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT"] = McpPort.ToString(CultureInfo.InvariantCulture),
+                       ["DOTNET_ANALYSIS_AND_REFACTORING_MCP_TOOLS"] = Tools.Folder
+                    }
+                 });
 
    void WriteTheFoldersFile()
    {
@@ -288,18 +281,7 @@ public sealed class SandboxRider
                          ]);
    }
 
-   /// <summary>The sandbox's frontend process, which owns its windows, unless it has exited.</summary>
-   Process? RunningProcess()
-   {
-      if(!File.Exists(ProcessFile)) return null;
-      var recorded = File.ReadAllText(ProcessFile).Split(';');
-      var process = Process.GetProcesses().FirstOrDefault(it => it.Id == int.Parse(recorded[0], CultureInfo.InvariantCulture));
-      return process is not null && process.StartTime.Ticks == long.Parse(recorded[1], CultureInfo.InvariantCulture) ? process : null;
-   }
-
-   /// <summary>The sandbox's windows apart from its splash screen, on the calling thread's desktop.</summary>
-   static IReadOnlyList<TopLevelWindow> FramesOf(Process process) =>
-      [.. TopLevelWindow.AllVisible().Where(it => it.ProcessId == process.Id && it.Title.Length > 0 && it.Title != "splash")];
+   SandboxProcess? FindRunningProcess() => SandboxProcess.FindRunning(ProcessFile);
 
    static bool TheMcpServerHasIndexed(string solution)
    {

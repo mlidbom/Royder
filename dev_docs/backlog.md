@@ -511,14 +511,6 @@ a header in its `.mcp.json`, which Claude Code sends with every request, if the 
   break a removal (`PrimaryRequests.ClosedByTheDeadline`). A primary change, for the next package. An install no
   longer drops sessions' tools: since 2026-11-28 the running primary hands the new one its port and its clients' MCP
   session (`dev_docs/headless-royder/standalone-primary.md`).
-- **`sandbox start` gave up on one solution while the sandbox ran another** (royder-agent-rep, 2026-11-26). Three
-  probe solutions in one folder, opened by switching: `Relative.slnx`, then `Plain.slnx`, opened. `Missing.slnx`, whose
-  solution settings inject a layer by a relative path that resolves under the settings file itself, didn't open:
-  twice `sandbox start` gave up after five minutes, with `Plain` still open. `sandbox status` showed a sandbox window
-  'Open Project' on every desktop, Magnus's screen included, gone a minute later. A cold start opened it at once. Not
-  known: whether that injection makes Rider ask something as it switches, or the switch fails at times. If it recurs,
-  capture the window while `sandbox start` waits:
-  `ClaudeTooling.exe window capture <png> --process <pid> --title "Open Project"`.
 - **A peer that registers on a dead peer's port, between a refused call and its removal, is removed too**
   (royder-codex-3, 2026-11-22). A refused connection removes every registration on the port (`PeerSolution.Call`),
   since nothing listens there. The window is under a millisecond, and a peer registers only once its solution has
@@ -1603,11 +1595,11 @@ Magnus, 2026-12-09, topic b7375a8876954e3baa78bcde50765b69: Cloyt is "NOT intend
 Eventually I want it to run on linux and macs", so Windows-specific code goes behind replaceable interfaces in cfprojs,
 and is avoided where it isn't needed. Royder's part (topic 56b7e081e45a40879b18a96b3b33535f): the standalone primary's
 job objects, port owners, file replacement, file identity, socket hand-over, http.sys port and sign-in task, and the
-development tools' hidden desktops and sandbox turn. tooling-with-magnus's census of every Windows call by concept,
-which has Royder's list, settles where the shared pieces live (its `cfprojs/OperatingSystems`, `WindowsFacilities`,
-`WindowsJobs` overlap ours). Then Royder's go behind the same interfaces. Running on Linux and macOS is a port after
-that: an implementation of each, and a Rider and machine to test on. The Rider plugin itself probably runs there
-already, unverified.
+development tools' sandbox turn. Their hidden desktops are the package Hesks' since 2026-12-31. tooling-with-magnus's
+census of every Windows call by concept, which has Royder's list, settles where the shared pieces live (its
+`cfprojs/OperatingSystems`, `WindowsFacilities`, `WindowsJobs` overlap ours). Then Royder's go behind the same
+interfaces. Running on Linux and macOS is a port after that: an implementation of each, and a Rider and machine to test
+on. The Rider plugin itself probably runs there already, unverified.
 
 ## Decided against
 

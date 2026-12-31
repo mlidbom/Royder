@@ -5,14 +5,15 @@ namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
 
 /// <summary>
 ///   The few settings the <see cref="SandboxRider"/> needs so that nothing waits for a human: it exits without asking
-///   for confirmation, it trusts the solutions it's given without the "Trust and open?" dialog, and it has no Git
-///   integration, which asks whether to add a file to Git.
+///   for confirmation, it opens another solution in place of the open one without the "Open Project" dialog, it trusts the
+///   solutions it's given without the "Trust and open?" dialog, and it has no Git integration, which asks whether to add
+///   a file to Git.
 /// </summary>
 /// <remarks>
 ///   Rider writes its settings files when it exits, over whatever was written meanwhile, so these are written only
 ///   while the sandbox isn't running.<br/>
 ///   Rider's Git integration asks whether to add each file Rider creates in a Git repository to Git, such as the file
-///   a Roslyn quick-fix adds, in a modal dialog. On the sandbox's hidden desktop nobody answers it, and until it is
+///   a Roslyn quick-fix adds, in a modal dialog. On the sandbox's hesk nobody answers it, and until it is
 ///   answered Rider's frontend makes no file writable: every edit after it hung (2026-12-10). The standalone primary's
 ///   private Rider has no Git integration either.
 /// </remarks>
@@ -30,10 +31,17 @@ sealed class SandboxRiderSettings
    public void Write(IReadOnlyList<string> trustedFolders)
    {
       Directory.CreateDirectory(_optionsFolder);
-      Update("ide.general.xml", "GeneralSettings", component => SetOption(component, "confirmExit", "false"));
+      Update("ide.general.xml", "GeneralSettings", component =>
+      {
+         SetOption(component, "confirmExit", "false");
+         SetOption(component, "confirmOpenNewProject2", InTheSameWindow);
+      });
       Update(TrustedPathsFile, "Trusted.Paths.Settings", component => TrustEverythingUnder(component, trustedFolders));
       Disable(GitIntegration);
    }
+
+   /// <summary>Rider's value for opening a solution in the window of the one that is open, which it closes.</summary>
+   const string InTheSameWindow = "1";
 
    /// <summary>The id of Rider's Git integration, the plugin that asks whether to add a file to Git.</summary>
    const string GitIntegration = "Git4Idea";

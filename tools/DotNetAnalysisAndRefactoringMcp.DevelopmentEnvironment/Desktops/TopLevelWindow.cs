@@ -7,8 +7,8 @@ namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Desktops;
 
 /// <summary>A window on a desktop that no other window owns, such as a Rider frame or a dialog of its own.</summary>
 /// <remarks>
-///   Windows lets a thread see and message only the windows of its own desktop: those of a <see cref="HiddenDesktop"/>
-///   are reached in <see cref="HiddenDesktop.Run{T}"/>.
+///   Windows lets a thread see and message only the windows of its own desktop: those on a hesk are
+///   reached in <see cref="Hesks.IHesk.Run{T}"/>.
 /// </remarks>
 sealed class TopLevelWindow
 {

@@ -192,7 +192,7 @@ public sealed class SandboxRider
          File.WriteAllLines(JvmOptionsFile, [$"-Xmx{HeapLimitInMegabytes}m"]);
          using var borrowed = IHesk.Borrow(ProgramLifetime.Independent); // The sandbox runs on after the command that starts it.
          using var process = Launch(borrowed, solution);
-         SandboxProcess.Store(ProcessFile, process, borrowed);
+         SandboxProcess.Store(ProcessFile, process);
       }
 
       var running = FindRunningProcess() ?? throw ExitedWhileStarting();

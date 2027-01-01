@@ -1,4 +1,4 @@
-<!-- By the Codex helper royder-codex-1, 2026-11-22: measured with the scripts beside this file, in a scratch copy of them in its Temp folder. Kept as it was written, except that its links to the evidence are plain paths: the evidence, 643 MB under cases/, was not kept, and a new run writes the same paths. What later runs disprove is noted in dev_docs/backlog.md. -->
+<!-- By the Codex helper royder-codex-1, 2026-11-22: measured with the scripts beside this file, in a scratch copy of them in its Temp folder. Kept as it was written, except that its links to the evidence are plain paths: the evidence, 643 MB under cases/, was not kept, and a new run writes the same paths. What later runs found is in experiments/HeadlessHost/README.md. -->
 
 # What an open HeadlessHost does to a Git worktree on Windows
 

@@ -12,7 +12,7 @@ check reads it: sharing it with writers. Each read also notes whether IntelliJ's
   got;
 - the answers that warned that the file doesn't hold the edit's result.
 
-    dotnet run --project tools/DotNetAnalysisAndRefactoringMcp.DevelopmentTools -- sandbox run <copy.slnx> python tests/live_save_window.py --solution <copy.slnx> --folder <project-folder>
+    dotnet run --project tools/Royder.DevelopmentTools -- sandbox run <copy.slnx> python tests/live_save_window.py --solution <copy.slnx> --folder <project-folder>
 
 With --deny-writers, each read also opens the file as File.ReadAllText does, sharing it only with readers, and records
 when that fails because a writer holds the file. Such a read makes Rider's own save fail when it comes as the save

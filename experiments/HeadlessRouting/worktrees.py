@@ -7,7 +7,7 @@ import subprocess
 
 
 ROOT = Path(__file__).resolve().parents[2]
-PROJECT = Path("tools/DotNetAnalysisAndRefactoringMcp.DevelopmentTools")
+PROJECT = Path("tools/Royder.DevelopmentTools")
 SOURCE = PROJECT / "RoutingProbe.cs"
 IMPORT = "using RoutingFixture.Dependencies;"
 

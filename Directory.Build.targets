@@ -3,7 +3,7 @@
         obj\<configuration>\<target framework>\warnings-of-the-last-compile.sarif. MSBuild reports a sproj's warnings only in
         a build that compiles it, so a build in which a sproj is up to date says nothing of the warnings its code holds:
         the development tools read these files for the sprojs a build didn't compile
-        (tools/DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment/Warnings). Every build writes them, Rider's too, so
+        (tools/Royder.DevelopmentEnvironment/Warnings). Every build writes them, Rider's too, so
         each tells of the last compile, whoever ran it. In SARIF 1.0, which describes only the rules a compile reported:
         2.1 describes every rule of every analyzer. Taken from Cloyt's build. In
         .targets, where the intermediate output path is known. -->
@@ -14,7 +14,7 @@
         an assembly's informational version and into the Source Link file of its PDB, both inputs of the compile: after an
         empty commit, 10 of the solution's 11 sprojs compiled again. The tools keep it, as it is the only record of the
         commit that a deployed tools build was built from. (Magnus's go, 2026-12-23.) -->
-   <PropertyGroup Condition="'$(MSBuildProjectName)' != 'DotNetAnalysisAndRefactoringMcp.Tools'">
+   <PropertyGroup Condition="'$(MSBuildProjectName)' != 'Royder.Tools'">
       <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
       <EnableSourceLink>false</EnableSourceLink>
    </PropertyGroup>

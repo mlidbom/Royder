@@ -11,7 +11,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 
 
 REPOSITORY = Path(__file__).resolve().parents[2]
-SHELL = REPOSITORY / "src/DotNetAnalysisAndRefactoringMcp/McpShellComponent.cs"
+SHELL = REPOSITORY / "src/Royder.Host/McpShellComponent.cs"
 SERVING = "DotNetAnalysisAndRefactoringMcp.Serving"
 PORTS = {"rider": 23751, "headless": 23900}
 LOCAL_HTTP = build_opener(ProxyHandler({}))

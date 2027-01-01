@@ -62,7 +62,7 @@ public sealed class InstalledPlugin
 
    bool HasTheHostOf(PluginBuild build)
    {
-      var installed = Path.Combine(_pluginFolder, "dotnet", "DotNetAnalysisAndRefactoringMcp.dll");
+      var installed = Path.Combine(_pluginFolder, "dotnet", "Royder.Host.dll");
       return File.Exists(installed) && PluginBuild.IdentityOf(installed) == build.HostIdentity;
    }
 

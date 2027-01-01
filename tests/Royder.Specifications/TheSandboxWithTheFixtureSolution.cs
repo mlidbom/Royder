@@ -11,7 +11,7 @@ namespace DotNetAnalysisAndRefactoringMcp.Specifications;
 
 /// <summary>
 ///   The sandbox Rider running this working tree's build of the plugin, with a fresh copy of the fixture solution
-///   (<c>tests/DotNetAnalysisAndRefactoringMcp.FixtureSolution</c>) open and indexed. Every specification calls the
+///   (<c>tests/Royder.FixtureSolution</c>) open and indexed. Every specification calls the
 ///   plugin's tools there, through <see cref="McpServer"/>.
 /// </summary>
 /// <remarks>
@@ -29,7 +29,7 @@ public sealed class TheSandboxWithTheFixtureSolution : IDisposable
    ///   The fixture solution's name, its folder's and its solution file's, prefixed with the plugin's, so that a Rider
    ///   with it open, and the solution's name in the tools' answers, don't read as another project's fixture solution.
    /// </summary>
-   public const string SolutionName = "DotNetAnalysisAndRefactoringMcp.FixtureSolution";
+   public const string SolutionName = "Royder.FixtureSolution";
 
    /// <summary>The fixture solution's solution file, at the root of its folder.</summary>
    public const string SolutionFile = SolutionName + ".slnx";

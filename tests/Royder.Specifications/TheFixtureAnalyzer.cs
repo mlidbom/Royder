@@ -4,7 +4,7 @@ using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
 namespace DotNetAnalysisAndRefactoringMcp.Specifications;
 
 /// <summary>
-///   The Shapes.Drawing project's Roslyn analyzer, built from <c>tests/DotNetAnalysisAndRefactoringMcp.FixtureAnalyzer</c>,
+///   The Shapes.Drawing project's Roslyn analyzer, built from <c>tests/Royder.FixtureAnalyzer</c>,
 ///   with its quick-fixes: a class whose name begins with <c>Lonely</c> gets a fix that adds its companion class in a file
 ///   of its own, and one whose name begins with <c>Redundant</c> a fix that removes its file. The fixture solution
 ///   declares neither: a specification writes the class it needs.
@@ -12,10 +12,10 @@ namespace DotNetAnalysisAndRefactoringMcp.Specifications;
 static class TheFixtureAnalyzer
 {
    /// <summary>Its DLL, which the specifications' output folder has, as they reference its project.</summary>
-   public const string AssemblyFileName = "DotNetAnalysisAndRefactoringMcp.FixtureAnalyzer.dll";
+   public const string AssemblyFileName = "Royder.FixtureAnalyzer.dll";
 
-   /// <summary>The DLL of its quick-fixes, built from <c>tests/DotNetAnalysisAndRefactoringMcp.FixtureAnalyzer.CodeFixes</c>.</summary>
-   public const string CodeFixesAssemblyFileName = "DotNetAnalysisAndRefactoringMcp.FixtureAnalyzer.CodeFixes.dll";
+   /// <summary>The DLL of its quick-fixes, built from <c>tests/Royder.FixtureAnalyzer.CodeFixes</c>.</summary>
+   public const string CodeFixesAssemblyFileName = "Royder.FixtureAnalyzer.CodeFixes.dll";
 
    /// <summary>The text of the quick-fix that adds the companion of the class <paramref name="lonelyClass" />.</summary>
    public static string AddTheCompanionOf(string lonelyClass) => $"Add the class '{lonelyClass}Companion' in a file of its own";

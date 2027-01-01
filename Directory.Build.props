@@ -8,7 +8,7 @@
       <!-- Every analyzer rule .NET has, at its recommended severity: the strictest level, as Compze and Cloyt build at
            (Magnus, 2026-12-08). The rules turned off, each with why, are in .editorconfig. A warning is no error: work in
            progress builds and runs with warnings, and `everyday deploy` and the `warnings` command of the development tools
-           refuse any (tools/DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment/Warnings). Errors on warnings push
+           refuse any (tools/Royder.DevelopmentEnvironment/Warnings). Errors on warnings push
            whoever wants a build through towards the quickest way of silencing them. -->
       <AnalysisLevel>latest-all</AnalysisLevel>
       <!-- The SDK runs its analyzers by default only for .NET 5 and later: the plugin's net472 and the fixture's source

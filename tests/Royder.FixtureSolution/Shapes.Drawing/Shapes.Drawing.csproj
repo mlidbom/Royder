@@ -19,11 +19,11 @@
     <Compile Include="AfterMove\Poster.cs" Condition="Exists('AfterMove\Poster.cs')" />
   </ItemGroup>
 
-  <!-- Built from tests/DotNetAnalysisAndRefactoringMcp.FixtureAnalyzer and its .CodeFixes, and put here in each copy of
+  <!-- Built from tests/Royder.FixtureAnalyzer and its .CodeFixes, and put here in each copy of
        the solution. -->
   <ItemGroup>
-    <Analyzer Include="..\Analyzers\DotNetAnalysisAndRefactoringMcp.FixtureAnalyzer.dll" />
-    <Analyzer Include="..\Analyzers\DotNetAnalysisAndRefactoringMcp.FixtureAnalyzer.CodeFixes.dll" />
+    <Analyzer Include="..\Analyzers\Royder.FixtureAnalyzer.dll" />
+    <Analyzer Include="..\Analyzers\Royder.FixtureAnalyzer.CodeFixes.dll" />
   </ItemGroup>
 
 </Project>

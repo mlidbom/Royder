@@ -26,9 +26,9 @@
     <None Include="Examples\**\*.cs" />
   </ItemGroup>
 
-  <!-- Built from tests/DotNetAnalysisAndRefactoringMcp.FixtureSourceGenerator, and put here in each copy of the solution. -->
+  <!-- Built from tests/Royder.FixtureSourceGenerator, and put here in each copy of the solution. -->
   <ItemGroup>
-    <Analyzer Include="..\Analyzers\DotNetAnalysisAndRefactoringMcp.FixtureSourceGenerator.dll" />
+    <Analyzer Include="..\Analyzers\Royder.FixtureSourceGenerator.dll" />
   </ItemGroup>
 
 </Project>

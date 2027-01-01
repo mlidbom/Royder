@@ -12,7 +12,7 @@ plugin does it itself.
 - **The host**, `src/DotNetAnalysisAndRefactoringMcp`, is what Rider loads as the plugin: only what has to outlive a
   tools build, or what ReSharper holds on to (see "The minimal host" below), the interfaces the tools implement, and
   the loader (`Swapping/`). It changes rarely, and a change to it still needs a restart.
-- **The tools**, `src/DotNetAnalysisAndRefactoringMcp.Tools`, are everything that answers a request: the MCP protocol,
+- **The tools**, `src/Royder.Tools`, are everything that answers a request: the MCP protocol,
   the routing to solutions and peers, a call's flow, the tools themselves. The host loads a build of them into a
   collectible `AssemblyLoadContext`, and swaps it for a newer one between calls. Every Rider on the machine picks a new
   build up at its next call, with no restart.

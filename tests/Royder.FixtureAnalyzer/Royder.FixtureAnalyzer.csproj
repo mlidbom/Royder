@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    The fixture solution's Roslyn analyzer, whose quick-fixes are in DotNetAnalysisAndRefactoringMcp.FixtureAnalyzer.CodeFixes:
+    The fixture solution's Roslyn analyzer, whose quick-fixes are in Royder.FixtureAnalyzer.CodeFixes:
     for the specifications of what Royder answers about a Roslyn fix that adds a file or removes one. It is not in the
     fixture solution, for the reasons the source generator isn't (FixtureSourceGenerator.csproj). The specifications
     reference it for its DLL, which every copy of the fixture solution gets, and which the copy's Shapes.Drawing project

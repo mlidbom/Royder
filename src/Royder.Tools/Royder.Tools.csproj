@@ -8,7 +8,7 @@
     <TargetFramework>net472</TargetFramework>
     <LangVersion>14</LangVersion>
     <RootNamespace>DotNetAnalysisAndRefactoringMcp</RootNamespace>
-    <AssemblyName>DotNetAnalysisAndRefactoringMcp.Tools</AssemblyName>
+    <AssemblyName>Royder.Tools</AssemblyName>
     <!--
       MSB3277 for System.Threading.Tasks.Extensions: the ReSharper SDK 2026.3.0 pins its package at exactly 4.5.4
       (assembly 4.2.0.1), while some of its own assemblies were built against 4.6.0 (4.2.1.0). A conflict inside the
@@ -36,6 +36,6 @@
 
   <ItemGroup>
     <!-- The host is in Rider's default load context already; the tools use that copy. -->
-    <ProjectReference Include="..\DotNetAnalysisAndRefactoringMcp\DotNetAnalysisAndRefactoringMcp.csproj" Private="false" />
+    <ProjectReference Include="..\Royder.Host\Royder.Host.csproj" Private="false" />
   </ItemGroup>
 </Project>

@@ -35,7 +35,7 @@ $installedSettings = Get-InstalledPrimarySettings
 
 function New-Package {
    # No warning reaches an installed primary, as none reaches the everyday Riders (Directory.Build.props).
-   dotnet run --project (Join-Path $PSScriptRoot 'DotNetAnalysisAndRefactoringMcp.DevelopmentTools') -- warnings --counts
+   dotnet run --project (Join-Path $PSScriptRoot 'Royder.DevelopmentTools') -- warnings --counts
    if ($LASTEXITCODE) { throw 'The solution has warnings, which no package takes along: `warnings` of the development tools tells them.' }
    & "$PSScriptRoot/Test-RoyderPrimaryWithoutRider.ps1" -Settings $installedSettings
    & "$PSScriptRoot/Build-HeadlessRoyder.ps1" -OutputDirectory $package

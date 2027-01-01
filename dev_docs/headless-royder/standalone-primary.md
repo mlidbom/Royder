@@ -467,7 +467,7 @@ installation as it was before 2026-12-08 and checks the move into Royder's folde
 pwsh tests/headless/verify_update.ps1 -Packages <old package>, <new package>, <new package>, <old package> -OldLayout -OpenAProject
 ~~~
 
-The ordinary Rider regression suite is `dotnet test tests/DotNetAnalysisAndRefactoringMcp.Specifications`.
+The ordinary Rider regression suite is `dotnet test tests/Royder.Specifications`.
 With an ordinary Rider running, `tests/headless/verify_ordinary_routing.py` compares the two endpoints'
 solution lists and JSON declarations for a specified solution and symbol. `tests/headless/verify_source_generator_readiness.py`
 checks, with the installed Rider, that `/health` reports source generators' readiness on a cold open, and

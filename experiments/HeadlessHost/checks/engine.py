@@ -76,13 +76,13 @@ class LiveEngine:
             artifacts = HERE / "obj/package-build/bin"
             def built_hash(name):
                 return hashlib.sha256((artifacts / name / "debug" / (name + ".dll")).read_bytes()).hexdigest()
-            host_hash = built_hash("DotNetAnalysisAndRefactoringMcp")
-            tools_hash = built_hash("DotNetAnalysisAndRefactoringMcp.Tools")
+            host_hash = built_hash("Royder.Host")
+            tools_hash = built_hash("Royder.Tools")
             selected = registered["tools"]
             assert (selected["host"], selected["build"]) == (host_hash, "live"), selected
             folder = self.cache / "tools" / host_hash / tools_hash
             assert Path(selected["folder"]) == folder, selected
-            loaded_dll = folder / selected["build"] / "DotNetAnalysisAndRefactoringMcp.Tools.dll"
+            loaded_dll = folder / selected["build"] / "Royder.Tools.dll"
             assert hashlib.sha256(loaded_dll.read_bytes()).hexdigest() == tools_hash, selected
             self.require_solution(HEADLESS_PORT)
         except BaseException:

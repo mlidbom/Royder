@@ -13,7 +13,7 @@ namespace DotNetAnalysisAndRefactoringMcp.DevelopmentTools;
 static class Program
 {
    const string Usage = """
-                        Usage: dotnet run --project tools/DotNetAnalysisAndRefactoringMcp.DevelopmentTools -- <command>
+                        Usage: dotnet run --project tools/Royder.DevelopmentTools -- <command>
 
                           sandbox start [<solution>] [--for <time>]
                                                       Starts the sandbox Rider, opens the solution, waits until its MCP server

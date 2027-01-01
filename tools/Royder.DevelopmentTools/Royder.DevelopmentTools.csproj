@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment\DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.csproj" />
+    <ProjectReference Include="..\Royder.DevelopmentEnvironment\Royder.DevelopmentEnvironment.csproj" />
   </ItemGroup>
 
 </Project>

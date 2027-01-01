@@ -9,7 +9,7 @@ from .engine import HERE, ROOT
 
 
 FIXTURE_PROJECT = HERE / "checks/fixture/LiveProbe.csproj"
-DEVELOPMENT_ENVIRONMENT = ROOT / "tools/DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment"
+DEVELOPMENT_ENVIRONMENT = ROOT / "tools/Royder.DevelopmentEnvironment"
 PAIRED_PROJECT = DEVELOPMENT_ENVIRONMENT / (DEVELOPMENT_ENVIRONMENT.name + ".csproj")
 TYPE = "LiveRoyderProbeSubject"
 AFTER = "LiveRoyderProbeChanged"

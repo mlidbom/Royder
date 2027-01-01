@@ -22,14 +22,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\tools\DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment\DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.csproj" />
+    <ProjectReference Include="..\..\tools\Royder.DevelopmentEnvironment\Royder.DevelopmentEnvironment.csproj" />
     <!-- For its DLL in the output folder, which every copy of the fixture solution gets as its source generator. -->
-    <ProjectReference Include="..\DotNetAnalysisAndRefactoringMcp.FixtureSourceGenerator\DotNetAnalysisAndRefactoringMcp.FixtureSourceGenerator.csproj" />
+    <ProjectReference Include="..\Royder.FixtureSourceGenerator\Royder.FixtureSourceGenerator.csproj" />
     <!-- For their DLLs too, which every copy of the fixture solution gets as its Roslyn analyzer and its quick-fixes. -->
-    <ProjectReference Include="..\DotNetAnalysisAndRefactoringMcp.FixtureAnalyzer\DotNetAnalysisAndRefactoringMcp.FixtureAnalyzer.csproj" />
-    <ProjectReference Include="..\DotNetAnalysisAndRefactoringMcp.FixtureAnalyzer.CodeFixes\DotNetAnalysisAndRefactoringMcp.FixtureAnalyzer.CodeFixes.csproj" />
+    <ProjectReference Include="..\Royder.FixtureAnalyzer\Royder.FixtureAnalyzer.csproj" />
+    <ProjectReference Include="..\Royder.FixtureAnalyzer.CodeFixes\Royder.FixtureAnalyzer.CodeFixes.csproj" />
     <!-- A compiled C# 14 extension block. Only its DLL is referenced in the fixture solution. -->
-    <ProjectReference Include="..\DotNetAnalysisAndRefactoringMcp.FixtureSolution\Glazes\Glazes.csproj" />
+    <ProjectReference Include="..\Royder.FixtureSolution\Glazes\Glazes.csproj" />
   </ItemGroup>
 
 </Project>

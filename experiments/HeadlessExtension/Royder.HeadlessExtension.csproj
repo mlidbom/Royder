@@ -5,7 +5,7 @@
     <Description>Checks the lifetime of Royder inside InspectCode.</Description>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <RoyderHostAssembly Condition="'$(RoyderHostAssembly)' == ''">../../src/DotNetAnalysisAndRefactoringMcp/bin/$(Configuration)/net472/DotNetAnalysisAndRefactoringMcp.dll</RoyderHostAssembly>
+    <RoyderHostAssembly Condition="'$(RoyderHostAssembly)' == ''">../../src/Royder.Host/bin/$(Configuration)/net472/Royder.Host.dll</RoyderHostAssembly>
     <!-- InspectCode reads DotFiles. NuGet's lib/ref layout checks apply to library packages. -->
     <NoWarn>$(NoWarn);NU5100;NU5128</NoWarn>
   </PropertyGroup>

@@ -19,8 +19,9 @@ foreach ($folder in 'feed', 'local', 'roaming', 'temp', 'caches', 'logs', "tools
 }
 Write-Host "Evidence directory: $scratch"
 
-$hostName = 'DotNetAnalysisAndRefactoringMcp'
-$toolsName = "$hostName.Tools"
+$pluginFolderName = 'DotNetAnalysisAndRefactoringMcp' # the plugin's folder in a Rider, which has another name than the host's assembly in it
+$hostName = 'Royder.Host'
+$toolsName = 'Royder.Tools'
 function Get-RiderToolsForWorktree {
    $health = Invoke-RestMethod 'http://127.0.0.1:23751/health' -TimeoutSec 10 -NoProxy
    $matching = @($health.solutions | Where-Object path -eq $solution)
@@ -30,7 +31,7 @@ function Get-RiderToolsForWorktree {
 
 if ($CompareReadTools -or $SettingsExperiment) {
    $riderTools = Get-RiderToolsForWorktree
-   $hostAssembly = Get-ChildItem "$env:APPDATA/JetBrains/Rider*/plugins/$hostName/dotnet/$hostName.dll" -File |
+   $hostAssembly = Get-ChildItem "$env:APPDATA/JetBrains/Rider*/plugins/$pluginFolderName/dotnet/$hostName.dll" -File |
       Where-Object { (Get-FileHash -LiteralPath $_.FullName).Hash -eq $riderTools.host } |
       Select-Object -First 1 -ExpandProperty FullName
    if (!$hostAssembly) { throw "No installed host matches Rider's running host $($riderTools.host)." }

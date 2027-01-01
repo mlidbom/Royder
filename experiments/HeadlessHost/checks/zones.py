@@ -15,7 +15,7 @@ def check_zones(engine):
     if any(zone["running"] != (zone["zone"] in helpers["zones"]) for zone in targets):
         raise RuntimeError(f"The zone report disagrees with the composed shell: {targets}")
     source = engine.call("get_symbol_source", symbolName="Newtonsoft.Json.JsonReaderException", kind="type")
-    result = engine.call("get_diagnostics", filePath=str(ROOT / "src/DotNetAnalysisAndRefactoringMcp/McpShellComponent.cs"),
+    result = engine.call("get_diagnostics", filePath=str(ROOT / "src/Royder.Host/McpShellComponent.cs"),
                          minSeverity="hint")
     diagnostics = json.loads(result)["diagnostics"]
     engine.observe("zone outcomes", {

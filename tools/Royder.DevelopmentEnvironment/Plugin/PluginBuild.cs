@@ -11,8 +11,8 @@ namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Plugin;
 /// </summary>
 public sealed class PluginBuild
 {
-   const string Host = "DotNetAnalysisAndRefactoringMcp";
-   const string Tools = "DotNetAnalysisAndRefactoringMcp.Tools";
+   const string Host = "Royder.Host";
+   const string Tools = "Royder.Tools";
 
    readonly string _frontendJar;
 

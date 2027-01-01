@@ -34,5 +34,5 @@ public static class McpToolsEntryPoint
    public const string TypeName = "DotNetAnalysisAndRefactoringMcp.Tools.ToolsEntryPoint";
 
    /// <summary>The tools assembly's file name, in every build folder.</summary>
-   public const string AssemblyFileName = "DotNetAnalysisAndRefactoringMcp.Tools.dll";
+   public const string AssemblyFileName = "Royder.Tools.dll";
 }

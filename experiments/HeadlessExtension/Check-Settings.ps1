@@ -7,7 +7,7 @@ $root = Join-Path ([IO.Path]::GetTempPath()) "royder-headless/$(Split-Path $repo
 $id = [guid]::NewGuid().ToString('N')
 $experiment = [IO.Directory]::CreateDirectory("$root/settings-$id").FullName
 $fixture = [IO.Directory]::CreateDirectory("$experiment/source").FullName
-$projectFolder = Join-Path $repository "tools/DotNetAnalysisAndRefactoringMcp.DevelopmentTools/SettingsProbe$id"
+$projectFolder = Join-Path $repository "tools/Royder.DevelopmentTools/SettingsProbe$id"
 Write-Host "Settings evidence: $experiment"
 python -B "$PSScriptRoot/settings_probe.py" prepare $experiment $projectFolder
 if ($LASTEXITCODE -ne 0) { throw 'Could not prepare the settings probes.' }

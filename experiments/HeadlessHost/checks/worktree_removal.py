@@ -16,7 +16,7 @@ import psutil
 from .engine import CACHE, HEADLESS_PORT, HERE, ROOT, LiveEngine, request
 
 
-FIXTURE = Path("tests/DotNetAnalysisAndRefactoringMcp.FixtureSolution")
+FIXTURE = Path("tests/Royder.FixtureSolution")
 SOLUTION_FILE = FIXTURE.name + ".slnx"
 PATCHER = "Royder.Headless.RoslynPatcher.HeadlessSolutionProcessStartInfoPatcher"
 

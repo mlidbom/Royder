@@ -4,7 +4,7 @@ using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Processes;
 namespace DotNetAnalysisAndRefactoringMcp.Specifications;
 
 /// <summary>
-///   A copy of the fixture solution (<c>tests/DotNetAnalysisAndRefactoringMcp.FixtureSolution</c>), which a sandbox Rider
+///   A copy of the fixture solution (<c>tests/Royder.FixtureSolution</c>), which a sandbox Rider
 ///   opens: the specifications change their copy, never the original. It is a git repository whose one commit is the
 ///   copy: what a specification changes there is then changed since <c>HEAD</c>, as the tools that take
 ///   <c>changedSince</c> see it.

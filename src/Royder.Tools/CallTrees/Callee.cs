@@ -63,7 +63,7 @@ public sealed class Callee : IEquatable<Callee>
       {
          switch(parent)
          {
-            case ILocalFunctionDeclaration { DeclaredElement: ILocalFunction function }:
+            case ILocalFunctionDeclaration { DeclaredElement: { } function }:
                return OfLocalFunction(function);
             case IAccessorDeclaration { DeclaredElement: { OwnerMember: IProperty property } accessor }:
                return OfProperty(property, accessor.Kind == AccessorKind.GETTER ? Accessors.Get : Accessors.Set);

@@ -57,7 +57,7 @@ public class ApplyQuickFixTool : IMcpAsyncTool, IMcpEditTool
       throw new InvalidOperationException("Use the asynchronous tool dispatcher.");
 
    public Task<object> ExecuteAsync(JObject arguments, McpToolExecution execution) =>
-      execution.ReadThenMain<object>(scope =>
+      execution.ReadThenMain(scope =>
       {
          var result = Prepare(arguments, execution.Lifetime);
 
@@ -101,7 +101,7 @@ public class ApplyQuickFixTool : IMcpAsyncTool, IMcpEditTool
                      .ToList<object>();
 
       // ----- choose which fix to apply -----
-      Candidate chosen = null;
+      Candidate chosen;
 
       if(!string.IsNullOrEmpty(fixId))
       {
@@ -150,7 +150,7 @@ public class ApplyQuickFixTool : IMcpAsyncTool, IMcpEditTool
       }
 
       // ----- apply the chosen fix -----
-      Func<object> apply = () => ApplyFix(chosen, document, filePath, available, lifetime);
+      Func<object> apply = () => ApplyFix(chosen, document, filePath, lifetime);
 
       return apply;
    }
@@ -185,7 +185,7 @@ public class ApplyQuickFixTool : IMcpAsyncTool, IMcpEditTool
 
          var highlightingId = highlightingInfo.Highlighting.GetType().Name;
          var fixInstances = unreadable.Read(() => $"the quick-fixes of {highlightingId}",
-                                            () => quickFixTable.EnumerateAvailableQuickFixes(highlightingInfo)?.ToList());
+                                            () => quickFixTable.EnumerateAvailableQuickFixes(highlightingInfo).ToList());
          if(fixInstances == null) continue;
 
          foreach(var fixInstance in fixInstances)
@@ -199,7 +199,7 @@ public class ApplyQuickFixTool : IMcpAsyncTool, IMcpEditTool
             // interface method. QuickFixInstance.CreateActionInstances is an unstable internal API
             // whose signature differs across Rider builds; CreateBulbItems yields the same
             // IntentionAction items it wraps.
-            var bulbItems = unreadable.Read(() => $"the bulb items of {fixTypeName}", () => fixInstance.QuickFix.CreateBulbItems()?.ToList());
+            var bulbItems = unreadable.Read(() => $"the bulb items of {fixTypeName}", () => fixInstance.QuickFix.CreateBulbItems().ToList());
             if(bulbItems == null) continue;
 
             foreach(var bulbItem in bulbItems)
@@ -232,7 +232,6 @@ public class ApplyQuickFixTool : IMcpAsyncTool, IMcpEditTool
       Candidate chosen,
       IDocument document,
       string filePath,
-      List<object> available,
       Lifetime lifetime)
    {
       // Reuse an already-open text control for this document if there is one; otherwise create a synthetic,
@@ -250,19 +249,8 @@ public class ApplyQuickFixTool : IMcpAsyncTool, IMcpEditTool
          {
             syntheticLifetime = Lifetime.Define(_solution.GetSolutionLifetimes().MaximumLifetime, "Royder.ApplyQuickFix");
             textControl = _solution.GetComponent<ITextControlManager>().CreateTextControl(syntheticLifetime.Lifetime, document);
-            usedSyntheticControl = textControl != null;
+            usedSyntheticControl = true;
          }
-
-         if(textControl == null)
-            return new
-                   {
-                      applied = false,
-                      fixId = chosen.FixTypeName,
-                      text = chosen.Text,
-                      file = filePath,
-                      reason = "requires interactive editor / not supported headless: no text control available",
-                      available
-                   };
 
          // The bulb action owns its write transactions. It can change other files than the one it was found in, and add
          // or remove files.
@@ -301,7 +289,7 @@ public class ApplyQuickFixTool : IMcpAsyncTool, IMcpEditTool
 
    /// <summary>The intention's rich text, as the bulb menu shows it, or else the bulb action's.</summary>
    static string TextOf(IntentionAction intentionAction, IBulbAction bulbAction) =>
-      intentionAction.RichText?.Text is { Length: > 0 } rich ? rich : bulbAction.Text;
+      intentionAction.RichText.Text is { Length: > 0 } rich ? rich : bulbAction.Text;
 
    class Candidate
    {

@@ -62,8 +62,11 @@ public static class JsonOf
    public static string Indented(JToken json)
    {
       var text = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
-      using(var writer = new JsonTextWriter(text) { Formatting = Formatting.Indented })
+      using(var writer = new JsonTextWriter(text))
+      {
+         writer.Formatting = Formatting.Indented;
          json.WriteTo(writer);
+      }
       return text.ToString();
    }
 

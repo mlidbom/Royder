@@ -58,7 +58,7 @@ public class GetSymbolSourceTool : IMcpAlwaysLoadedTool
       var allDeclarations = arguments["allDeclarations"]?.Value<bool>() ?? false;
       var overloads = Overloads.Of(declaredElement);
       var members = allDeclarations ? overloads : [declaredElement];
-      var sources = members.SelectMany(member => MainDeclaration.InOrder(member).Select(it => DeclarationSource.Of(member, it)).OfType<DeclarationSource>())
+      var sources = members.SelectMany(member => MainDeclaration.InOrder(member).Select(it => DeclarationSource.Of(member, it)).Where(it => it != null))
                            .Take(allDeclarations ? int.MaxValue : 1)
                            .ToList();
 

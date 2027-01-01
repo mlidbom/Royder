@@ -184,20 +184,17 @@ public class FlowTool : IMcpTool
 
       // Expression body (=> expr) — extract from declaration text
       var declText = decl.GetText();
-      if(declText != null)
+      var arrowIdx = declText.IndexOf("=>", StringComparison.Ordinal);
+      if(arrowIdx >= 0)
       {
-         var arrowIdx = declText.IndexOf("=>", StringComparison.Ordinal);
-         if(arrowIdx >= 0)
-         {
-            var exprText = declText.Substring(arrowIdx + 2).TrimEnd(';', ' ', '\n', '\r', '\t').Trim();
-            sb.Append(indent).Append("  → ").Append(Compact(exprText)).Append('\n');
+         var exprText = declText.Substring(arrowIdx + 2).TrimEnd(';', ' ', '\n', '\r', '\t').Trim();
+         sb.Append(indent).Append("  → ").Append(Compact(exprText)).Append('\n');
 
-            // Try to inline any invocations in the expression body
-            var invocation = FindFirst<IInvocationExpression>(decl);
-            if(invocation != null && depth > 1)
-               TryInlineInvocation(invocation, depth - 1, includeErrorPaths, sb, indent + "    ");
-            return;
-         }
+         // Try to inline any invocations in the expression body
+         var invocation = FindFirst<IInvocationExpression>(decl);
+         if(invocation != null && depth > 1)
+            TryInlineInvocation(invocation, depth - 1, includeErrorPaths, sb, indent + "    ");
+         return;
       }
 
       sb.Append(indent).Append("  (no body — abstract or extern)").Append('\n');
@@ -220,7 +217,7 @@ public class FlowTool : IMcpTool
          foreach(var child in decl.Children())
          {
             if(!(child is IAccessorDeclaration accessor)) continue;
-            var accText = accessor.GetText()?.TrimStart() ?? "";
+            var accText = accessor.GetText().TrimStart();
             var kind = accText.StartsWith("set", StringComparison.Ordinal)    ? "set"
                        : accText.StartsWith("init", StringComparison.Ordinal) ? "init"
                                                       : "get";
@@ -235,7 +232,7 @@ public class FlowTool : IMcpTool
             {
                // Expression-bodied accessor
                var accDeclText = accessor.GetText();
-               var arrowIdx = accDeclText?.IndexOf("=>", StringComparison.Ordinal) ?? -1;
+               var arrowIdx = accDeclText.IndexOf("=>", StringComparison.Ordinal);
                if(arrowIdx >= 0)
                {
                   var exprText = accDeclText.Substring(arrowIdx + 2).TrimEnd(';', ' ', '\n', '\r', '\t').Trim();
@@ -250,7 +247,7 @@ public class FlowTool : IMcpTool
          if(!described)
          {
             var propText = decl.GetText();
-            var arrowIdx = propText?.IndexOf("=>", StringComparison.Ordinal) ?? -1;
+            var arrowIdx = propText.IndexOf("=>", StringComparison.Ordinal);
             if(arrowIdx >= 0)
             {
                var exprText = propText.Substring(arrowIdx + 2).TrimEnd(';', ' ', '\n', '\r', '\t').Trim();
@@ -364,8 +361,8 @@ public class FlowTool : IMcpTool
             foreach(var child in section.Children())
             {
                if(child is ICSharpStatement) break; // past labels
-               var txt = child.GetText()?.Trim();
-               if(txt != null && (txt.StartsWith("case ", StringComparison.Ordinal) || txt.StartsWith("default", StringComparison.Ordinal)))
+               var txt = child.GetText().Trim();
+               if(txt.StartsWith("case ", StringComparison.Ordinal) || txt.StartsWith("default", StringComparison.Ordinal))
                   labels.Add(txt.TrimEnd(':'));
             }
 
@@ -391,7 +388,7 @@ public class FlowTool : IMcpTool
             // Just walk the try body, skip error handling
             var tryBody = FindFirst<IBlock>(tryStmt);
             if(tryBody != null)
-               WalkBlock(tryBody, depth, includeErrorPaths, sb, indent, nestLevel);
+               WalkBlock(tryBody, depth, includeErrorPaths: false, sb, indent, nestLevel);
             return;
          }
 
@@ -403,37 +400,36 @@ public class FlowTool : IMcpTool
          // Try block — first IBlock child of the try statement
          var firstBlock = FindFirst<IBlock>(tryStmt);
          if(firstBlock != null)
-            WalkBlock(firstBlock, depth, includeErrorPaths, sb, indent + "   ", nestLevel + 1);
+            WalkBlock(firstBlock, depth, includeErrorPaths: true, sb, indent + "   ", nestLevel + 1);
 
          // Catch clauses
          foreach(var child in tryStmt.Children())
          {
             if(child is ISpecificCatchClause specific)
             {
-               var exType = specific.ExceptionType?.GetPresentableName(CSharpLanguage.Instance) ?? "Exception";
+               var exType = specific.ExceptionType.GetPresentableName(CSharpLanguage.Instance!);
                sb.Append(indent).Append("   catch ").Append(Compact(exType)).Append(" →").Append('\n');
                var catchBody = FindFirst<IBlock>(specific);
                if(catchBody != null)
-                  WalkBlock(catchBody, depth, includeErrorPaths, sb, indent + "     ", nestLevel + 2);
+                  WalkBlock(catchBody, depth, includeErrorPaths: true, sb, indent + "     ", nestLevel + 2);
             } else if(child is IGeneralCatchClause general)
             {
                sb.Append(indent).Append("   catch (any) →").Append('\n');
                var catchBody = FindFirst<IBlock>(general);
                if(catchBody != null)
-                  WalkBlock(catchBody, depth, includeErrorPaths, sb, indent + "     ", nestLevel + 2);
+                  WalkBlock(catchBody, depth, includeErrorPaths: true, sb, indent + "     ", nestLevel + 2);
             }
          }
 
          // Finally block — find by looking for a node whose text starts with "finally"
          foreach(var child in tryStmt.Children())
          {
-            var childText = child.GetText()?.TrimStart();
-            if(childText != null && childText.StartsWith("finally", StringComparison.Ordinal))
+            if(child.GetText().TrimStart().StartsWith("finally", StringComparison.Ordinal))
             {
                sb.Append(indent).Append("   finally →").Append('\n');
                var finallyBody = FindFirst<IBlock>(child);
                if(finallyBody != null)
-                  WalkBlock(finallyBody, depth, includeErrorPaths, sb, indent + "     ", nestLevel + 2);
+                  WalkBlock(finallyBody, depth, includeErrorPaths: true, sb, indent + "     ", nestLevel + 2);
                break;
             }
          }
@@ -652,7 +648,7 @@ public class FlowTool : IMcpTool
       if(invocation != null)
       {
          // Extract variable name from declaration text (before '=')
-         var text = stmt.GetText()?.Trim() ?? "";
+         var text = stmt.GetText().Trim();
          var eqIdx = text.IndexOf('=');
          var varName = "var";
          if(eqIdx > 0)
@@ -677,7 +673,7 @@ public class FlowTool : IMcpTool
       }
 
       // Simple declaration — only emit if it has an initializer (skip bare "int x;")
-      var stmtText = stmt.GetText()?.Trim() ?? "";
+      var stmtText = stmt.GetText().Trim();
       if(stmtText.Contains("="))
       {
          step++;
@@ -759,7 +755,7 @@ public class FlowTool : IMcpTool
                else
                   foreach(var stmt in lfd.Body.Statements)
                   {
-                     var summary = SummarizeStatement(stmt, depth, includeErrorPaths);
+                     var summary = SummarizeStatement(stmt, includeErrorPaths);
                      if(summary != null)
                         sb.Append(indent).Append("└─ ").Append(summary).Append('\n');
                   }
@@ -769,14 +765,11 @@ public class FlowTool : IMcpTool
 
             // Expression body — fall through to text-based extraction
             var lfdText = lfd.GetText();
-            if(lfdText != null)
+            var lfdArrowIdx = lfdText.IndexOf("=>", StringComparison.Ordinal);
+            if(lfdArrowIdx >= 0)
             {
-               var arrowIdx = lfdText.IndexOf("=>", StringComparison.Ordinal);
-               if(arrowIdx >= 0)
-               {
-                  var exprText = lfdText.Substring(arrowIdx + 2).TrimEnd(';', ' ', '\n', '\r', '\t').Trim();
-                  sb.Append(indent).Append("└─ → ").Append(Compact(exprText)).Append('\n');
-               }
+               var exprText = lfdText.Substring(lfdArrowIdx + 2).TrimEnd(';', ' ', '\n', '\r', '\t').Trim();
+               sb.Append(indent).Append("└─ → ").Append(Compact(exprText)).Append('\n');
             }
 
             return;
@@ -803,7 +796,7 @@ public class FlowTool : IMcpTool
          {
             foreach(var stmt in body.Statements)
             {
-               var summary = SummarizeStatement(stmt, depth, includeErrorPaths);
+               var summary = SummarizeStatement(stmt, includeErrorPaths);
                if(summary != null)
                   sb.Append(indent).Append("└─ ").Append(summary).Append('\n');
             }
@@ -814,20 +807,17 @@ public class FlowTool : IMcpTool
 
       // Expression body
       var declText = decl.GetText();
-      if(declText != null)
+      var arrowIdx = declText.IndexOf("=>", StringComparison.Ordinal);
+      if(arrowIdx >= 0)
       {
-         var arrowIdx = declText.IndexOf("=>", StringComparison.Ordinal);
-         if(arrowIdx >= 0)
-         {
-            var exprText = declText.Substring(arrowIdx + 2).TrimEnd(';', ' ', '\n', '\r', '\t').Trim();
-            sb.Append(indent).Append("└─ → ").Append(Compact(exprText)).Append('\n');
-         }
+         var exprText = declText.Substring(arrowIdx + 2).TrimEnd(';', ' ', '\n', '\r', '\t').Trim();
+         sb.Append(indent).Append("└─ → ").Append(Compact(exprText)).Append('\n');
       }
    }
 
    // ── Statement summarization (for inlined calls) ───────────────
 
-   string SummarizeStatement(ICSharpStatement stmt, int depth, bool includeErrorPaths)
+   static string SummarizeStatement(ICSharpStatement stmt, bool includeErrorPaths)
    {
       if(stmt is IIfStatement ifStmt)
       {
@@ -887,7 +877,7 @@ public class FlowTool : IMcpTool
          var inv = FindFirst<IInvocationExpression>(stmt);
          if(inv != null)
          {
-            var text = stmt.GetText()?.Trim() ?? "";
+            var text = stmt.GetText().Trim();
             var eqIdx = text.IndexOf('=');
             if(eqIdx > 0)
             {
@@ -899,8 +889,8 @@ public class FlowTool : IMcpTool
          }
 
          // Only include initialized declarations
-         var declText = stmt.GetText()?.Trim();
-         return declText != null && declText.Contains("=") ? Compact(declText) : null;
+         var declText = stmt.GetText().Trim();
+         return declText.Contains("=") ? Compact(declText) : null;
       }
 
       if(stmt is IBreakStatement || stmt is IContinueStatement || stmt is IEmptyStatement)
@@ -1048,8 +1038,7 @@ public class FlowTool : IMcpTool
       // Has a block body
       if(FindFirst<IBlock>(decl) != null) return true;
       // Has an expression body
-      var text = decl.GetText();
-      return text != null && text.Contains("=>");
+      return decl.GetText().Contains("=>");
    }
 
    static bool HasNonTrivialPropertyBody(IProperty property)
@@ -1062,14 +1051,12 @@ public class FlowTool : IMcpTool
             {
                var body = FindFirst<IBlock>(accessor);
                if(body != null && body.Statements.Count > 0) return true;
-               var text = accessor.GetText();
-               if(text != null && text.Contains("=>")) return true;
+               if(accessor.GetText().Contains("=>")) return true;
             }
          }
 
          // Expression-bodied property
-         var propText = decl.GetText();
-         if(propText != null && propText.Contains("=>")) return true;
+         if(decl.GetText().Contains("=>")) return true;
       }
 
       return false;
@@ -1093,7 +1080,7 @@ public class FlowTool : IMcpTool
       {
          if(sibling is ICommentNode commentNode)
          {
-            var text = commentNode.CommentText?.Trim();
+            var text = commentNode.CommentText.Trim();
             if(!string.IsNullOrEmpty(text))
                comments.Insert(0, text);
          } else if(!(sibling is IWhitespaceNode))
@@ -1129,11 +1116,11 @@ public class FlowTool : IMcpTool
       for(var child = switchStmt.FirstChild; child != null; child = child.NextSibling)
       {
          if(child is ICSharpExpression expr)
-            return expr.GetText()?.Trim();
+            return expr.GetText().Trim();
       }
 
       // Fallback: extract from "switch (...)" text
-      var text = switchStmt.GetText() ?? "";
+      var text = switchStmt.GetText();
       var open = text.IndexOf('(');
       var close = text.IndexOf(')');
       if(open >= 0 && close > open)
@@ -1155,7 +1142,7 @@ public class FlowTool : IMcpTool
       }
 
       // Fallback: parse from text — find word before "in"
-      var text = foreachStmt.GetText() ?? "";
+      var text = foreachStmt.GetText();
       var inIdx = text.IndexOf(" in ", StringComparison.Ordinal);
       if(inIdx > 0)
       {
@@ -1172,7 +1159,6 @@ public class FlowTool : IMcpTool
    {
       // Get text up to the first '{' (i.e., the header of a using/lock/etc.)
       var text = node.GetText();
-      if(text == null) return "...";
       var braceIdx = text.IndexOf('{');
       if(braceIdx > 0)
          return Compact(text.Substring(0, braceIdx).Trim(), 80);

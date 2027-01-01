@@ -77,9 +77,6 @@ public class CompleteAtTool : IMcpSelfTransactingWriteTool
       return Lifetime.Using(lt =>
       {
          var textControl = textControlManager.CreateTextControl(lt, position.Document);
-         if(textControl == null)
-            return ShapeResult(filePath, position.At, null, maxResults);
-
          textControl.Caret.MoveTo(position.Offset, CaretVisualPlacement.DontScrollIfVisible);
          var completionResult = intellisenseManager.GetCompletionResult(new CodeCompletionParameters(CodeCompletionType.BasicCompletion), textControl);
          return ShapeResult(filePath, position.At, completionResult, maxResults);
@@ -118,7 +115,7 @@ public class CompleteAtTool : IMcpSelfTransactingWriteTool
          if(element is IMethod method && method.IsExtensionMethod)
             return "ExtensionMethod";
 
-         var presentableName = element.GetElementType()?.PresentableName;
+         var presentableName = element.GetElementType().PresentableName;
          if(!string.IsNullOrEmpty(presentableName))
             return presentableName;
       }

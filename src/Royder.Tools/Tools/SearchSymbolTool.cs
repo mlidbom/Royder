@@ -244,9 +244,7 @@ public class SearchSymbolTool : IMcpTool
          {
             if(IsFull) break;
 
-            var memberName = member.ShortName;
-            if(memberName == null) continue;
-            if(memberName.IndexOf(wantedMember, StringComparison.OrdinalIgnoreCase) < 0) continue;
+            if(member.ShortName.IndexOf(wantedMember, StringComparison.OrdinalIgnoreCase) < 0) continue;
             if(_kinds != null && !MatchesKindFilter(member, _kinds)) continue;
 
             Add(member);

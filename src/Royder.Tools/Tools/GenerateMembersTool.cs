@@ -207,7 +207,7 @@ public class GenerateMembersTool : IMcpWriteTool, IMcpEditTool
    // constructor
    // ---------------------------------------------------------------------------------------
 
-   object GenerateConstructor(
+   static object GenerateConstructor(
       ITypeElement typeElement,
       string targetName,
       string kindArg,
@@ -254,14 +254,14 @@ public class GenerateMembersTool : IMcpWriteTool, IMcpEditTool
       var member = factory.CreateTypeMemberDeclaration(text, args.ToArray());
       var inserted = classDecl.AddClassMemberDeclaration((IClassMemberDeclaration)member);
 
-      return ShapeResult(targetName, kindArg, classDecl, new[] { (IClassMemberDeclaration)inserted });
+      return ShapeResult(targetName, kindArg, classDecl, new[] { inserted });
    }
 
    // ---------------------------------------------------------------------------------------
    // equality-members
    // ---------------------------------------------------------------------------------------
 
-   object GenerateEqualityMembers(
+   static object GenerateEqualityMembers(
       ITypeElement typeElement,
       string targetName,
       string kindArg,
@@ -280,7 +280,6 @@ public class GenerateMembersTool : IMcpWriteTool, IMcpEditTool
 
       var factory = CSharpElementFactory.GetInstance(classDecl);
       var selfType = TypeFactory.CreateType(typeElement); // $0 in the templates below
-      var typeName = typeElement.ShortName;
 
       var inserted = new List<IClassMemberDeclaration>();
 
@@ -314,7 +313,7 @@ public class GenerateMembersTool : IMcpWriteTool, IMcpEditTool
          foreach(var m in members) args.Add(m.Type);
 
          var member = factory.CreateTypeMemberDeclaration(sb.ToString(), args.ToArray());
-         inserted.Add((IClassMemberDeclaration)classDecl.AddClassMemberDeclaration((IClassMemberDeclaration)member));
+         inserted.Add(classDecl.AddClassMemberDeclaration((IClassMemberDeclaration)member));
       }
 
       // bool Equals(object obj) — delegates to the typed overload.
@@ -326,7 +325,7 @@ public class GenerateMembersTool : IMcpWriteTool, IMcpEditTool
             "return obj is $0 other && Equals(other);\n" +
             "}",
             selfType);
-         inserted.Add((IClassMemberDeclaration)classDecl.AddClassMemberDeclaration((IClassMemberDeclaration)member));
+         inserted.Add(classDecl.AddClassMemberDeclaration((IClassMemberDeclaration)member));
       }
 
       // int GetHashCode() — combines the members' hash codes.
@@ -354,7 +353,7 @@ public class GenerateMembersTool : IMcpWriteTool, IMcpEditTool
          sb.Append('}');
 
          var member = factory.CreateTypeMemberDeclaration(sb.ToString());
-         inserted.Add((IClassMemberDeclaration)classDecl.AddClassMemberDeclaration((IClassMemberDeclaration)member));
+         inserted.Add(classDecl.AddClassMemberDeclaration((IClassMemberDeclaration)member));
       }
 
       return ShapeResult(targetName, kindArg, classDecl, inserted);
@@ -399,7 +398,7 @@ public class GenerateMembersTool : IMcpWriteTool, IMcpEditTool
    // Output shaping
    // ---------------------------------------------------------------------------------------
 
-   object ShapeResult(
+   static object ShapeResult(
       string targetName,
       string kindArg,
       IClassLikeDeclaration classDecl,
@@ -417,7 +416,7 @@ public class GenerateMembersTool : IMcpWriteTool, IMcpEditTool
          var entry = new Dictionary<string, object>
                      {
                         ["name"] = declaredEl?.ShortName ?? "(member)",
-                        ["kind"] = declaredEl?.GetElementType()?.PresentableName ?? kindArg
+                        ["kind"] = declaredEl?.GetElementType().PresentableName ?? kindArg
                      };
 
          var site = DeclarationSite.Of(memberDecl);

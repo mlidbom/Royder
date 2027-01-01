@@ -47,6 +47,11 @@ plugin is a fork of.
 
 ### Changed
 
+- When `inspect_code` runs out of time, it says how many files it didn't inspect, and to call again: each call gets further,
+  as ReSharper is quick with the files it has inspected. It names them only when they are 20 at most. It listed them all, as
+  files whose results may be stale: 31,000 characters for a solution of 600 files. It inspects and counts only files that
+  hold code, no DLLs and no files of the build. A refused edit lists at most 20 of the files that keep it from running.
+
 - `get_diagnostics` and `inspect_code` answer an unknown `minSeverity` with the ones there are. They took it as `warning`
   without a word.
 

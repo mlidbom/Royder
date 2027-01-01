@@ -68,7 +68,7 @@ public sealed class InspectCodeTool : IMcpAsyncTool, IMcpExpandableTool
       "Filter with minSeverity " +
       "('error'|'warning'|'suggestion'|'hint', default 'warning') and inspectionIds. Prints the count per inspection, " +
       "then rg-style 'line:column severity id: message' lines per file, up to maxResults. Stops 5 s before the caller's " +
-      "deadline, about 50 s after the call, and answers what it inspected by then. After a reload it requests fresh " +
+      "deadline, about 50 s after the call, and answers what it inspected by then: call again for the rest, which gets further each time. After a reload it requests fresh " +
       "solution-wide analysis of the files. If unavailable, it inspects locally and omits global inspections such as " +
       "UnusedMember.Global. The answer says which ran. Issues are as Inspect Code reports them: some " +
       "inspections report once per declaration where get_diagnostics reports each occurrence.";
@@ -95,8 +95,7 @@ public sealed class InspectCodeTool : IMcpAsyncTool, IMcpExpandableTool
    internal static string CannotInspect(JObject arguments, string reason)
    {
       var paths = FileArguments.Of(arguments);
-      var scope = paths.Count == 0 ? "the whole solution" : string.Join(", ", paths);
-      return $"WARNING: {reason} Results may be stale for {scope}. Retry the inspection or check individual files with get_diagnostics.";
+      return $"WARNING: Nothing was inspected: {reason} Call again{(paths.Count == 0 ? "" : $", or check a file with get_diagnostics. Not inspected: {CappedList.Inline(paths)}")}.";
    }
 
    public async Task<object> ExecuteAsync(JObject arguments, McpToolExecution execution)
@@ -123,7 +122,7 @@ public sealed class InspectCodeTool : IMcpAsyncTool, IMcpExpandableTool
 
       var budget = HowLongInspectingMayTake(execution);
       if(budget == TimeSpan.Zero)
-         return scopeLabel + "The deadline left no time to inspect." + scope.UncheckedFiles(_solution);
+         return scopeLabel + CannotInspect(arguments, "the deadline left no time for it.");
 
       var stopwatch = Stopwatch.StartNew();
       await analysis.Refresh(scope.Files, execution, budget).ConfigureAwait(false);
@@ -171,14 +170,14 @@ public sealed class InspectCodeTool : IMcpAsyncTool, IMcpExpandableTool
       if(!finished) inspection.Terminate();
 
       if(analysis.Reloaded)
-         return scopeLabel + "Rider reloaded projects during inspection. Retry the inspection." + scope.UncheckedFiles(_solution, all: true);
+         return scopeLabel + CannotInspect(arguments, "Rider reloaded projects meanwhile.");
 
       if(!finished && issues.IsEmpty && scope.InspectedCount == 0)
-         return scopeLabel + "The inspection stopped before any files could be confirmed." + scope.UncheckedFiles(_solution);
+         return scopeLabel + CannotInspect(arguments, "the deadline came first.");
 
       var answer = Answer(issues.ToList(), scope, whyLocal == null ? null : scope.InspectedCount, finished,
                           minSeverity, maxResults, stopwatch.Elapsed, whyLocal);
-      return scopeLabel + answer + (finished ? "" : scope.UncheckedFiles(_solution));
+      return scopeLabel + answer + (finished || whyLocal == null ? "" : scope.NotInspected(SolutionRoot.Of(_solution)));
    }
 
    /// <summary>
@@ -221,8 +220,8 @@ public sealed class InspectCodeTool : IMcpAsyncTool, IMcpExpandableTool
       answer.Append(finished
                            ? $"inspected {scope.Files.Count} files in {Seconds(took)}."
                            : inspected is {} count
-                              ? $"stopped after {Seconds(took)}, having inspected {count} of {scope.Files.Count} files: narrow the scope for the rest."
-                              : $"stopped after {Seconds(took)}, before every file was inspected: narrow the scope for the rest.").Append('\n');
+                              ? $"stopped after {Seconds(took)}, having inspected {count} of {scope.Files.Count} files."
+                              : $"stopped after {Seconds(took)}, before every file was inspected: call again, or narrow the scope.").Append('\n');
       //bug: Not all of those inspections are left out. In the private Rider, which runs no solution-wide analysis, this line stood
       //   above UnusedMember.Global, "Method 'AppendFormatted' is never used", in Compze.Utilities'
       //   BoolAssert.AssertInterpolatedStringHandler.cs (2026-12-11). The method is used, by interpolated strings, which
@@ -272,30 +271,45 @@ public sealed class InspectCodeTool : IMcpAsyncTool, IMcpExpandableTool
       public int InspectedCount => _inspected.Count;
       public void Inspected(IPsiSourceFile file) => _inspected.TryAdd(file, true);
 
-      /// <summary>The global pass reports only findings. On timeout it cannot vouch for a clean file.</summary>
-      public string UncheckedFiles(ISolution solution, bool all = false)
+      /// <summary>
+      ///   What to do about the files that the inspection stopped before, other than generated ones: their list, when it is
+      ///   short enough to pass to <c>get_diagnostics</c>.
+      /// </summary>
+      /// <remarks>
+      ///   <para>
+      ///     ReSharper is quick with a file that it has inspected before, so each call gets further. Right after the private
+      ///     Rider had opened Royder.sln, a call inspected 79 of its 639 files, the next 297, the third all in 42 seconds, and
+      ///     the fourth all in 6 (2027-01-01).
+      ///   </para>
+      ///   <para>
+      ///     Until 2027-01-01 it listed them all, as files whose results may be stale: 31,000 characters for the second of
+      ///     those calls, with the DLLs and the generated files of the sprojs among them.
+      ///   </para>
+      /// </remarks>
+      public string NotInspected(SolutionRoot root)
       {
-         var root = SolutionRoot.Of(solution);
-         var missing = _paths.Where(it => all || !_inspected.ContainsKey(it.Key)).Select(it => root.Relative(it.Value)).ToList();
-         return missing.Count == 0 ? "" : "\nWARNING: Results may be stale or incomplete. Check these files with get_diagnostics:\n  "
-                                         + string.Join("\n  ", missing);
+         var files = _paths.Where(it => !_inspected.ContainsKey(it.Key) && !it.Key.Properties.IsGeneratedFile).Select(it => root.Relative(it.Value)).ToList();
+         return files.Count == 0                           ? ""
+                : files.Count > CappedList.MaximumEntries ? $"\nWARNING: {files.Count} files were not inspected. Call again: each call gets further, as ReSharper is quick with the files it has inspected."
+                                                          : $"\nWARNING: These files were not inspected. Call again, or check them with get_diagnostics:\n{string.Join("\n", CappedList.Lines(files))}";
       }
    }
 
    /// <summary>
    ///   The source files of the projects, under the folders, and the files the paths name; every project's when there
-   ///   are no paths. A project file stands for its project's files.
+   ///   are no paths. A project file stands for its project's files. Not those that ReSharper reads no code in, such as a
+   ///   DLL or a script, nor those that a package adds to its users' sprojs, unless a path names one.
    /// </summary>
    Scope FilesIn(IReadOnlyCollection<string> paths)
    {
       var all = _solution.GetAllProjects()
                          .Where(it => !it.ProjectFileLocation.IsEmpty)
                          .SelectMany(project => project.GetAllProjectFiles().Select(file => (Project: project, Source: file.ToSourceFile())))
-                         .Where(it => it.Source != null && it.Source.IsValid())
+                         .Where(it => it.Source != null && it.Source.IsValid() && it.Source.Properties.ShouldBuildPsi)
                          .GroupBy(it => it.Source!.GetLocation().FullPath, StringComparer.OrdinalIgnoreCase)
                          .Select(it => it.First())
                          .ToList();
-      if(paths.Count == 0) return new Scope([.. all.Select(it => it.Source!)], []);
+      if(paths.Count == 0) return new Scope([.. all.Select(it => it.Source!).Where(it => !it.Properties.IsNonUserFile)], []);
 
       var root = SolutionRoot.Of(_solution);
       var files = new Dictionary<string, IPsiSourceFile>(StringComparer.OrdinalIgnoreCase);
@@ -305,6 +319,7 @@ public sealed class InspectCodeTool : IMcpAsyncTool, IMcpExpandableTool
          var full = Path.GetFullPath(root.Absolute(SolutionRoot.Trimmed(path)) ?? path);
          var matches = all.Where(it => string.Equals(it.Project.ProjectFileLocation.FullPath, full, StringComparison.OrdinalIgnoreCase)
                                     || IsInOrIs(it.Source!.GetLocation().FullPath, full))
+                          .Where(it => !it.Source!.Properties.IsNonUserFile || string.Equals(it.Source.GetLocation().FullPath, full, StringComparison.OrdinalIgnoreCase))
                           .ToList();
          if(matches.Count == 0) notFound.Add(path);
          foreach(var match in matches) files[match.Source!.GetLocation().FullPath] = match.Source!;

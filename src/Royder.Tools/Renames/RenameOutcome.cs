@@ -17,10 +17,6 @@ namespace Royder.Renames;
 /// </remarks>
 sealed class RenameOutcome
 {
-   /// <summary>The most files that an answer lists.</summary>
-   /// <remarks>Until 2027-01-01 it listed them all: 25,000 characters for a rename that changed 382 files (2026-12-03).</remarks>
-   const int MaximumListedFiles = 20;
-
    /// <summary>Said of files that the rename has changed, not of those that it would.</summary>
    const string GitStatusShowsThemAll = ": git status shows them all";
 
@@ -119,9 +115,9 @@ sealed class RenameOutcome
    /// <summary>
    ///   <paramref name="heading"/>, what the files are predicted from if they are, the conflicts, then the files changed,
    ///   under <paramref name="verb"/>, each at its path after <paramref name="renamedFiles"/>, and what of the conflicts
-   ///   couldn't be read. Of more than <see cref="MaximumListedFiles"/>, the first, how many more there are, and
-   ///   <paramref name="whereToSeeThemAll"/>.
+   ///   couldn't be read. The files are a <see cref="CappedList"/>, which says <paramref name="whereToSeeThemAll"/>.
    /// </summary>
+   /// <remarks>Until 2027-01-01 it listed every file: 25,000 characters for a rename that changed 382 (2026-12-03).</remarks>
    string Text(string heading, string verb, IReadOnlyList<RenamedFile> renamedFiles, string whereToSeeThemAll = "")
    {
       var files = FileLines(renamedFiles);
@@ -131,8 +127,7 @@ sealed class RenameOutcome
       if(_request.Hierarchy is {} hierarchy) lines.AddRange(hierarchy.Lines());
       lines.AddRange(_conflicts.Lines);
       lines.Add(filesHeading);
-      lines.AddRange(files.Take(MaximumListedFiles).Select(it => "  " + it));
-      if(files.Count > MaximumListedFiles) lines.Add($"  and {files.Count - MaximumListedFiles} more{whereToSeeThemAll}");
+      lines.AddRange(CappedList.Lines(files, whereToSeeThemAll));
       if(_conflicts.UnreadableLine is {} unreadable) lines.Add(unreadable);
       return string.Join("\n", lines);
    }

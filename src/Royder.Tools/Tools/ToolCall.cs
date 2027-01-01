@@ -181,7 +181,7 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
       var inspecting = _tool is InspectCodeTool;
       TimeSpan? readBudget = inspecting ? InspectCodeTool.HowLongInspectingMayTake(execution) : null;
       if(readBudget == TimeSpan.Zero)
-         return record.Answered(InspectCodeTool.CannotInspect(arguments, "The deadline left no time to inspect."));
+         return record.Answered(InspectCodeTool.CannotInspect(arguments, "the deadline left no time for it."));
 
       using var suspension = _faults.HoldSolutionAnalysis && inspecting ? DaemonBase.GetInstance(_solution.Solution).Suspend() : null;
       var modelBehind = _tool is not ReloadProjectsTool
@@ -323,7 +323,7 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
       var reasons = new List<string>();
       if(disk.Stale.Count > 0)
          reasons.Add("Rider's copy of these files differs from disk (unsaved edits in Rider, or Rider has not reloaded the file yet):"
-                   + string.Concat(disk.Stale.Select(x => $"\n  {x}"))
+                   + string.Concat(CappedList.Lines(disk.Stale).Select(it => $"\n{it}"))
                    + "\nSave or revert unsaved edits in Rider, or re-run in a few seconds. In a checkout Royder opened on demand, "
                    + "which no desktop Rider has open, nobody can save them: if it persists, close_worktree and warm_worktree, "
                    + "and Rider reads every file from disk again. reload_projects doesn't.");
@@ -336,7 +336,7 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
          reasons.Add($"Run reload_projects on {(disk.AffectedProjects.Count > 0 ? Paths(disk.AffectedProjects) : "the affected projects")} before retrying.");
       return $"Refused: {_tool.Name} edits Rider's copy of files and saves it.\n" + string.Join("\n", reasons);
 
-      string Paths(IReadOnlyList<string> files) => string.Join(", ", files.Select(_solution.Root.Relative));
+      string Paths(IReadOnlyList<string> files) => CappedList.Inline([.. files.Select(_solution.Root.Relative)]);
    }
 
    List<string> Notes(DiskReport disk, IReadOnlyList<string> requested, bool indexingAsTheWorkBegan, bool sourceGeneratorsBehind, bool modelBehind, SavedEdit saved)

@@ -249,7 +249,7 @@ function New-HostPlan($ProfilePath, $Run, $Solution, $RiderHome, $ToolsBuild, $R
       # are gone: on 2026-11-24 seven dotnet processes, by all signs such nodes, held up a worktree's reopening, and its
       # calls, for about 40 minutes.
       MSBUILDDISABLENODEREUSE='1'
-      DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT=[string]$RoyderPort; DOTNET_ANALYSIS_AND_REFACTORING_MCP_TOOLS=$folders.tools }
+      ROYDER_PORT=[string]$RoyderPort; ROYDER_TOOLS=$folders.tools }
    if ($ManagedAssets) { $plan.environment.ROYDER_REMOTE_ROSLYN_WORKING_DIRECTORY = [IO.Directory]::CreateDirectory((Join-Path $Run roslyn)).FullName }
    if ($isolated) { $plan.environment.ROYDER_PRIVATE_PROJECT_STORES = $plan.projectStores }
    return $plan

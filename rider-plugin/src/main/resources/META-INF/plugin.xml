@@ -46,7 +46,7 @@
     target tools with the <code>solutionName</code> parameter.</p>
 
     <p>The MCP server starts automatically on <code>http://127.0.0.1:23751/</code> when you open a solution.
-    Set the <code>DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT</code> environment variable to use a different port.</p>
+    Set the <code>ROYDER_PORT</code> environment variable to use a different port.</p>
   ]]></description>
   <resource-bundle/>
   <extensions defaultExtensionNs="com.intellij">

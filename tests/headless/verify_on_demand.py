@@ -265,7 +265,7 @@ def verify(args):
     environment = None
     if args.check_timeout or args.check_close_during_call or args.check_dialog:
         # The private Rider inherits it: a call may then hold Rider's main thread, and have a shorter timeout, by its _meta.
-        environment = dict(os.environ, DOTNET_ANALYSIS_AND_REFACTORING_MCP_FAULTS_FOR_SPECIFICATIONS="allowed")
+        environment = dict(os.environ, ROYDER_FAULTS_FOR_SPECIFICATIONS="allowed")
     if args.check_global_settings:
         # The primary's private Rider takes the everyday Rider's global settings from the APPDATA it runs with.
         environment = dict(environment or os.environ, APPDATA=str(everyday_settings(lab / "appdata", args.rider)))

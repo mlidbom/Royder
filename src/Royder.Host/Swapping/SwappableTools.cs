@@ -35,7 +35,10 @@ namespace Royder.Swapping;
 public sealed class SwappableTools
 {
    /// <summary>The environment variable that names a folder of tools builds to use instead of <see cref="DevelopmentFolder"/>.</summary>
-   public const string FolderVariable = "DOTNET_ANALYSIS_AND_REFACTORING_MCP_TOOLS";
+   public const string FolderVariable = "ROYDER_TOOLS";
+
+   //todo: Read only ROYDER_TOOLS once the symbol linker no longer sets the old name for its sandbox Rider. Nobody else uses it.
+   static readonly RenamedVariable NamedFolder = new(FolderVariable, oldName: "DOTNET_ANALYSIS_AND_REFACTORING_MCP_TOOLS");
 
    /// <summary>How long after unloading a build it's checked whether the garbage collector has freed it.</summary>
    static readonly TimeSpan[] FreedChecks = [TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(4), TimeSpan.FromSeconds(8)];
@@ -73,8 +76,7 @@ public sealed class SwappableTools
    ///   The folder of builds this host looks in first: the one <see cref="FolderVariable"/> names, such as the sandbox's
    ///   or the private Rider's, or else <see cref="DevelopmentFolder"/>. The tools keep the records of their calls beside it.
    /// </summary>
-   public static string FirstFolder =>
-      Environment.GetEnvironmentVariable(FolderVariable) is { Length: > 0 } named ? named : DevelopmentFolder;
+   public static string FirstFolder => NamedFolder.Value ?? DevelopmentFolder;
 
    /// <summary>The host is <c>&lt;plugin&gt;\dotnet\&lt;host&gt;.dll</c>, and the plugin's builds are in <c>&lt;plugin&gt;\tools</c>.</summary>
    static string PluginsOwnFolder(string hostAssembly) => Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(hostAssembly)), "tools");

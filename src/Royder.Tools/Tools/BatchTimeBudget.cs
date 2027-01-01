@@ -38,7 +38,7 @@ namespace Royder.Tools;
 ///     deadline is.
 ///   </para>
 ///   <para>
-///     <c>DOTNET_ANALYSIS_AND_REFACTORING_MCP_BATCH_SECONDS</c> in Rider's environment sets a shorter budget, which the
+///     <c>ROYDER_BATCH_SECONDS</c> in Rider's environment sets a shorter budget, which the
 ///     deadline can shorten further: the specifications' sandbox Rider has 10 seconds, so that a batch runs out of time
 ///     in seconds.
 ///   </para>
@@ -46,7 +46,7 @@ namespace Royder.Tools;
 sealed class BatchTimeBudget
 {
    /// <summary>The environment variable that sets another budget, in seconds, for every batch of a Rider.</summary>
-   public const string SecondsVariable = "DOTNET_ANALYSIS_AND_REFACTORING_MCP_BATCH_SECONDS";
+   public const string SecondsVariable = "ROYDER_BATCH_SECONDS";
 
    /// <summary>The time before the caller's deadline that is left for an edit slower than every one before it, and for the answer.</summary>
    static readonly TimeSpan ForTheSlowestEditAndTheAnswer = TimeSpan.FromSeconds(15);

@@ -71,8 +71,8 @@ $start.UseShellExecute = $false
 $start.CreateNoWindow = $true
 $start.RedirectStandardOutput = $true
 $start.RedirectStandardError = $true
-$start.Environment['DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT'] = [string]$port
-$start.Environment['DOTNET_ANALYSIS_AND_REFACTORING_MCP_TOOLS'] = "$scratch/tools"
+$start.Environment['ROYDER_PORT'] = [string]$port
+$start.Environment['ROYDER_TOOLS'] = "$scratch/tools"
 $start.Environment['ROYDER_PROBE_DIRECTORY'] = $scratch
 $analysis = '--no-swea'
 if ($CompareReadTools -or $SettingsExperiment) {

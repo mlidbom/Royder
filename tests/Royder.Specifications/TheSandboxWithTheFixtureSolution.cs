@@ -39,7 +39,7 @@ public sealed class TheSandboxWithTheFixtureSolution : IDisposable
    ///   a specification's batch runs out of time in seconds, not in most of a minute.
    /// </summary>
    /// <remarks>
-   ///   Set by the environment variable <c>DOTNET_ANALYSIS_AND_REFACTORING_MCP_BATCH_SECONDS</c>, which the sandbox Rider
+   ///   Set by the environment variable <c>ROYDER_BATCH_SECONDS</c>, which the sandbox Rider
    ///   inherits from this process. Ten seconds is several times what the other specifications' batches take.
    /// </remarks>
    public const int BatchSeconds = 10;
@@ -73,9 +73,9 @@ public sealed class TheSandboxWithTheFixtureSolution : IDisposable
          _solutionFolder = Path.Combine(sandbox.SolutionsFolder, SolutionName);
          FixtureSolutionCopy.MakeIn(_solutionFolder);
          _times.Took("making the fixture solution's copy");
-         Environment.SetEnvironmentVariable("DOTNET_ANALYSIS_AND_REFACTORING_MCP_BATCH_SECONDS", BatchSeconds.ToString(CultureInfo.InvariantCulture));
+         Environment.SetEnvironmentVariable("ROYDER_BATCH_SECONDS", BatchSeconds.ToString(CultureInfo.InvariantCulture));
          // A specification's call may hold Rider's main thread, and have a shorter timeout, by its _meta.
-         Environment.SetEnvironmentVariable("DOTNET_ANALYSIS_AND_REFACTORING_MCP_FAULTS_FOR_SPECIFICATIONS", "allowed");
+         Environment.SetEnvironmentVariable("ROYDER_FAULTS_FOR_SPECIFICATIONS", "allowed");
          sandbox.Start(PathOf(SolutionFile));
          _times.Took("opening it");
          WaitUntilTheSolutionResolves();

@@ -19,6 +19,12 @@ public class McpShellComponent : IDisposable
 {
    const int DefaultPort = 23751;
    const int MaxPortAttempts = 10;
+
+   /// <summary>The environment variable that sets the first port to try, instead of the one in the primary's settings.</summary>
+   //todo: Read only ROYDER_PORT once nobody uses the old name. These do: Cloyt reads it (RoyderClient.PortEnvironmentVariable),
+   // and the symbol linker reads it in its plugin and sets it for its sandbox Rider. README.md gave it to everybody up to 0.15.1.
+   static readonly RenamedVariable PortVariable = new("ROYDER_PORT", oldName: "DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT");
+
    readonly ICriticalSection _serverChanges = new CriticalSection();
    volatile McpHttpServer _server;
    bool _disposed;
@@ -193,8 +199,7 @@ public class McpShellComponent : IDisposable
 
    static int GetPort()
    {
-      var envPort = Environment.GetEnvironmentVariable("DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT");
-      if(!string.IsNullOrEmpty(envPort) && int.TryParse(envPort, out var port))
+      if(int.TryParse(PortVariable.Value, out var port))
          return port;
 
       var installedPrimarySettings = RoyderFolder.InstalledPrimarysSettings;

@@ -25,7 +25,7 @@ namespace Royder.Tools;
 sealed class FaultsForSpecifications
 {
    /// <summary>The environment variable, set to <c>allowed</c>, of a Rider that lets calls meet these faults.</summary>
-   public const string AllowedVariable = "DOTNET_ANALYSIS_AND_REFACTORING_MCP_FAULTS_FOR_SPECIFICATIONS";
+   public const string AllowedVariable = "ROYDER_FAULTS_FOR_SPECIFICATIONS";
 
    /// <summary>The key, in a call's <c>_meta</c>, of how many seconds Rider's main thread is held as the call's work begins there.</summary>
    public const string HoldKey = "dev.magnus.royder/holdTheMainThreadSeconds";

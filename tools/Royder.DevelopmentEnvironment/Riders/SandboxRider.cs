@@ -88,7 +88,7 @@ public sealed class SandboxRider
 
    /// <summary>
    ///   The tools builds the sandbox's host serves, the newest built against it, instead of the everyday Riders' ones: the
-   ///   sandbox starts with the host's <c>DOTNET_ANALYSIS_AND_REFACTORING_MCP_TOOLS</c> naming this folder. The first
+   ///   sandbox starts with the host's <c>ROYDER_TOOLS</c> naming this folder. The first
    ///   sandbox's folder, which <see cref="ThePeer"/> serves too, as the everyday Riders share theirs.
    /// </summary>
    public ToolsBuilds Tools => new(Path.Combine(HistoryFolder, "tools"));
@@ -264,8 +264,8 @@ public sealed class SandboxRider
                     {
                        ["RIDER_PROPERTIES"] = Path.Combine(_root, "idea.properties"),
                        ["RIDER_VM_OPTIONS"] = JvmOptionsFile,
-                       ["DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT"] = McpPort.ToString(CultureInfo.InvariantCulture),
-                       ["DOTNET_ANALYSIS_AND_REFACTORING_MCP_TOOLS"] = Tools.Folder
+                       ["ROYDER_PORT"] = McpPort.ToString(CultureInfo.InvariantCulture),
+                       ["ROYDER_TOOLS"] = Tools.Folder
                     }
                  });
 

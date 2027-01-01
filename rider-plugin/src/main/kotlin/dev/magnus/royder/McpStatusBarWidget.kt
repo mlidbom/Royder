@@ -196,11 +196,10 @@ class McpStatusBarWidget : StatusBarWidget, StatusBarWidget.TextPresentation {
     // --- Helpers ---
 
     private fun resolvePort(): Int {
-        val envPort = System.getenv("DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT")
-        if (!envPort.isNullOrBlank()) {
-            envPort.toIntOrNull()?.let { return it }
-        }
-        return DEFAULT_PORT
+        // todo: Read only ROYDER_PORT when the host does: McpShellComponent.PortVariable says who still uses the old name.
+        val port = listOf("ROYDER_PORT", "DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT")
+            .firstNotNullOfOrNull { name -> System.getenv(name)?.takeIf { it.isNotBlank() } }
+        return port?.toIntOrNull() ?: DEFAULT_PORT
     }
 
     private data class SolutionInfo(val name: String)

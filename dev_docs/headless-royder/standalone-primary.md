@@ -90,7 +90,7 @@ on the existing public port, install `%LOCALAPPDATA%/Royder/primary/settings.jso
 `port` set to 23751 and `desktopPort` set to 23761. At startup the Rider plugin reads the desktop port from that
 file (`RoyderFolder.InstalledPrimarysSettings`), and a host from before 2026-12-08 from
 `%LOCALAPPDATA%/DotNetAnalysisAndRefactoringMcp/primary/settings.json`, which the junction there leads to.
-An explicit `DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT` still takes precedence for isolated Riders. Each backend
+An explicit `ROYDER_PORT` still takes precedence for isolated Riders. Each backend
 cluster reserves ten consecutive MCP ports. Omit `desktopPort` on an installation with no ordinary Rider.
 
 The primary holds `rider.backendMcpPort` and each private backend needs one of the next nine ports. Set
@@ -432,7 +432,7 @@ and release of the final idle host. Include `--main-checkout` to exercise a real
 its existing project settings byte-for-byte and timestamp-for-timestamp, and verify that a removal request leaves
 it open. Run with `--check-timeout` to verify a timed-out cold edit never executes, and that an edit the private Rider
 is still applying past its timeout ends with the private Rider, lands nowhere, and is told of in the next answer: its
-primary runs with `DOTNET_ANALYSIS_AND_REFACTORING_MCP_FAULTS_FOR_SPECIFICATIONS=allowed`, which the private Rider
+primary runs with `ROYDER_FAULTS_FOR_SPECIFICATIONS=allowed`, which the private Rider
 inherits, so that the call can hold Rider's main thread and shorten its timeout by its `_meta`. `--check-solution-edit` verifies that a project added to an open solution's file
 joins the others. `--check-global-settings` verifies, with an everyday APPDATA of its own, that the private Rider
 applies the everyday global settings over the file they inject. `--check-close-during-call` verifies that a call in

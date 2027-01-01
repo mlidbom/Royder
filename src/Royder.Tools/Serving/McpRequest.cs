@@ -65,7 +65,7 @@ sealed class McpRequest(IMcpServer server, JsonRpcRequest request)
    JsonRpcResponse CallTool()
    {
       var tool = _request.Params?["name"]?.ToString();
-      if(tool == null) return _request.ToolError("A tool name is required.");
+      if(string.IsNullOrEmpty(tool)) return _request.ToolError("A tool name is required.");
 
       var arguments = _request.Params?["arguments"] as JObject ?? new JObject();
       if(tool == ToolList.ListSolutions.Name) return ListSolutions(arguments);

@@ -9,7 +9,7 @@ namespace Royder.Specifications.Refactoring;
 public class When_renaming_an_anonymous_type_property(TheSandboxWithTheFixtureSolution sandbox)
 {
    static readonly RunOnce<Observed> Once = new();
-   readonly Observed _the = Once.Result(() => Rename(sandbox));
+   readonly Observed _the = Once.Result(() => RenameEach(sandbox));
 
    [XF] public void the_declarator_and_both_reads_change() =>
       _the.Code.Must().Contain("new { Begun = value, Finished = 1 }").Contain("counts.Begun + counts.Begun");
@@ -36,13 +36,16 @@ public class When_renaming_an_anonymous_type_property(TheSandboxWithTheFixtureSo
    [XF] public void all_five_renames_succeed() => _the.Answers.Must().Satisfy(it => it.Split("Renamed anonymous type property ").Length == 6);
    [XF] public void the_result_resolves() => _the.Errors.Must().Contain("0 diagnostics");
 
+   /// <summary>A rename as <c>rename_symbol</c> takes it, in a call of its own or as an item of a batch, whose own <c>dryRun</c> is the call's.</summary>
+   sealed record Rename(string filePath, int line, int column, string newName);
+
    sealed record Observed(string Preview, string Code, string Answers, string Errors);
 
-   static Observed Rename(TheSandboxWithTheFixtureSolution sandbox)
+   static Observed RenameEach(TheSandboxWithTheFixtureSolution sandbox)
    {
       var filePath = sandbox.PathOf("Shapes.Drawing/Renaming/AnonymousProjections.cs");
       var server = sandbox.McpServer;
-      var preview = server.CallTool("rename_symbol", At("Started =", "Beginning", dryRun: true));
+      var preview = server.CallTool("rename_symbol", Previewed(At("Started =", "Beginning")));
       var answers = new[]
       {
          server.CallTool("rename_symbol", At("Started =", "Begun")),
@@ -52,12 +55,14 @@ public class When_renaming_an_anonymous_type_property(TheSandboxWithTheFixtureSo
       };
       return new Observed(preview, File.ReadAllText(filePath), string.Join("\n", answers), server.CallTool("get_file_errors", new { filePath }));
 
-      object At(string text, string newName, bool dryRun = false)
+      static object Previewed(Rename rename) => new { rename.filePath, rename.line, rename.column, rename.newName, dryRun = true };
+
+      Rename At(string text, string newName)
       {
          var lines = File.ReadAllLines(filePath);
          var index = Array.FindIndex(lines, it => it.ContainsOrdinal(text));
          var column = lines[index].IndexOfOrdinal(text) + 1;
-         return new { filePath, line = index + 1, column, newName, dryRun };
+         return new Rename(filePath, index + 1, column, newName);
       }
    }
 }

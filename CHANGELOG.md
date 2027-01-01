@@ -46,6 +46,8 @@ plugin is a fork of.
   The environment variable for its port is `ROYDER_PORT`. The old one, `DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT`, still
   works while `ROYDER_PORT` isn't set. If you have hidden its widget in the status bar, hide it once more: Rider
   knows the widget by an id, which is new too.
+  The plugin's folder in Rider's plugins folder is `Royder`. It was `DotNetAnalysisAndRefactoringMcp`, which Rider deletes
+  when it updates the plugin.
 
 - `rename_symbol` now renames a parameter at the same position throughout its member's hierarchy, including
   sibling implementations, even when the spelling differs. The answer lists the members and identifies compiled

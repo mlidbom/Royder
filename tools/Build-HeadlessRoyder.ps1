@@ -13,12 +13,14 @@ $parent = [IO.Directory]::CreateDirectory((Join-Path $env:TEMP 'Royder/packaging
 $stagingName = [guid]::NewGuid().ToString('N')
 $stage = [IO.Directory]::CreateDirectory((Join-Path $parent $stagingName)).FullName
 try {
-   # The plugin's folder in a Rider, which has another name than the host's assembly in it.
-   $pluginFolderName = 'DotNetAnalysisAndRefactoringMcp'
+   $pluginFolderName = 'Royder' # the plugin's folder in a Rider
    $product = Get-Content -Raw -LiteralPath (Join-Path $RiderHome product-info.json) | ConvertFrom-Json
    $installed = Join-Path $env:APPDATA "JetBrains/$($product.dataDirectoryName)/plugins/$pluginFolderName"
    $plugin = [IO.Directory]::CreateDirectory((Join-Path $stage "input/$pluginFolderName")).FullName
    $backend = [IO.Directory]::CreateDirectory((Join-Path $plugin dotnet)).FullName
+   # refactor: The frontend jar is that of whatever plugin the everyday Rider has installed, while everything else in the
+   # package is built from the checked-out commit, which the package is named after. So `everyday deploy` has to install the
+   # commit's plugin before its package is built. Build the jar here instead, as FrontendBuild of the development tools does.
    Copy-Item -LiteralPath (Join-Path $installed lib) -Destination (Join-Path $plugin lib) -Recurse
    # At most 8 MSBuild nodes, as the builds hook gives agents' own builds: 32, MSBuild's default here, built slower.
    & dotnet build "$root/src/Royder.Tools/Royder.Tools.csproj" -c Release -maxCpuCount:8 --nologo -v:q

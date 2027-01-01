@@ -12,8 +12,7 @@ $launcher = Join-Path $PSScriptRoot Launcher
 . "$launcher/Common.ps1"
 . "$launcher/HostProfile.ps1"
 $product = Read-HostJson (Join-Path $RiderHome product-info.json)
-# The plugin's folder in a Rider, which has another name than the host's assembly in it.
-$pluginFolderName = 'DotNetAnalysisAndRefactoringMcp'
+$pluginFolderName = 'Royder' # the plugin's folder in a Rider
 if (!$RoyderPlugin) { $RoyderPlugin = Join-Path $env:APPDATA "JetBrains/$($product.dataDirectoryName)/plugins/$pluginFolderName" }
 if (!$ToolsDirectory) { $ToolsDirectory = Join-Path $env:LOCALAPPDATA "Royder/tools/$ToolsBuild" }
 # refactor: Move the two management plugins out of experiments, as the launcher was on 2026-11-28: every package ships them, so

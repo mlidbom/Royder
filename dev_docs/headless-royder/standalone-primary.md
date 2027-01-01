@@ -163,6 +163,8 @@ On this machine, `tools/New-RoyderPrimaryPackage.ps1 -Install` does all of it, f
 
 It first runs the checks that need no Rider, `tools/Test-RoyderPrimaryWithoutRider.ps1` (see Verification), and
 packages nothing when one fails. Without `-Install` it builds the package and captures its catalog, and installs nothing.
+The package's frontend jar is the one that the everyday Rider has installed: after a change to the plugin, run
+`everyday deploy` first.
 It stages the package in its own temporary folder, `Royder/packaging`, and moves it into
 `%LOCALAPPDATA%/Royder/primary/<commit>`, then captures the catalog with a settings file in
 `Royder/catalog-capture-<commit>` in its temporary folder. That file has no `desktopPort`, so the capture opens its own

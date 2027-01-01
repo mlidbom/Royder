@@ -15,7 +15,7 @@ from xml.sax.saxutils import escape
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 HARNESS = REPOSITORY / "src/Royder.Primary/Hosting/Launcher/RemoteDevHost.ps1"
-PLUGIN_FOLDER = "DotNetAnalysisAndRefactoringMcp"  # in a Rider: another name than the host's assembly in it
+PLUGIN_FOLDER = "Royder"  # in a Rider
 HOST = "Royder.Host"
 TOOLS = "Royder.Tools"
 REAL_PROJECT = "Royder.DevelopmentEnvironment"

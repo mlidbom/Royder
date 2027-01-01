@@ -4,10 +4,9 @@ using Compze.SystemBX;
 namespace Royder.DevelopmentEnvironment.Plugin;
 
 /// <summary>
-///   The plugin as installed in one Rider's plugins folder: <c>DotNetAnalysisAndRefactoringMcp\dotnet</c> for the host,
-///   <c>DotNetAnalysisAndRefactoringMcp\lib</c> for the frontend jar, and <c>DotNetAnalysisAndRefactoringMcp\tools</c> for
-///   the tools build it was installed with, which its host serves unless a newer one is deployed elsewhere. Rider loads
-///   the host when it starts.
+///   The plugin as installed in one Rider's plugins folder: <c>Royder\dotnet</c> for the host, <c>Royder\lib</c> for the
+///   frontend jar, and <c>Royder\tools</c> for the tools build it was installed with, which its host serves unless a newer
+///   one is deployed elsewhere. Rider loads the host when it starts.
 /// </summary>
 /// <remarks>
 ///   A running Rider has the backend assembly open, so its files can't be overwritten or deleted. They can be moved
@@ -25,20 +24,35 @@ public sealed class InstalledPlugin
    const int ReplacedBuildsKept = 10;
 
    readonly string _pluginFolder;
+
+   /// <summary>
+   ///   The plugin's folder until 2027-01-01. A Rider must never have the plugin in both folders, so a build found here is
+   ///   replaced like one in <see cref="_pluginFolder"/>, and the folder is deleted.
+   /// </summary>
+   /// <remarks>
+   ///   todo: Remove it, with its specifications, once the everyday Riders have the plugin in <see cref="_pluginFolder"/> and
+   ///   nobody installs from a checkout of before 2027-01-01. Rider itself deletes the folder when it updates the plugin.
+   /// </remarks>
+   readonly string _pluginFolderBefore20270101;
+
    readonly string _replacedBuildsFolder;
 
    /// <param name="pluginsFolder">The Rider's plugins folder, which holds a folder per plugin.</param>
    /// <param name="replacedBuildsFolder">Where builds that a newer one replaced are kept, one folder each.</param>
    public InstalledPlugin(string pluginsFolder, string replacedBuildsFolder)
    {
-      _pluginFolder = Path.Combine(pluginsFolder, "DotNetAnalysisAndRefactoringMcp");
+      _pluginFolder = Path.Combine(pluginsFolder, "Royder");
+      _pluginFolderBefore20270101 = Path.Combine(pluginsFolder, "DotNetAnalysisAndRefactoringMcp");
       _replacedBuildsFolder = replacedBuildsFolder;
    }
+
+   /// <summary>Whether a build of the plugin is installed: any Rider that has its frontend jar loads the plugin.</summary>
+   public bool IsInstalled => InstalledFrontendJar is not null;
 
    /// <summary>Replaces the installed build, if any, by <paramref name="build"/>.</summary>
    public void Install(PluginBuild build)
    {
-      MoveTheInstalledBuildInto(Path.Combine(_replacedBuildsFolder, DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture)));
+      MoveTheInstalledBuildInto(NewReplacedBuildsFolder());
       foreach(var (subfolder, file) in build.HostFiles)
       {
          Directory.CreateDirectory(Path.Combine(_pluginFolder, subfolder));
@@ -48,6 +62,7 @@ public sealed class InstalledPlugin
       new ToolsBuilds(Path.Combine(_pluginFolder, "tools")).Deploy(build);
       RecordTheInstall();
       DeleteAllButTheNewestReplacedBuilds();
+      DeleteTheFolderBefore20270101();
    }
 
    /// <summary>
@@ -58,7 +73,7 @@ public sealed class InstalledPlugin
    ///   The frontend jar too: until 2026-11-17 only the host was compared, and a change to the plugin's descriptor alone
    ///   never got installed.
    /// </remarks>
-   public bool HasThePluginOf(PluginBuild build) => HasTheHostOf(build) && HasTheFrontendJarOf(build);
+   public bool HasThePluginOf(PluginBuild build) => !HasABuildInTheFolderBefore20270101 && HasTheHostOf(build) && HasTheFrontendJarOf(build);
 
    bool HasTheHostOf(PluginBuild build)
    {
@@ -67,6 +82,9 @@ public sealed class InstalledPlugin
    }
 
    bool HasTheFrontendJarOf(PluginBuild build) => InstalledFrontendJar is {} installed && FrontendJar.IdentityOf(installed) == build.FrontendIdentity;
+
+   bool HasABuildInTheFolderBefore20270101 =>
+      Directory.Exists(_pluginFolderBefore20270101) && Directory.EnumerateFiles(_pluginFolderBefore20270101, "*", SearchOption.AllDirectories).Any();
 
    string? InstalledFrontendJar
    {
@@ -110,17 +128,33 @@ public sealed class InstalledPlugin
    /// </summary>
    public void PutBackTheBuildItReplaced()
    {
-      var lastReplaced = Directory.GetDirectories(_replacedBuildsFolder).Where(it => !it.EndsWithOrdinal("_rolled-back")).Max()
+      var lastReplaced = Directory.GetDirectories(_replacedBuildsFolder).Where(it => !Path.GetFileName(it).ContainsOrdinal("_rolled-back")).Max()
                       ?? throw new InvalidOperationException($"No replaced build in {_replacedBuildsFolder} to put back.");
-      MoveTheInstalledBuildInto(Path.Combine(_replacedBuildsFolder, DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture) + "_rolled-back"));
+      MoveTheInstalledBuildInto(NewReplacedBuildsFolder() + "_rolled-back");
       MoveEveryFile(from: lastReplaced, to: _pluginFolder);
       Directory.Delete(lastReplaced, recursive: true);
       RecordTheInstall();
+      DeleteTheFolderBefore20270101();
    }
+
+   /// <summary>A folder for the build replaced now, named by the time, so that the newest sorts last.</summary>
+   string NewReplacedBuildsFolder() => Path.Combine(_replacedBuildsFolder, DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss-fffffff", CultureInfo.InvariantCulture));
 
    void MoveTheInstalledBuildInto(string folder)
    {
       if(Directory.Exists(_pluginFolder)) MoveEveryFile(from: _pluginFolder, to: folder);
+      if(HasABuildInTheFolderBefore20270101) MoveEveryFile(from: _pluginFolderBefore20270101, to: folder + "_from-the-old-folder");
+   }
+
+   /// <summary>Deletes <see cref="_pluginFolderBefore20270101"/>, which <see cref="MoveTheInstalledBuildInto"/> has emptied.</summary>
+   /// <remarks>
+   ///   As the last step, so that the new build is in place even if another process has the folder open, which makes Windows
+   ///   refuse. Rider ignores a plugin folder without files (tried in the sandbox, 2027-01-01), and the next install deletes
+   ///   it. A Rider that runs the build that was in it doesn't keep it open.
+   /// </remarks>
+   void DeleteTheFolderBefore20270101()
+   {
+      if(Directory.Exists(_pluginFolderBefore20270101)) Directory.Delete(_pluginFolderBefore20270101, recursive: true);
    }
 
    /// <remarks>File by file, not the folder at once: a running Rider holds the backend assembly open, which lets the file

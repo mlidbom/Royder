@@ -201,7 +201,8 @@ The restructuring is the kind of change upstream wouldn't take, so the fork was 
 | Default port | 23751; the original's is 23741, the sandbox's stays 23841 |
 
 These were the names until 2027-01-01, when the display name, the root namespace and the code became `Royder`, and the two
-assemblies `Royder.Host` and `Royder.Tools`.
+assemblies `Royder.Host` and `Royder.Tools`. The plugin's folder in a Rider and its jar, which had the root namespace's name,
+became `plugins\Royder` and `Royder.jar`.
 
 Magnus decided against asking JetBrains beforehand whether swapping assemblies at run time passes Marketplace review
 (2026-11-14): asking risks a no to something we'd do anyway.

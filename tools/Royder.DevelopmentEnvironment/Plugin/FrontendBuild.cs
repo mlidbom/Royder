@@ -21,7 +21,7 @@ sealed class FrontendBuild(string repository, RiderInstallation rider)
       var temporary = Environment.GetEnvironmentVariable("CLOYT_AIGENTS_TEMP") ?? Path.GetTempPath();
       var inputs = Inputs();
       var folder = Path.Combine(temporary, "Royder", "frontend", inputs);
-      var jar = Path.Combine(folder, "DotNetAnalysisAndRefactoringMcp.jar");
+      var jar = Path.Combine(folder, "Royder.jar");
       if(File.Exists(jar)) return jar;
 
       Build();

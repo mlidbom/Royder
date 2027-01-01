@@ -11,6 +11,8 @@ plugin is a fork of.
 
 ### Added
 
+- `get_symbol_source` takes several symbols in one call, as `symbols`, as the other tools that take a symbol do.
+
 - Edits warn about new syntax, resolve and access errors and new unresolved or ambiguous
   C# crefs that Rider finds in the changed files.
   The check lists up to ten locations, warns when it runs out of time, and runs for each

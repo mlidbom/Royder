@@ -37,23 +37,7 @@ public class FindImplementationsTool : IMcpTool
                                                    line = new { type = "integer", description = "1-based line number of the symbol" },
                                                    column = new { type = "integer", description = "1-based column number of the symbol" },
                                                    maxResults = new { type = "integer", description = "Maximum number of implementations to return per symbol. Default: 50. Use to prevent overflow on widely-implemented interfaces." },
-                                                   symbols = new
-                                                             {
-                                                                type = "array",
-                                                                description = "Array of symbols to find implementations for in batch. Each item is an object with symbolName/kind or filePath/line/column. Results are concatenated with separators.",
-                                                                items = new
-                                                                        {
-                                                                           type = "object",
-                                                                           properties = new
-                                                                                        {
-                                                                                           symbolName = new { type = "string", description = "Symbol name" },
-                                                                                           kind = new { type = "string", description = "Symbol kind filter" },
-                                                                                           filePath = new { type = "string", description = "File path" },
-                                                                                           line = new { type = "integer", description = "1-based line" },
-                                                                                           column = new { type = "integer", description = "1-based column" }
-                                                                                        }
-                                                                        }
-                                                             }
+                                                   symbols = SymbolsArgument.GetSchema("to find implementations for")
                                                 },
                                    required = Array.Empty<string>()
                                 };

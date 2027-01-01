@@ -26,7 +26,8 @@ public class GetSymbolSourceTool : IMcpAlwaysLoadedTool
       "Answers the declaration's whole lines, numbered as a file read shows them, under 'Name — path:first-last'. " +
       "By default returns only the primary declaration; set allDeclarations=true to return " +
       "every partial declaration / overload. A declaration over 20,000 characters is cut at a line, saying where to read on. " +
-      "Symbols compiled into referenced DLLs return their type's source decompiled by ReSharper.";
+      "Symbols compiled into referenced DLLs return their type's source decompiled by ReSharper. " +
+      "Pass multiple symbols via the 'symbols' array to get the source of several in one call.";
 
    public object InputSchema => new
                                 {
@@ -38,12 +39,16 @@ public class GetSymbolSourceTool : IMcpAlwaysLoadedTool
                                                    filePath = new { type = "string", description = "Absolute path to the file containing the symbol" },
                                                    line = new { type = "integer", description = "1-based line number of the symbol" },
                                                    column = new { type = "integer", description = "1-based column number of the symbol" },
-                                                   allDeclarations = new { type = "boolean", description = "Return every declaration (partial classes, overloads, etc.) instead of only the primary one. Default: false." }
+                                                   allDeclarations = new { type = "boolean", description = "Return every declaration (partial classes, overloads, etc.) instead of only the primary one. Default: false." },
+                                                   symbols = SymbolsArgument.GetSchema("to get source for")
                                                 },
                                    required = Array.Empty<string>()
                                 };
 
-   public object Execute(JObject arguments)
+   public object Execute(JObject arguments) =>
+      ToolBatch.Of(arguments, "symbols", item: "symbolName")?.Run(ExecuteSingle) ?? ExecuteSingle(arguments);
+
+   object ExecuteSingle(JObject arguments)
    {
       var (declaredElement, error) = PsiHelpers.ResolveFromArgs(
          _solution,

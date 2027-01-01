@@ -158,8 +158,8 @@ internal sealed class SharedRiderHost : IPrivateRider
          .Where(it => !it.SameProcess(saved.Process) && !serving.Any(backend => backend.Process.SameProcess(it))).ToArray();
       //bug: One live backend that serves no solution, such as that of a worktree removed while Rider was opening it, makes this refuse
       //   the close of every project whose own backend has gone, and so its next open, until someone stops the private Rider by
-      //   hand: for 100 minutes on 2026-11-28. Stop the private Rider here once no call uses it. The projects still open in it
-      //   then open again, cold.
+      //   hand: for 100 minutes on 2026-11-28, and not since (2027-01-01). Stop the private Rider here once no call uses it. The
+      //   projects still open in it then open again, cold.
       if(unassigned.Length != 0 || serving.Any(backend => backend.Process.SameProcess(saved.Process)))
          throw new InvalidOperationException($"Cannot identify the current backend for '{solution}' from its saved PID {saved.Process.Pid}. " +
             $"Unassigned backend PIDs: {string.Join(", ",unassigned.Select(it => it.Pid))}. No close was dispatched.");

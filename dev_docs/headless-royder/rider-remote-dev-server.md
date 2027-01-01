@@ -1,7 +1,7 @@
 # Rider Remote Development as a host for Royder
 
-**Decided, 22 November 2026:** Magnus chose this as the host for agents' worktrees ("Sounds good. Let's do it."). The
-design is in `dev_docs/backlog.md`, the headless section.
+**Decided, 22 November 2026:** Magnus chose this as the host for agents' worktrees ("Sounds good. Let's do it."). What
+became of it, and why, is in [On-demand Royder for trusted Git checkouts](standalone-primary.md#what-was-decided-and-why).
 
 **The shared-JVM experiment on two Royder worktrees** measured an additional 1.76–2.24 GiB of process-tree
 private memory for the second worktree. Closing its Rider project released its backend and workers while the

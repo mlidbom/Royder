@@ -129,7 +129,7 @@ public sealed class SwappableTools
 #pragma warning disable CA1031 //review: the timer callback logs why there is no build to serve. A failure escaping the callback ends Rider's backend.
       catch(Exception exception)
       {
-         _logger.Verbose($"DotNetAnalysisAndRefactoringMcp: no tools build to serve: {exception.Message}");
+         _logger.Verbose($"Royder: no tools build to serve: {exception.Message}");
       }
 #pragma warning restore CA1031
    }
@@ -153,7 +153,7 @@ public sealed class SwappableTools
          {
             it.FailedBuild = newest;
             it.Failure = $"{exception.GetType().Name}: {exception.Message}";
-            _logger.Warn($"DotNetAnalysisAndRefactoringMcp: the tools build {newest} failed to load: {exception}");
+            _logger.Warn($"Royder: the tools build {newest} failed to load: {exception}");
             if(it.Current is null) throw new InvalidOperationException($"The tools build {newest} failed to load: {it.Failure}");
          }
 
@@ -166,7 +166,7 @@ public sealed class SwappableTools
       builds.Current = build;
       builds.FailedBuild = null;
       builds.Failure = null;
-      _logger.Info($"DotNetAnalysisAndRefactoringMcp: serving the tools build {build.Folder}");
+      _logger.Info($"Royder: serving the tools build {build.Folder}");
       Task.Run(RaiseSwapped);
       if(previous is null) return;
 
@@ -184,7 +184,7 @@ public sealed class SwappableTools
 #pragma warning disable CA1031 //review: no caller awaits the notification task. Its log reports the failure to tell clients of a swap.
       catch(Exception exception)
       {
-         _logger.Warn($"DotNetAnalysisAndRefactoringMcp: telling of a swapped tools build failed: {exception}");
+         _logger.Warn($"Royder: telling of a swapped tools build failed: {exception}");
       }
 #pragma warning restore CA1031
    }
@@ -205,7 +205,7 @@ public sealed class SwappableTools
             if(context.IsAlive) continue;
 
             _builds.Locked(it => it.BeingFreed.Remove(build));
-            _logger.Info($"DotNetAnalysisAndRefactoringMcp: the tools build {build} was freed");
+            _logger.Info($"Royder: the tools build {build} was freed");
             return;
          }
 
@@ -215,7 +215,7 @@ public sealed class SwappableTools
             it.NotFreed.Add(build);
          });
 
-         _logger.Warn($"DotNetAnalysisAndRefactoringMcp: the tools build {build} was not freed after it was swapped out: something keeps one of its objects or types");
+         _logger.Warn($"Royder: the tools build {build} was not freed after it was swapped out: something keeps one of its objects or types");
       });
 
    /// <summary>The build served, the builds swapped out and not freed yet, and the newest build if it failed to load.</summary>

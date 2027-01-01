@@ -288,5 +288,5 @@ sealed class UnsavedDocuments
 
    /// <summary>Under the read lock on the main thread, where Rider saves documents.</summary>
    Task<T> OnTheMainThread<T>(Lifetime lifetime, Func<T> read) =>
-      _locks.ExecuteOrQueueReadLockAsync(lifetime, "DotNetAnalysisAndRefactoringMcp.UnsavedDocuments", read);
+      _locks.ExecuteOrQueueReadLockAsync(lifetime, "Royder.UnsavedDocuments", read);
 }

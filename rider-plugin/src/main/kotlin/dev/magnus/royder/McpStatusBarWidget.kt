@@ -20,7 +20,7 @@ import com.intellij.util.Consumer
 
 class McpStatusBarWidget : StatusBarWidget, StatusBarWidget.TextPresentation {
     companion object {
-        const val ID = "DotNetAnalysisAndRefactoringMcp.StatusBar"
+        const val ID = "Royder.StatusBar"
         private const val POLL_INTERVAL_SECONDS = 5L
         private const val DEFAULT_PORT = 23751
     }

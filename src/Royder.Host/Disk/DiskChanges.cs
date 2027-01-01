@@ -94,7 +94,7 @@ public sealed class DiskChanges : IDisposable
 #pragma warning disable CA1031 //review: workspace watching starts on a pool thread. The log tells which root could not be watched and what coverage is lost.
       catch(Exception exception)
       {
-         Log.Warn($"DotNetAnalysisAndRefactoringMcp cannot watch '{root}'. Only files named by a call will be checked there. {exception}");
+         Log.Warn($"Royder cannot watch '{root}'. Only files named by a call will be checked there. {exception}");
       }
 #pragma warning restore CA1031
       finally
@@ -163,7 +163,7 @@ public sealed class DiskChanges : IDisposable
    void Overflow(Exception exception)
    {
       _watched.Locked(it => it.Overflowed = true);
-      Log.Warn($"DotNetAnalysisAndRefactoringMcp lost file change events. The next call refreshes the watched roots. {exception}");
+      Log.Warn($"Royder lost file change events. The next call refreshes the watched roots. {exception}");
    }
 
    static bool IsIgnored(string root, string path)

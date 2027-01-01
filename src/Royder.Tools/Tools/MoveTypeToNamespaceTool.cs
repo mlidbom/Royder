@@ -51,7 +51,7 @@ namespace Royder.Tools;
 /// </remarks>
 public sealed class MoveTypeToNamespaceTool : IMcpMainThreadTool, IMcpFileMovingTool, IFileDestinations
 {
-   const string ActionId = "DotNetAnalysisAndRefactoringMcp.MoveToNamespace";
+   const string ActionId = "Royder.MoveToNamespace";
 
    readonly List<FileMove> _fileMoves = [];
 

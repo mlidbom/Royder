@@ -128,7 +128,7 @@ public sealed class InspectCodeTool : IMcpAsyncTool, IMcpExpandableTool
       await analysis.Refresh(scope.Files, execution, budget).ConfigureAwait(false);
       var issues = new ConcurrentBag<InspectionIssue>();
 
-      using var call = Lifetime.Define(Lifetime.Eternal, "DotNetAnalysisAndRefactoringMcp.inspect_code");
+      using var call = Lifetime.Define(Lifetime.Eternal, "Royder.inspect_code");
       var inspection = call.Lifetime.CreateNested();
       var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
       inspection.Lifetime.OnTermination(() => done.TrySetResult(true));

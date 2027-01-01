@@ -51,7 +51,7 @@
   <resource-bundle/>
   <extensions defaultExtensionNs="com.intellij">
     <statusBarWidgetFactory
-        id="DotNetAnalysisAndRefactoringMcp.StatusBar"
+        id="Royder.StatusBar"
         implementation="dev.magnus.royder.McpStatusBarWidgetFactory"/>
   </extensions>
 </idea-plugin>

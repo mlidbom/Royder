@@ -19,7 +19,7 @@ public static class ToolFailure
    public static string Logged(Exception exception, string subject)
    {
       // As text: an exception kept keeps loaded every tools build its stack trace runs through.
-      Log.Warn($"DotNetAnalysisAndRefactoringMcp failed on {subject}: {exception}");
+      Log.Warn($"Royder failed on {subject}: {exception}");
 
       return Line(exception, subject);
    }

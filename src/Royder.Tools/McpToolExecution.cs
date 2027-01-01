@@ -92,7 +92,7 @@ public sealed class McpToolExecution
    /// <summary>Runs a refactoring as Rider does, on its main thread under a read lock with every document committed.</summary>
    public Task<T> OnMainThread<T>(string tool, Func<T> work) =>
       _locks.ExecuteOrQueueReadLockAsync(Lifetime,
-                                         $"DotNetAnalysisAndRefactoringMcp.{tool}",
+                                         $"Royder.{tool}",
                                          () =>
                                          {
                                             BeginOnTheMainThread();
@@ -112,7 +112,7 @@ public sealed class McpToolExecution
          _locks.ExecuteWithWriteLock(() =>
          {
             using var transaction = inItsOwnTransactions ? null :
-               PsiTransactionCookie.CreateAutoCommitCookieWithCachesUpdate(_solution.GetPsiServices(), $"DotNetAnalysisAndRefactoringMcp.{tool}");
+               PsiTransactionCookie.CreateAutoCommitCookieWithCachesUpdate(_solution.GetPsiServices(), $"Royder.{tool}");
             result = work();
          });
          return result;

@@ -94,7 +94,7 @@ public class FormatFileTool : IMcpSelfTransactingWriteTool, IMcpEditTool
          // Format mode modifies the PSI tree directly — needs its own PsiTransaction
          using(PsiTransactionCookie.CreateAutoCommitCookieWithCachesUpdate(
                   _solution.GetPsiServices(),
-                  "DotNetAnalysisAndRefactoringMcp.format_file"))
+                  "Royder.format_file"))
          {
             formatter.FormatFile(psiFile, CodeFormatProfile.DEFAULT, null);
          }

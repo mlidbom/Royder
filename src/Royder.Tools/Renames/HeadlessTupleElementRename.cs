@@ -50,7 +50,7 @@ sealed class HeadlessTupleElementRename : IHeadlessRename
    /// </summary>
    public static HeadlessTupleElementRename? Of(ISolution solution, IReference reference, string newName, Lifetime lifetime)
    {
-      var workflow = new RenameTupleComponentWorkflow(solution, "DotNetAnalysisAndRefactoringMcp.RenameTupleElement");
+      var workflow = new RenameTupleComponentWorkflow(solution, "Royder.RenameTupleElement");
       var context = solution.GetComponent<DataContexts>().CreateWithDataRules(lifetime, DataRulesFor(solution, reference, newName));
       return workflow.Initialize(context) ? new HeadlessTupleElementRename(workflow, ProjectedTuple.At(reference, newName)) : null;
    }
@@ -90,7 +90,7 @@ sealed class HeadlessTupleElementRename : IHeadlessRename
 
    static IList<IDataRule> DataRulesFor(ISolution solution, IReference reference, string newName)
    {
-      const string source = "DotNetAnalysisAndRefactoringMcp.RenameTupleElement";
+      const string source = "Royder.RenameTupleElement";
       ICollection<IReference> references = [reference];
       return DataRules.AddRule(source, PsiDataConstants.REFERENCES, references)
                       .AddRule(source, ProjectModelDataConstants.SOLUTION, solution)

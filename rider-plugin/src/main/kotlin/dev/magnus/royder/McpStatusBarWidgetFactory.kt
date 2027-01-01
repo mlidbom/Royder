@@ -5,7 +5,7 @@ import com.intellij.openapi.wm.StatusBarWidget
 import com.intellij.openapi.wm.StatusBarWidgetFactory
 
 class McpStatusBarWidgetFactory : StatusBarWidgetFactory {
-    override fun getId(): String = "DotNetAnalysisAndRefactoringMcp.StatusBar"
+    override fun getId(): String = "Royder.StatusBar"
     override fun getDisplayName(): String = ".NET Analysis&Refactoring MCP"
     override fun isAvailable(project: Project): Boolean = true
     override fun createWidget(project: Project): StatusBarWidget = McpStatusBarWidget()

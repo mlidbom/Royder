@@ -36,7 +36,7 @@ sealed class HeadlessRenameWorkflow : RenameWorkflow, IHeadlessRename
    /// <summary>Collects the conflicts ReSharper's refactoring finds, which the plain <see cref="RefactoringDriver"/> discards.</summary>
    readonly RefactoringDriverWithConflicts _driver = new(new RefactoringDriverStorage());
 
-   HeadlessRenameWorkflow(ISolution solution, Lifetime lifetime) : base(solution, "DotNetAnalysisAndRefactoringMcp.Rename") =>
+   HeadlessRenameWorkflow(ISolution solution, Lifetime lifetime) : base(solution, "Royder.Rename") =>
       WorkflowExecuterLifetime = lifetime;
 
    /// <summary>

@@ -89,7 +89,7 @@ public sealed class SkippedElements
       var name = SafeLabel(label);
       _labels.Add($"{name}: {exception.GetType().Name}");
       // As text: an exception kept keeps loaded every tools build its stack trace runs through.
-      Log.Warn($"DotNetAnalysisAndRefactoringMcp skipped '{name}': {exception}");
+      Log.Warn($"Royder skipped '{name}': {exception}");
    }
 
    /// <remarks>

@@ -77,7 +77,7 @@ public sealed class ReloadProjectsTool : IMcpAsyncTool
 
       var solutionHost = _solution.ProjectsHostContainer().GetComponent<ISolutionHost>();
 
-      using var call = Lifetime.Define(Lifetime.Eternal, "DotNetAnalysisAndRefactoringMcp.reload_projects");
+      using var call = Lifetime.Define(Lifetime.Eternal, "Royder.reload_projects");
       var load = new ProjectsLoad(found.Projects.Select(it => it.Mark));
       var observesLoad = load.Observe(solutionHost, call.Lifetime);
 

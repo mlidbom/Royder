@@ -119,7 +119,7 @@ sealed class ProjectModelSync(ISolution solution, Lifetime lifetime, Rescans res
    internal async Task<bool> Reload(IReadOnlyCollection<IProjectMark> projects, ChangedInputs? changes = null)
    {
       if(projects.Count == 0) return true;
-      using var watch = Lifetime.Define(_lifetime, "DotNetAnalysisAndRefactoringMcp.ProjectModelSync");
+      using var watch = Lifetime.Define(_lifetime, "Royder.ProjectModelSync");
       var observing = watch.Lifetime;
       var load = new ProjectsLoad(projects);
       if(!load.Observe(_host, observing)) return false;
@@ -163,7 +163,7 @@ sealed class ProjectModelSync(ISolution solution, Lifetime lifetime, Rescans res
       {
          if(_running is not { Check.IsCompleted: false } running)
          {
-            var lifetime = Lifetime.Define(solution.Lifetime, "DotNetAnalysisAndRefactoringMcp.ProjectModel");
+            var lifetime = Lifetime.Define(solution.Lifetime, "Royder.ProjectModel");
             var rescans = caller.ForCheck(lifetime.Lifetime);
             var check = Run(solution.Solution, lifetime, rescans, faults);
             _running = running = (check, rescans);

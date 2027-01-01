@@ -71,7 +71,7 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
    /// </remarks>
    async Task<string> AnswerAsync(JObject arguments, ToolCallRecord record)
    {
-      using var request = Lifetime.Define(_solution.Lifetime, $"DotNetAnalysisAndRefactoringMcp.{_tool.Name}");
+      using var request = Lifetime.Define(_solution.Lifetime, $"Royder.{_tool.Name}");
       var execution = new McpToolExecution(request.Lifetime, _locks, _solution.Solution, _faults, _deadline, record);
       var task = RunAsync(arguments, execution, record);
       // A call that times out goes on until it notices its lifetime ended, on the build it started on.
@@ -121,7 +121,7 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
    /// <summary>Logs the failure of the call's work, which goes on after the call was answered <paramref name="after"/>.</summary>
    void LogWhenItFails(Task task, string after) =>
       // As text: an exception kept keeps loaded every build its stack trace runs through.
-      _ = task.ContinueWith(completed => Log.Warn($"DotNetAnalysisAndRefactoringMcp: '{_tool.Name}' failed after {after}: {completed.Exception}"),
+      _ = task.ContinueWith(completed => Log.Warn($"Royder: '{_tool.Name}' failed after {after}: {completed.Exception}"),
                             CancellationToken.None,
                             TaskContinuationOptions.OnlyOnFaulted,
                             TaskScheduler.Default);

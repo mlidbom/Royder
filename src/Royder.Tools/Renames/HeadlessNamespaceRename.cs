@@ -69,7 +69,7 @@ sealed class HeadlessNamespaceRename : IHeadlessRename
    /// </summary>
    public static HeadlessNamespaceRename? Of(ISolution solution, INamespace renamed, string newName, Lifetime lifetime)
    {
-      var workflow = new RenameNamespaceWorkflow(solution, "DotNetAnalysisAndRefactoringMcp.RenameNamespace");
+      var workflow = new RenameNamespaceWorkflow(solution, "Royder.RenameNamespace");
       var context = solution.GetComponent<DataContexts>().CreateWithDataRules(lifetime, DataRulesFor(solution, renamed, newName));
       return workflow.Initialize(context) ? new HeadlessNamespaceRename(workflow, renamed) : null;
    }
@@ -134,7 +134,7 @@ sealed class HeadlessNamespaceRename : IHeadlessRename
 
    static IList<IDataRule> DataRulesFor(ISolution solution, INamespace renamed, string newName)
    {
-      const string source = "DotNetAnalysisAndRefactoringMcp.RenameNamespace";
+      const string source = "Royder.RenameNamespace";
       ICollection<IDeclaredElement> elements = [renamed];
       return DataRules.AddRule(source, PsiDataConstants.DECLARED_ELEMENTS, elements)
                       .AddRule(source, ProjectModelDataConstants.SOLUTION, solution)

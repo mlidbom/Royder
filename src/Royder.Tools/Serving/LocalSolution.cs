@@ -50,7 +50,7 @@ sealed class LocalSolution(IMcpServer server, IMcpSolution solution) : OpenSolut
       {
          // Warn, not Error: errors surface as IDE exception balloons, and a failing tool call is the caller's news.
          // As text: an exception kept keeps loaded every tools build its stack trace runs through.
-         Log.Warn($"DotNetAnalysisAndRefactoringMcp tool '{tool}' failed: {exception}");
+         Log.Warn($"Royder tool '{tool}' failed: {exception}");
          return request.ToolError(ToolFailure.Line(exception, tool));
       }
 #pragma warning restore CA1031

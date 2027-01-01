@@ -259,7 +259,7 @@ public class ApplyQuickFixTool : IMcpAsyncTool, IMcpEditTool
 
          if(textControl == null)
          {
-            syntheticLifetime = Lifetime.Define(_solution.GetSolutionLifetimes().MaximumLifetime, "DotNetAnalysisAndRefactoringMcp.ApplyQuickFix");
+            syntheticLifetime = Lifetime.Define(_solution.GetSolutionLifetimes().MaximumLifetime, "Royder.ApplyQuickFix");
             textControl = _solution.GetComponent<ITextControlManager>().CreateTextControl(syntheticLifetime.Lifetime, document);
             usedSyntheticControl = textControl != null;
          }

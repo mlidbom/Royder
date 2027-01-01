@@ -213,7 +213,7 @@ public class RenameSymbolTool : IMcpMainThreadTool, IMcpEditBatchTool, IFileDest
 
       bool renamedTheCode;
       RenameOutcome outcome;
-      using(var transaction = EditTransaction.Begin(_solution.GetPsiServices(), "DotNetAnalysisAndRefactoringMcp.rename_symbol", request.IsADryRun))
+      using(var transaction = EditTransaction.Begin(_solution.GetPsiServices(), "Royder.rename_symbol", request.IsADryRun))
       {
          transaction.Run(workflow.FindTheRenames);
          if(workflow.FoundNothingToRename)

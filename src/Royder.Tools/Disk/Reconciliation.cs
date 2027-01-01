@@ -33,7 +33,7 @@ sealed class Reconciliation(ISolution solution, IShellLocks locks)
    /// </summary>
    public async Task Reconcile(Lifetime lifetime, Func<IEnumerable<IDocument>> documents, Dictionary<IDocument, DocumentEdit>? recovering = null) =>
       await locks.ExecuteOrQueueReadLockAsync(lifetime,
-                                              "DotNetAnalysisAndRefactoringMcp.Reconciliation",
+                                              "Royder.Reconciliation",
                                               () =>
                                               {
                                                  locks.ExecuteWithWriteLock(() =>

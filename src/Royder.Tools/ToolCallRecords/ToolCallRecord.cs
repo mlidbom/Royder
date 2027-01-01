@@ -167,7 +167,7 @@ sealed class ToolCallRecord
       catch(Exception exception)
       {
          // As text: an exception kept keeps loaded every tools build its stack trace runs through.
-         Log.Warn($"DotNetAnalysisAndRefactoringMcp: the record of a call of '{_tool}' wasn't appended: {exception}");
+         Log.Warn($"Royder: the record of a call of '{_tool}' wasn't appended: {exception}");
       }
 #pragma warning restore CA1031
    }

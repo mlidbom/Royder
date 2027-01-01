@@ -40,7 +40,7 @@ sealed class CacheRepairs(ISolution solution, IShellLocks locks)
    public async Task Repair(Lifetime lifetime, IReadOnlyCollection<string> files)
    {
       await locks.ExecuteOrQueueReadLockAsync(lifetime,
-                                              "DotNetAnalysisAndRefactoringMcp.CacheRepairs",
+                                              "Royder.CacheRepairs",
                                               () => locks.ExecuteWithWriteLock(() =>
                                               {
                                                  var psi = solution.GetPsiServices();

@@ -118,7 +118,7 @@ public class McpHttpServer : IDisposable
       new Thread(() => ListenLoop(listener))
       {
          IsBackground = true,
-         Name = "DotNetAnalysisAndRefactoringMcp-HttpListener"
+         Name = "Royder-HttpListener"
       }.Start();
       _logger.Info($"MCP server listening on http://127.0.0.1:{Port}/");
    }

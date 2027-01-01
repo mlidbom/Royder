@@ -37,7 +37,7 @@ sealed class LoadedToolsBuild
    [MethodImpl(MethodImplOptions.NoInlining)]
    public static LoadedToolsBuild Load(string folder)
    {
-      var context = new CollectibleLoadContext($"DotNetAnalysisAndRefactoringMcp.Tools {Path.GetFileName(folder)}");
+      var context = new CollectibleLoadContext($"Royder.Tools {Path.GetFileName(folder)}");
       try
       {
          var assembly = context.Load(Path.Combine(folder, McpToolsEntryPoint.AssemblyFileName));

@@ -86,7 +86,7 @@ sealed class ReadinessForAnEdit
    {
       var remaining = _waitsUntil - _call.SinceItBegan;
       if(remaining <= TimeSpan.Zero) return false;
-      using var reload = Lifetime.Define(_execution.Lifetime, "DotNetAnalysisAndRefactoringMcp.ProjectMembership");
+      using var reload = Lifetime.Define(_execution.Lifetime, "Royder.ProjectMembership");
       using var deadline = new CancellationTokenSource(remaining);
       using var stop = deadline.Token.Register(reload.Terminate);
       try

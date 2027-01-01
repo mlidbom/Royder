@@ -21,8 +21,10 @@ CLAUDE_ROOTS = [os.path.expanduser("~/.claude/projects"), os.path.expanduser("~/
 CODEX_ROOTS = [os.path.expanduser("~/.codex/sessions"), os.path.expanduser("~/.codex/archived_sessions")]
 CHARACTERS_PER_TOKEN = 4
 PROBE_SESSION_PREFIX = "royder-probe"
-CLAUDE_ROYDER_PREFIX = "mcp__dotnet-analysis-and-refactoring__"
-CODEX_ROYDER_PREFIX = "mcp__dotnet_analysis_and_refactoring__"
+# Each agent's prefixes of Royder's tools. The second is that of the sessions from before 2027-01-01, when the MCP
+# server's key became `royder`.
+CLAUDE_ROYDER_PREFIXES = ("mcp__royder__", "mcp__dotnet-analysis-and-refactoring__")
+CODEX_ROYDER_PREFIXES = ("mcp__royder__", "mcp__dotnet_analysis_and_refactoring__")
 CLAUDE_TOOLS = {"Read": "read", "Grep": "grep", "Glob": "glob", "Edit": "edit", "MultiEdit": "edit", "Write": "write",
                 "Bash": "shell", "PowerShell": "shell", "ToolSearch": "tool-search"}
 
@@ -33,7 +35,7 @@ def parse_time(text):
 
 def royder_tool(name):
     """`royder.find_usages` for Royder's tools as either agent names them, else None."""
-    for prefix in (CLAUDE_ROYDER_PREFIX, CODEX_ROYDER_PREFIX):
+    for prefix in CLAUDE_ROYDER_PREFIXES + CODEX_ROYDER_PREFIXES:
         if name.startswith(prefix):
             return "royder." + name.removeprefix(prefix)
     return None
@@ -260,7 +262,8 @@ class CodexRollout:
     def _item(self, entry, payload, responses, pending, calls_of_next_response):
         item = payload.get("type")
         if item == "message" and not self.session.royder_offered:
-            self.session.royder_offered = CODEX_ROYDER_PREFIX.rstrip("_") in json.dumps(payload.get("content"))
+            content = json.dumps(payload.get("content"))
+            self.session.royder_offered = any(prefix.rstrip("_") in content for prefix in CODEX_ROYDER_PREFIXES)
         elif item in ("custom_tool_call", "function_call"):
             call_id = payload.get("call_id")
             if call_id in self.seen_calls:

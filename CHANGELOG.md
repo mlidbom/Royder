@@ -49,6 +49,11 @@ plugin is a fork of.
   The plugin's folder in Rider's plugins folder is `Royder`. It was `DotNetAnalysisAndRefactoringMcp`, which Rider deletes
   when it updates the plugin.
 
+- The MCP server's name is `royder`, in the example of an MCP client's configuration and in the handshake. The key in
+  your client's configuration decides what the client calls the tools, and the old key, `dotnet-analysis-and-refactoring`,
+  still works. If you change it, also change the names of the tools where your permissions and instructions have them,
+  such as `mcp__royder__find_usages`.
+
 - `rename_symbol` now renames a parameter at the same position throughout its member's hierarchy, including
   sibling implementations, even when the spelling differs. The answer lists the members and identifies compiled
   ones that stay unchanged. Set `renameParameterInHierarchy` to false on the call or a batch item to rename

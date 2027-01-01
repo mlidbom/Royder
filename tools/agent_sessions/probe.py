@@ -31,7 +31,7 @@ from records import CLAUDE_ROOTS, PROBE_SESSION_PREFIX, ClaudeTranscript
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROBES = os.path.join(HERE, "probes.json")
 RUNS = os.path.normpath(os.path.join(HERE, "..", "..", "dev_docs", "probe-runs.jsonl"))
-ALLOWED_TOOLS = "Read,Grep,Glob,Bash,PowerShell,ToolSearch,Agent,mcp__dotnet-analysis-and-refactoring"
+ALLOWED_TOOLS = "Read,Grep,Glob,Bash,PowerShell,ToolSearch,Agent,mcp__royder"
 READ_ONLY = "Answer here only: change no files, and put nothing on the unanswered list."
 TIMEOUT_SECONDS = 20 * 60
 

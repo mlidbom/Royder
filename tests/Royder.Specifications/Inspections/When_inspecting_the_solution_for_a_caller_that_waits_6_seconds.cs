@@ -25,9 +25,11 @@ public class When_inspecting_the_solution_for_a_caller_that_waits_6_seconds(TheS
 
    [XF] public void it_answers_before_its_caller_gives_up() => _the.AnsweredAfter.Must().BeLessThan(TimeSpan.FromSeconds(6));
 
+   /// <summary>Without a file checked, the deadline came during the inspection, or left no time to begin it, as on a busy machine.</summary>
    [XF] public void with_the_issues_it_found_or_a_warning_if_it_could_not_check_any_files() =>
       _the.Answer.Must().Satisfy(it => !it.IsError && (it.Text.ContainsOrdinal(" issues at hint or above in ") ||
-                                                      it.Text.StartsWithOrdinal("WARNING: Nothing was inspected: the deadline came first. Call again.")));
+                                                      it.Text.StartsWithOrdinal("WARNING: Nothing was inspected: the deadline came first. Call again.") ||
+                                                      it.Text.StartsWithOrdinal("WARNING: Nothing was inspected: the deadline left no time for it. Call again.")));
 
    /// <summary>Until 2027-01-01 it named every file that it hadn't inspected, its sprojs' DLLs and generated files too.</summary>
    [XF] public void and_names_no_more_than_20_of_the_files_it_did_not_inspect() =>

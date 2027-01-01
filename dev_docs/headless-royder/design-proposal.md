@@ -1,4 +1,4 @@
-<!-- By the Codex helper royder-codex-1, 2026-11-22: a design proposal for review, drafted from the first round of the spike. Kept as it was written; what was decided is in dev_docs/headless-royder/standalone-primary.md, "What was decided, and why". -->
+<!-- By the Codex helper royder-codex-1, 2026-11-22: a design proposal for review, drafted from the first round of the spike. Kept as it was written; what was built, and why, is in dev_docs/headless-royder/standalone-primary.md. -->
 
 # Headless Royder for agents’ worktrees
 

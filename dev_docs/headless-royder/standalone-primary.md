@@ -356,54 +356,44 @@ Build a package on the new Rider, verify it with `tests/headless/verify_on_deman
 
 [Shared-JVM measurements](rider-remote-dev-server.md#round-9--two-worktrees-in-one-rider-jvm-22-november-2026)
 
-## What was decided, and why
-
-Propose none of the alternatives again without new facts.
+## Why it is built so
 
 - **The private Rider is Rider's own headless server,** the JVM of `remote-dev-server.exe`, started directly through Java,
-  with no client ever connected (Magnus, 2026-11-22: "Sounds good. Let's do it."). Royder's plugin runs in it
-  unchanged, the editing tools included, under Magnus's Rider license. The alternatives:
+  with no client ever connected. Royder's plugin runs in it unchanged, the editing tools included, under the Rider license of
+  the user. What else was tried or looked at in November 2026:
   - **A program of our own on the engine of JetBrains' command line tools,** the `jb` global tool
     (`experiments/HeadlessHost`). The tools for navigation, search, hierarchies, flow and file errors answer there as in
     Rider (`experiments/HeadlessExtension/read-tool-results.md`). Renames, namespace moves, quick-fixes and completion
-    don't work: they need `ICodeEditingZone`, which the platform's `ZoneLicenseChecker` refuses in the command line's
-    product. **Never bypass that check.** It is kept as an experiment for cloud sessions and CI, where no Rider is
-    installed. What goes through Rider's frontend, such as the rescans, the saves and the main-thread tools' dispatch,
-    would need a second implementation there.
+    don't work: they need `ICodeEditingZone`, which JetBrains' license check, `ZoneLicenseChecker`, refuses to the command
+    line's product. So there is no legitimate way round it. What goes through Rider's frontend, such as the rescans, the
+    saves and the main-thread tools' dispatch, would need a second implementation there. The experiment is of use where no
+    Rider is installed, such as in cloud sessions and CI.
   - **Rider's lightweight backend,** `Rider.LightweightBackend.exe`. It has only the documents open in editors, no
     projects, and no `DaemonZone`.
-  - **A Rider window for each worktree:** see "Decided against" in `dev_docs/swappable-tools.md`.
-- **One private Rider serves every worktree,** rather than one each (Magnus, 2026-11-22). The machine has repeatedly run
-  short of memory with 96 GB. A server of its own took about 4.3 GiB for this repository, 1.8 GiB of it the JVM, and a
-  second worktree in a shared one 1.8 to 2.2 GiB, which closing it releases.
-- **Royder owns the lifetime of its private Rider and of the projects in it.** Cloyt, as any client, can ask it to warm up
-  or to close a worktree. Whoever coordinates the machine decides what work it has memory and processors for, not Royder
-  (Magnus, 2026-11-22). That replaced a policy of admitting opens by the machine's free memory, which
-  `memory-admission-and-primary.md` proposes.
-- **Royder isn't to be slowed down to save load where it isn't the cause** (Magnus, 2026-11-24, through the raigent
-  tooling-with-magnus: "Royder is NOT our performance problem do not go hobbling it when it is not our problem please :)").
-  The proposal was to turn off solution-wide analysis and to keep at most about four worktrees open. The measurements:
-  - **2026-11-24, 23:26,** six ClaudeTooling solutions open and idle: 52 processes with 11.6 GB. Each worktree's backend
-    took 0.3 to 1.5 GB, its Roslyn worker 0.4 to 1 GB and its MSBuild node about 0.1 GB, and the JVM 1.5 GB.
-  - **From 16:00 that day to 06:40 the next:** an average of 0.3 to 1.3 of the 32 logical processors in each hour, while
-    builds and test hosts took 2 to 9.
-  - **A shorter idle time than 30 minutes is no answer:** with 10, nearly every call of an aigent met a cold start.
-- **The private Rider runs no solution-wide analysis** (`HostProfile.ps1`), since 2026-11-29, when the machine was
-  overloaded and two backends kept about 2 processors busy with no call in flight. `inspect_code` and `get_diagnostics`
-  lack its inspections there, such as unused public members.
-- **Solution-wide analysis on demand, and solution-wide cleanup, are deferred** (Magnus, 2026-12-11, on the topic
-  [Solution wide inspections, cleanup, formatting etc](cloyt:topic?id=ff89f87a73d34abba9c36d71285a2c88)). One aigent had
-  needed the analysis, on 2026-11-17, before it was turned off, and none cleanup.
-  - **What is missing:** the analysis in the private Rider. Fixes for its inspections in `apply_suggestions`. And in
-    `format_file`, a scope wider than a list of files and the solution's own cleanup profile, where it runs ReSharper's
-    built-in Full Cleanup.
-  - **How:** an argument of `inspect_code` could set `AnalysisEnabled` back for its solution, in memory, and the answer say
-    that the analysis is running until it completes. Unverified: whether ReSharper starts it without opening the
-    solution again.
-  - **What it costs:** a first pass takes about 3 processors for 1 to 7 minutes per solution. Its memory wasn't measured.
-  - **Take it up again** when an aigent asks for solution-wide inspections, or for cleanup beyond a list of files.
-- **Magnus's subscription covers our own use. Publishing this mode is another matter:** JetBrains' terms get checked first
-  ([their terms](rider-remote-dev-server.md)).
+  - **A Rider window for each worktree** costs the processor time and memory of a whole Rider each.
+- **One private Rider serves every worktree,** rather than one each, for the memory. A server of its own took about 4.3 GiB
+  for this repository, 1.8 GiB of it the JVM. A second worktree in a shared one took 1.8 to 2.2 GiB, which closing it
+  releases.
+- **Royder limits how many worktrees are open** (`maxPrivateWorktrees`) **and closes idle ones, but doesn't look at the
+  machine's free memory.** Whoever coordinates the machine knows what else is to run on it. `memory-admission-and-primary.md`
+  has the design and the measurements of an admission by free memory, which wasn't built.
+- **The load of the private Rider,** to compare with before changing anything to save load:
+  - **Memory:** 52 processes with 11.6 GB for six idle ClaudeTooling solutions (2026-11-24). Each worktree's backend took 0.3
+    to 1.5 GB, its Roslyn worker 0.4 to 1 GB and its MSBuild node about 0.1 GB, and the JVM 1.5 GB.
+  - **Processors:** an average of 0.3 to 1.3 of the 32 logical ones in each hour from 2026-11-24 16:00 to 06:40 the next day,
+    while builds and test hosts took 2 to 9.
+  - **A shorter idle time than 30 minutes doesn't help:** with 10, nearly every call of an aigent met a cold start.
+- **The private Rider runs no solution-wide analysis** (`HostProfile.ps1`), since a first pass takes about 3 processors for 1 to
+  7 minutes per solution, and edits start it again. On 2026-11-29 it kept two backends busy on an overloaded machine with no
+  call in flight. So `inspect_code` and `get_diagnostics` lack its inspections there, such as unused public members.
+  - **It could run on demand:** an argument of `inspect_code` would set `AnalysisEnabled` back for its solution, in memory,
+    and the answer would say that the analysis is running until it completes. Unverified: whether ReSharper starts it
+    without opening the solution again. Not measured: its memory.
+  - **Only one aigent had needed it** by 2026-12-11, on 2026-11-17, so it is
+    [deferred](cloyt:topic?id=ff89f87a73d34abba9c36d71285a2c88) until more do. `apply_suggestions` would need to apply the
+    fixes of its inspections too.
+- **`format_file` takes only files,** with no wider scope, and runs ReSharper's built-in Full Cleanup rather than the solution's
+  own cleanup profile. Nobody has needed more: it had one call from 2026-12-20 to 2027-01-01.
 
 ## Verification
 

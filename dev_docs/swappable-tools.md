@@ -170,28 +170,22 @@ on the peer's port. The answer when no tools build loads still needs a specifica
   check that the server sends it. A Codex session kept its list of 26 tools after an MCP reload, where a new one showed 28
   (2026-11-22).
 
-## Decided against
+## Alternatives, and what they would cost
 
-Propose none of these again without new facts.
-
-- **An agent Rider,** a Rider for the aigents beside each of Magnus's, so that a change of the host needs no restart of his
-  (2026-11-15). He has five or six Riders open. One more for each would cost much processor time and memory, be a hassle to
-  handle, and break his workflow. That the aigent works in the window that he works in, and sees what he sees, is worth
-  more.
-- **Runs of the specifications that don't restart the sandbox Rider,** when only the tools changed (2026-11-15). A run took
-  67 s, about 20 s of which was stopping and starting it. It would be a second way to run them, and would weaken
-  the check that ReSharper keeps nothing of the tools build that first ran each feature, which takes a fresh process.
-- **A Windows job object that ends the sandbox Riders of a killed run with it** (proposed 2026-11-18). A run killed before
-  its `Dispose` leaves them open, holding gigabytes, until the next run's setup stops them. In the logs of 114 starts of the
-  sandbox Rider and 88 of its peer, from 21 to 28 November 2026, none was left so. Take it up again when a sandbox Rider runs
-  while nobody holds the sandbox turn: `sandbox status` and `peer status` show it.
-
-## When to look at the design again
-
-The minimal host and the swapping exist because a restart of Rider is expensive. On 2026-11-19 Magnus wanted Cloyt to
-restart his Riders and put their windows back by itself. If it does one day, measure such a restart, from closing a Rider
-until its solutions answer indexed again, and see whether each still earns its complexity. Swapping would still save a
-restart for each change while developing the tools.
+- **A Rider for the aigents beside each of the user's,** so that a change of the host needs no restart of his. He has five or
+  six Riders open: one more for each costs much processor time and memory, and has to be handled. The aigent would
+  no longer work in the window that he works in, and see what he sees.
+- **Runs of the specifications that don't restart the sandbox Rider** when only the tools changed. They would save about 20 of
+  67 s (2026-11-15). But they would be a second way to run them, and weaken the check that ReSharper keeps nothing of the
+  tools build that first ran each feature, which takes a fresh process.
+- **A Windows job object that ends the sandbox Riders of a killed run with it.** A run killed before its `Dispose` leaves them
+  open, holding gigabytes, until the next run's setup stops them. In the logs of 114 starts of the sandbox Rider and 88 of its
+  peer, from 21 to 28 November 2026, none was left so. It pays once that happens: `sandbox status` and `peer status` then
+  show a Rider while nobody holds the sandbox turn.
+- **A restart of Rider for every change,** in place of the minimal host and the swapping, once a restart is cheap, such as
+  if Cloyt restarts the user's Riders and puts their windows back by itself. To find out: measure the time from closing a
+  Rider until its solutions answer indexed again. Swapping would still save a restart for each change while developing
+  the tools.
 
 ## The rename that came with it
 

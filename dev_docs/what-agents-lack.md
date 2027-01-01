@@ -1,6 +1,6 @@
 # What agents lack: mined from their real C# work
 
-Decided with Magnus on 2026-11-23: what Royder lacks is found in the aigents' real work, in four steps.
+What Royder lacks is found in the aigents' real work, in four steps:
 
 1. **Mine** the records of their sessions for the C# work in which Royder fell short or would have done better, and read
    samples of the costliest kinds.
@@ -8,8 +8,8 @@ Decided with Magnus on 2026-11-23: what Royder lacks is found in the aigents' re
 3. **Probe:** put questions from the mined episodes to fresh aigents, which choose their tools freely.
 4. **Measure** the days after a fix against those before it, with `mine.py daily`.
 
-That replaced a trial of whole tasks, done with text tools alone and with Royder. It would only answer whether Royder helps
-overall, from one or two noisy runs a side, and not what to change. In a pilot of four runs both sides scored 15.5 of 16,
+A trial of whole tasks, done with text tools alone and with Royder, would only answer whether Royder helps overall, from one
+or two noisy runs a side, and not what to change. In a pilot of four runs both sides scored 15.5 of 16,
 and what was worth changing came from reading the runs.
 
 Royder's own records of its calls (`ToolCallRecords` in the tools, `calls` of the development tools) came after the miner.

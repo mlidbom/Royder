@@ -198,6 +198,9 @@ function New-HostPlan($ProfilePath, $Run, $Solution, $RiderHome, $ToolsBuild, $R
    # Rider's Git integration ran git about 30 times a minute for the worktrees open, in bursts of 99 and more
    # (tooling-with-magnus, 2026-11-29), and kept their logs in the JVM's heap. Royder's tools run git themselves.
    # The plugins that need it, such as GitHub's and GitLab's, are left out with it.
+   # performance: The JVM took 3.2 GiB of private memory with three solutions open, two hours after its start (2027-01-01), and
+   # 1.8 GiB with one (2026-11-22). Rider has about 140 bundled plugins, and Royder needs few of them. Measure the JVM with more
+   # of them listed here, and check with tests/headless/verify_on_demand.py that everything still works.
    [IO.File]::WriteAllLines((Join-Path $folders.config disabled_plugins.txt), [string[]]@('Git4Idea'))
    $isolated = $IsolateProjectStores -or $ManagedAssets
    $trustedEntry = if (!$isolated) { '<option value="' + [Security.SecurityElement]::Escape($solutionFile.DirectoryName) + '"/>' }

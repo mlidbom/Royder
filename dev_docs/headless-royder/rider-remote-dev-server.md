@@ -86,13 +86,13 @@ The shipped POSIX companion `plugins/remote-dev-server/bin/launcher.sh:13–31,1
 
 ## Proposed run for Magnus’s decision only
 
-**First decision: approve only the no-client startup/readiness observation.** Use a disposable, already-provisioned Windows VM with its external network disconnected, a fresh ordinary local OS account, the matching Rider build, an installed .NET 10 SDK/targeting packs, and no writable mapping of Magnus’s profile. This gives a real isolation boundary even if a directory override is ignored. Copy only the installed Royder **plugin directory** into the guest as `C:\RoyderInput\DotNetAnalysisAndRefactoringMcp`. Prestage Rider at `C:\RoyderInput\Rider`. Do not provide user settings, license material, Toolbox state, a client, or an account login. Use an empty snapshot with no other Rider. If those prerequisites are unavailable, defer this particular run.
+**First decision: approve only the no-client startup/readiness observation.** Use a disposable, already-provisioned Windows VM with its external network disconnected, a fresh ordinary local OS account, the matching Rider build, an installed .NET 10 SDK/targeting packs, and no writable mapping of Magnus’s profile. This gives a real isolation boundary even if a directory override is ignored. Copy only the installed Royder **plugin directory** into the guest as `C:\RoyderInput\Royder`. Prestage Rider at `C:\RoyderInput\Rider`. Do not provide user settings, license material, Toolbox state, a client, or an account login. Use an empty snapshot with no other Rider. If those prerequisites are unavailable, defer this particular run.
 
 The commands below are for PowerShell 7 **inside that guest**. They were not executed. Ports 24931 and 24941 serve different protocols. Require the whole Royder peer-probe range to be free so the test cannot attach to another host.
 
 ~~~powershell
 $ide = 'C:\RoyderInput\Rider'
-$plugin = 'C:\RoyderInput\DotNetAnalysisAndRefactoringMcp'
+$plugin = 'C:\RoyderInput\Royder'
 $lab = 'C:\RoyderLab\RemoteDev01'
 if (Test-Path -LiteralPath $lab) { throw 'Use a fresh lab directory.' }
 $requiredFree = @(24931) + @(24941..24950)
@@ -139,7 +139,7 @@ $env:DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE = '1'
 $env:JETBRAINS_NO_CHECK_FOR_UPDATES = '1'
 $env:DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT = '24941'
 $env:DOTNET_ANALYSIS_AND_REFACTORING_MCP_TOOLS = "$lab\tools"
-Copy-Item -LiteralPath $plugin -Destination "$lab\plugins\DotNetAnalysisAndRefactoringMcp" -Recurse
+Copy-Item -LiteralPath $plugin -Destination "$lab\plugins\Royder" -Recurse
 # The empty private development-tools directory leaves the matching build shipped inside the plugin available.
 Set-Location "$lab\work"
 dotnet new sln -n Probe --format sln

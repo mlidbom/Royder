@@ -19,7 +19,7 @@ foreach ($folder in 'feed', 'local', 'roaming', 'temp', 'caches', 'logs', "tools
 }
 Write-Host "Evidence directory: $scratch"
 
-$pluginFolderName = 'DotNetAnalysisAndRefactoringMcp' # the plugin's folder in a Rider, which has another name than the host's assembly in it
+$pluginFolderName = 'Royder' # the plugin's folder in a Rider
 $hostName = 'Royder.Host'
 $toolsName = 'Royder.Tools'
 function Get-RiderToolsForWorktree {

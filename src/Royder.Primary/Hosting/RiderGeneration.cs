@@ -102,7 +102,7 @@ internal sealed class RiderGeneration
       solution?["tools"]?["build"]?.GetValue<string>() != null &&
       Same(solution["tools"]?["host"]?.GetValue<string>(), Launch.HostHash) &&
       solution["tools"]?["folder"]?.GetValue<string>() is {} folder &&
-      (Same(folder, Launch.Tools) || Same(folder, Path.Combine(Launch.Run, "plugins", "DotNetAnalysisAndRefactoringMcp", "tools")));
+      (Same(folder, Launch.Tools) || Same(folder, Path.Combine(Launch.Run, "plugins", "Royder", "tools")));
 
    public void AssertRunning()
    {

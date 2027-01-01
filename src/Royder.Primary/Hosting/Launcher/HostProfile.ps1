@@ -159,8 +159,7 @@ function New-HostPlan($ProfilePath, $Run, $Solution, $RiderHome, $ToolsBuild, $R
    # host. The pinned build is then the plugin's own, as an installed plugin's is, served while the shared folder has none.
    $folders.tools = [IO.Directory]::CreateDirectory($(if ($ToolsFolder) { [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetFullPath($ToolsFolder)) } else { Join-Path $Run tools })).FullName
    $plan.tools = $folders.tools
-   # The plugin's folder in a Rider, which has another name than the host's assembly in it.
-   $pluginFolderName = 'DotNetAnalysisAndRefactoringMcp'
+   $pluginFolderName = 'Royder' # the plugin's folder in a Rider
    $installedPlugin = Join-Path $env:APPDATA "JetBrains/$($product.dataDirectoryName)/plugins/$pluginFolderName"
    # The everyday Riders' tools builds, in Royder's folder.
    $toolsSource = Join-Path $env:LOCALAPPDATA "Royder/tools/$ToolsBuild"

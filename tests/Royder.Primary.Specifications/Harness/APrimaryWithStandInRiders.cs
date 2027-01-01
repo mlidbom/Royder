@@ -63,7 +63,7 @@ public abstract class APrimaryWithStandInRiders : IAsyncLifetime
          ["tools"] = new JArray(ATool.WithASolutionSelector("list_solutions", "The Rider's own description of list_solutions."),
                                 ATool.WithASolutionSelector("find_usages", "As the pinned catalog defines it."),
                                 TheToolWithoutASolutionSelector),
-         ["initialize"] = new JObject { ["serverInfo"] = new JObject { ["name"] = "dotnet-analysis-and-refactoring" } }
+         ["initialize"] = new JObject { ["serverInfo"] = new JObject { ["name"] = "royder" } }
       };
    }
 

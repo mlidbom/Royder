@@ -119,7 +119,7 @@ Add to your MCP client config (e.g. Claude Code `settings.json`):
 ```json
 {
   "mcpServers": {
-    "dotnet-analysis-and-refactoring": {
+    "royder": {
       "type": "http",
       "url": "http://127.0.0.1:23751/"
     }

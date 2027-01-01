@@ -21,7 +21,7 @@ public class Wiring_the_primary_with_a_pinned_catalog : ASettingsFile
    {
       ["build"] = TheToolsBuild, ["host"] = "the packaged host's hash",
       ["tools"] = new JArray(new JObject { ["name"] = "list_solutions" }, new JObject { ["name"] = "find_usages" }),
-      ["initialize"] = new JObject { ["serverInfo"] = new JObject { ["name"] = "dotnet-analysis-and-refactoring" } }
+      ["initialize"] = new JObject { ["serverInfo"] = new JObject { ["name"] = "royder" } }
    };
 
    protected Action Wiring => () =>

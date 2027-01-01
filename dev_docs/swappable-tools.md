@@ -202,7 +202,8 @@ The restructuring is the kind of change upstream wouldn't take, so the fork was 
 
 These were the names until 2027-01-01, when the display name, the root namespace and the code became `Royder`, and the two
 assemblies `Royder.Host` and `Royder.Tools`. The plugin's folder in a Rider and its jar, which had the root namespace's name,
-became `plugins\Royder` and `Royder.jar`.
+became `plugins\Royder` and `Royder.jar`. The MCP server's name became `royder`, both as the key that MCP clients have it
+under, which decides what they call its tools, such as `mcp__royder__find_usages`, and as the name it gives in its handshake.
 
 Magnus decided against asking JetBrains beforehand whether swapping assemblies at run time passes Marketplace review
 (2026-11-14): asking risks a no to something we'd do anyway.

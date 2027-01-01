@@ -36,7 +36,7 @@ public class ToolsCapability
 public class ServerInfo
 {
    [JsonProperty("name")]
-   public string Name { get; set; } = "dotnet-analysis-and-refactoring-mcp";
+   public string Name { get; set; } = "royder";
 
    [JsonProperty("version")]
    public string Version { get; set; } = "0.13.0";

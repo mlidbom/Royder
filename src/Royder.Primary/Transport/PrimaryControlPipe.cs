@@ -47,7 +47,8 @@ sealed class PrimaryControlPipe(PrimarySettings settings, PrimaryRequests reques
    {
       using var pipe = new NamedPipeClientStream(".", Name(port), PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
       await pipe.ConnectAsync(5000).caf();
-      using var writer = new StreamWriter(pipe, Utf8, leaveOpen: true) { AutoFlush = true };
+      using var writer = new StreamWriter(pipe, Utf8, leaveOpen: true);
+      writer.AutoFlush = true;
       using var reader = new StreamReader(pipe, Utf8, leaveOpen: true);
       await writer.WriteLineAsync(command).caf();
       return JsonSerializer.Deserialize<Reply>(await reader.ReadLineAsync().caf() ?? throw new IOException("The primary closed its control connection."))
@@ -88,7 +89,8 @@ sealed class PrimaryControlPipe(PrimarySettings settings, PrimaryRequests reques
    async Task Answer(NamedPipeServerStream pipe, CancellationToken cancel)
    {
       using var reader = new StreamReader(pipe, Utf8, leaveOpen: true);
-      using var writer = new StreamWriter(pipe, Utf8, leaveOpen: true) { AutoFlush = true };
+      using var writer = new StreamWriter(pipe, Utf8, leaveOpen: true);
+      writer.AutoFlush = true;
       Reply reply;
       try
       {

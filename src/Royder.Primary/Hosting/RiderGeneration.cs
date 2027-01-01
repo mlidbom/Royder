@@ -16,7 +16,7 @@ using Compze.Threading.Tasks;
 namespace Royder.Primary.Hosting;
 
 /// <summary>A single supervisor, its JVM and its logs. All ownership evidence is scoped to this run directory.</summary>
-internal sealed class RiderGeneration
+sealed class RiderGeneration
 {
    internal sealed record Plan(string Profile, string Run, string ManagedAssets, string Build, string HostHash, string Tools,
                                int RemoteDevPort, int RoyderPort, int HeapMiB, string Java);
@@ -71,7 +71,11 @@ internal sealed class RiderGeneration
    static bool ProfileIsReleased(string profile) => !FileIsLocked(Path.Combine(profile,"host.lock"));
    static bool FileIsLocked(string path)
    {
-      try { using var file = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); return false; }
+      try
+      {
+         using var file = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+         return false;
+      }
       catch(IOException ex) when((ex.HResult & 0xffff) is 32 or 33) { return true; }
    }
 
@@ -128,7 +132,7 @@ internal sealed class RiderGeneration
 
    internal static bool Same(string? a,string? b) => a.EqualsOrdinalIgnoreCase(b);
 
-   string Key(string solution) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(solution.ToUpperInvariant())));
+   static string Key(string solution) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(solution.ToUpperInvariant())));
    public string Receipt(string solution) => Path.Combine(Launch.Run,"closing-" + Key(solution) + ".json");
    public string OpenIdentity(string solution) => Path.Combine(Launch.Run,"opened-" + Key(solution) + ".json");
    public string Tag(string solution) => Path.Combine(Launch.Run,"project-" + Key(solution) + ".etag");
@@ -198,7 +202,7 @@ internal sealed class RiderGeneration
          {
             if(current.SameProcess(target)) { yield return $"{live.Name} PID {live.Pid}"; break; }
             if(state.HostProcess?.SameProcess(current) == true || current.Name.EqualsOrdinalIgnoreCase("jetbrainsd")) break;
-            var parent = current.ParentPid is int id
+            var parent = current.ParentPid is { } id
                ? history[id].Where(it => it.Started < current.Started).MaxBy(it => it.Started) : null;
             if(parent == null) { yield return $"unverified ancestry of {live.Name} PID {live.Pid}"; break; }
             current = parent;

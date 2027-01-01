@@ -1,7 +1,7 @@
 namespace Royder.Primary.Hosting;
 
 /// <summary>One private Rider profile, its packaged launcher and pinned tools, and the two loopback services it owns.</summary>
-internal sealed record SharedRiderSettings
+sealed record SharedRiderSettings
 {
    /// <summary>
    ///   Where the private Rider keeps its profile: its caches, indexes and downloaded packages, about 2 GB, which it builds

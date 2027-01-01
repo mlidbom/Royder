@@ -11,7 +11,7 @@ using Compze.Threading.Tasks;
 namespace Royder.Primary.Hosting;
 
 /// <summary>Commands to the packaged PowerShell launcher. The separate supervisor holds the Windows job handle.</summary>
-internal sealed class RiderSupervisor(SharedRiderSettings settings)
+sealed class RiderSupervisor(SharedRiderSettings settings)
 {
    readonly SharedRiderSettings _settings = settings;
 
@@ -48,8 +48,8 @@ internal sealed class RiderSupervisor(SharedRiderSettings settings)
       var script = Path.Combine(_settings.AssetsDirectory, "launcher", "ManagedRider.ps1");
       if(!File.Exists(script)) throw new FileNotFoundException("Stage the private Rider host package before starting the primary.", script);
       var start = new ProcessStartInfo("pwsh.exe") { UseShellExecute = false, CreateNoWindow = true,
-         RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true };
-      start.Environment["ROYDER_MANAGED_OWNER"] = JsonSerializer.Serialize(Owner());
+         RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true,
+         Environment = { ["ROYDER_MANAGED_OWNER"] = JsonSerializer.Serialize(Owner()) } };
       var resultFile = Path.Combine(_settings.ProfileDirectory, "command-" + Guid.NewGuid().ToString("N") + ".json");
       foreach(var arg in new[] {"-NoProfile", "-NonInteractive", "-File", script, "-Operation", operation,
                                 "-Profile", _settings.ProfileDirectory})

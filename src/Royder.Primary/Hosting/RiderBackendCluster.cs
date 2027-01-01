@@ -16,7 +16,7 @@ namespace Royder.Primary.Hosting;
 ///   standalone primary, which holds the cluster's base port (<see cref="PrivateRiderBasePort"/>). Each is found by its
 ///   own word, at the port it answers on.
 /// </summary>
-internal sealed class RiderBackendCluster(HttpClient http, RiderGeneration generation)
+sealed class RiderBackendCluster(HttpClient http, RiderGeneration generation)
 {
    readonly HttpClient _http = http;
    readonly RiderGeneration _generation = generation;

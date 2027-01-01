@@ -148,8 +148,8 @@ public sealed class SandboxMcpServer
    /// <summary>A tool's answer in its JSON form, which the call's arguments ask for with format: "json", parsed.</summary>
    public JsonNode Json(string tool, object arguments) => JsonNode.Parse(CallTool(tool, arguments))!;
 
-   /// <summary>Calls <paramref name="tool"/> as the server is to refuse, and returns the refusal's text.</summary>
-   public string Refusal(string tool, object arguments)
+   /// <summary>Calls <paramref name="tool"/>, or names no tool for a null, as the server is to refuse, and returns the refusal's text.</summary>
+   public string Refusal(string? tool, object arguments)
    {
       var (text, isError) = Call(tool, arguments);
       if(!isError) throw new InvalidOperationException($"{tool} answered instead of refusing: {text}");
@@ -173,7 +173,7 @@ public sealed class SandboxMcpServer
       return ((int)response.StatusCode, response.Content.ReadAsStringAsync().GetAwaiter().GetResult());
    }
 
-   (string Text, bool IsError) Call(string tool, object arguments)
+   (string Text, bool IsError) Call(string? tool, object arguments)
    {
       var result = Send("tools/call", new JsonObject { ["name"] = tool, ["arguments"] = JsonSerializer.SerializeToNode(arguments) });
       var text = string.Join("\n", result.GetProperty("content").EnumerateArray().Select(it => it.GetProperty("text").GetString()));

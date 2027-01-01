@@ -27,6 +27,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Royder.Primary.Specificatio
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Royder.FixtureAnalyzer", "tests\Royder.FixtureAnalyzer\Royder.FixtureAnalyzer.csproj", "{6D0CE302-0C8A-4D73-B410-26B650E9FD59}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Royder.FixtureAnalyzer.CodeFixes", "tests\Royder.FixtureAnalyzer.CodeFixes\Royder.FixtureAnalyzer.CodeFixes.csproj", "{7F2FA9DD-5A9A-45FF-988A-2CDB1C7FE98F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -145,6 +147,18 @@ Global
 		{6D0CE302-0C8A-4D73-B410-26B650E9FD59}.Release|x64.Build.0 = Release|Any CPU
 		{6D0CE302-0C8A-4D73-B410-26B650E9FD59}.Release|x86.ActiveCfg = Release|Any CPU
 		{6D0CE302-0C8A-4D73-B410-26B650E9FD59}.Release|x86.Build.0 = Release|Any CPU
+		{7F2FA9DD-5A9A-45FF-988A-2CDB1C7FE98F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7F2FA9DD-5A9A-45FF-988A-2CDB1C7FE98F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7F2FA9DD-5A9A-45FF-988A-2CDB1C7FE98F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{7F2FA9DD-5A9A-45FF-988A-2CDB1C7FE98F}.Debug|x64.Build.0 = Debug|Any CPU
+		{7F2FA9DD-5A9A-45FF-988A-2CDB1C7FE98F}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{7F2FA9DD-5A9A-45FF-988A-2CDB1C7FE98F}.Debug|x86.Build.0 = Debug|Any CPU
+		{7F2FA9DD-5A9A-45FF-988A-2CDB1C7FE98F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7F2FA9DD-5A9A-45FF-988A-2CDB1C7FE98F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7F2FA9DD-5A9A-45FF-988A-2CDB1C7FE98F}.Release|x64.ActiveCfg = Release|Any CPU
+		{7F2FA9DD-5A9A-45FF-988A-2CDB1C7FE98F}.Release|x64.Build.0 = Release|Any CPU
+		{7F2FA9DD-5A9A-45FF-988A-2CDB1C7FE98F}.Release|x86.ActiveCfg = Release|Any CPU
+		{7F2FA9DD-5A9A-45FF-988A-2CDB1C7FE98F}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -158,5 +172,6 @@ Global
 		{A2F4A5C2-1FF5-4E30-8261-ABC295FA2536} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{825356E7-5AB7-4740-9516-0436535ACCA2} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{6D0CE302-0C8A-4D73-B410-26B650E9FD59} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{7F2FA9DD-5A9A-45FF-988A-2CDB1C7FE98F} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

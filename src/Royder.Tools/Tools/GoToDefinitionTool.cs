@@ -28,7 +28,7 @@ public class GoToDefinitionTool : IMcpAlwaysLoadedTool
       "Pass multiple symbols via the 'symbols' array to navigate to several in one call. " +
       "With format: 'json', for one symbol: {\"declarations\": [{kind, name, qualifiedName, signature, file, line, column, " +
       "assembly?}], \"truncated\"?: true}, one declaration for a symbol found, one per overload, several for an ambiguous " +
-      "name, none for a name nothing matches; 'Type.Member' matches every member whose qualified name ends so. A compiled symbol has the assembly and no " +
+      "name, none for a name nothing matches; 'Type.Member' matches every member whose qualified name ends so, or only the one whose whole qualified name it is. A compiled symbol has the assembly and no " +
       "file; a member with no source of its own, such as a positional record's property, is where its type is declared.";
 
    public object InputSchema => new

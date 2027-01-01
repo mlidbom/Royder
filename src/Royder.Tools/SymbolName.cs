@@ -67,6 +67,9 @@ public sealed class SymbolName
    public bool IsShort(string? name) =>
       string.Equals(name, Short, Comparison);
 
+   /// <summary>Whether <paramref name="qualifiedName"/>, a fully qualified name, is this name, and not only ends with it.</summary>
+   public bool IsExactly(string qualifiedName) => string.Equals(qualifiedName, Text, Comparison);
+
    /// <summary>
    ///   Whether a fully qualified name ends with this name on a dot boundary: <c>A.B.C</c> matches <c>B.C</c>,
    ///   <c>A.BC</c> does not.
@@ -74,7 +77,7 @@ public sealed class SymbolName
    public bool Matches(string qualifiedName)
    {
       var text = Text;
-      if(string.Equals(qualifiedName, text, Comparison))
+      if(IsExactly(qualifiedName))
          return true;
 
       return qualifiedName.Length > text.Length

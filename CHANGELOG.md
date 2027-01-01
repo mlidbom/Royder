@@ -110,6 +110,10 @@ plugin is a fork of.
 
 ### Fixed
 
+- A name that is a symbol's whole qualified name, such as `System.IDisposable` or `System.IDisposable.Dispose`, is that
+  symbol, where others' names end with it, such as `ABI.System.IDisposable`: one in a library wins over one in source whose
+  name only ends so, too. It was ambiguous, and no longer name told them apart.
+
 - `format_file`, `fix_usings`, `generate_members` and `apply_quick_fix` refuse `dryRun`, which they don't have. Called with
   `dryRun: true`, they made the edit, and Rider wrote it to disk up to 4 seconds after the answer.
 

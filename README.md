@@ -1,8 +1,7 @@
 # Royder
 
-Royder exposes ReSharper navigation, inspections and refactorings to AI assistants over MCP. With the standalone
-primary installed on Windows, call a tool directly with an absolute `filePath` or a full `.sln` or `.slnx` path
-as `solutionName`. It opens the trusted checkout on demand, even with desktop Rider closed.
+Royder is a plugin for JetBrains Rider that gives AI assistants ReSharper's navigation, inspections and refactorings.
+It is an MCP (Model Context Protocol) server that runs inside Rider, and serves the solutions that are open in it.
 
 Supports C#, F#, VB, and any language with a ReSharper PSI implementation.
 
@@ -22,24 +21,32 @@ A fork of Joshua Light's [MCP Server for Code Intelligence](https://github.com/j
 | `browse_namespace` | Browse namespace hierarchy: child namespaces and types |
 | `list_symbols_in_file` | List all declarations in a file |
 | `list_solutions` | List all open solutions across Rider instances |
-| `fix_usings` | Fix missing using directives in C# files |
-| `format_file` | Format, clean up, or apply code style to a file |
 | `flow` | Describe control flow of a method or type: execution steps, branches, loops, error paths, inlined call targets |
-| `get_symbol_source` | Get the full declaration source code of a symbol; decompiled source for symbols compiled into DLLs |
-| `get_call_hierarchy` | Build an incoming (callers) or outgoing (callees) call hierarchy tree for a method |
+| `get_symbol_source` | Get the full declaration source code of a symbol, its lines numbered; decompiled source for symbols compiled into DLLs |
+| `get_call_hierarchy` | Build an incoming (callers) or outgoing (callees) call hierarchy tree for a method, constructor or property |
 | `get_type_hierarchy` | Get the inheritance hierarchy of a type: supertypes (base/interfaces) or subtypes |
 | `get_diagnostics` | Run daemon inspections on a file, or on several with `filePaths`; reports severity, inspection id, message, location, and quick-fix availability |
+| `inspect_code` | Run ReSharper's inspections over files, folders, projects or the whole solution; `changedSince: "<git ref>"` inspects every changed file |
 | `list_quick_fixes` | List the ReSharper quick-fixes (bulb actions) available at a position |
 | `complete_at` | Get code completion suggestions at a caret position |
 
-Write tools (modify source — require a write lock):
+Tools that change source files:
 
 | Tool | Description |
 |------|-------------|
-| `rename_symbol` | Semantic, solution-wide rename of a symbol and all its references, and of a type's file named after it (supports `dryRun`) |
-| `generate_members` | Generate members on a type (constructors, overrides, equality members, etc.) |
+| `rename_symbol` | Semantic, solution-wide rename of a symbol and all its references, and of a type's file named after it; up to 100 in one call with `renames` (supports `dryRun`) |
+| `move_type_to_namespace` | Move a type to another namespace, and its file to the namespace's folder (supports `dryRun`) |
+| `fix_usings` | Fix missing using directives in C# files |
+| `format_file` | Format, clean up, or apply code style to a file |
+| `generate_members` | Generate a constructor or equality members on a type |
 | `apply_quick_fix` | Apply a ReSharper quick-fix (bulb action) at a position |
 | `apply_suggestions` | Apply inspection quick-fixes file-wide by inspection id (e.g. convert explicit constructor → primary constructor); position-free, `dryRun`/`all` supported |
+
+And one that changes only Rider's model of the solution:
+
+| Tool | Description |
+|------|-------------|
+| `reload_projects` | Reload projects whose model in Rider is stale, and wait until they're indexed |
 
 ### Symbol resolution
 
@@ -55,7 +62,7 @@ File paths may be absolute, or relative to the repository root or the solution's
 
 Before every call the server checks the files the call names, and the files it saw change on disk, against Rider's copy. A stale copy is reconciled with disk the way Rider does when its own file watcher reports a change, and Rider is asked to rescan, so a new file joins its project. A file open in an editor tab reloads at Rider's pace; the call waits up to 10 s for it. A copy with unsaved edits in Rider is never touched; the result notes that it reflects Rider's copy.
 
-Edit tools (`fix_usings`, `format_file`, `rename_symbol`, `generate_members`, `apply_quick_fix`, `apply_suggestions`) refuse to run while Rider's copy of a named or changed file still differs from disk, because the edit would be applied to the old text and saved over the new one. `dryRun: true` calls are never refused.
+Edit tools (`fix_usings`, `format_file`, `rename_symbol`, `move_type_to_namespace`, `generate_members`, `apply_quick_fix`, `apply_suggestions`) refuse to run while Rider's copy of a named or changed file still differs from disk, because the edit would be applied to the old text and saved over the new one. `dryRun: true` calls are never refused.
 
 ### Failures
 
@@ -115,7 +122,7 @@ Download the signed zip from the repository's
 
 ## MCP client configuration
 
-Add to your MCP client config (e.g. Claude Code `settings.json`):
+Add to your MCP client's configuration, such as `.mcp.json` in your repository for Claude Code:
 
 ```json
 {
@@ -128,24 +135,23 @@ Add to your MCP client config (e.g. Claude Code `settings.json`):
 }
 ```
 
-With only the Rider plugin installed, the server starts when you open a solution in Rider.
+The server starts when you open a solution in Rider. Call the key what you like: your client names the tools after it, such as
+`mcp__royder__find_usages`.
 
-Set the environment variable `ROYDER_PORT` to override the default port.
+Set the environment variable `ROYDER_PORT` to override the default port. Up to version 0.15.1 it was
+`DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT`, which still works while `ROYDER_PORT` isn't set. The
+[.NET Terminal Symbol Linker](https://plugins.jetbrains.com/plugin/32281) reads only the old one: if you use both plugins on
+a port of your own, keep the old one.
+
+### Several solutions
 
 File arguments pick a solution in their own Git work tree, even when only one solution is open. Files in a nested work tree need a solution there. A relative path shared by several open solutions needs an absolute path or `solutionName`. You can also select a solution explicitly for a linked file outside its work tree.
 
-Of several solutions in the work tree, a call goes to one that lists the files' projects, and of those, to the one in the deepest folder holding them all, then to the one listing the most projects. The standalone primary opens one by the same order. A repository can name the solution for its files in a `.royder.json` at its root, a path relative to that root, which wins when that solution lists the files' projects:
+Of several solutions in the work tree, a call goes to one that lists the files' projects, and of those, to the one in the deepest folder holding them all, then to the one listing the most projects. A repository can name the solution for its files in a `.royder.json` at its root, a path relative to that root, which wins when that solution lists the files' projects:
 
 ```json
 {"solution": "Compze.AllProjects.slnx"}
 ```
-
-### On-demand worktrees on Windows
-
-On Windows, the standalone Royder primary opens a trusted repository's main checkout or any of its linked worktrees
-on demand in one private Rider JVM. Agents work on the real source files. The private JVM keeps its IntelliJ project
-settings outside the checkout, and ordinary Rider takes over when you open the solution.
-[Build, configure and run the standalone primary](dev_docs/headless-royder/standalone-primary.md)
 
 ## Building
 
@@ -162,11 +168,19 @@ As the [.NET Terminal Symbol Linker](https://github.com/mlidbom/RiderTerminalSym
 `pluginVersion` in `rider-plugin/gradle.properties` and the version's section in `CHANGELOG.md`, then push a tag:
 
 ```bash
-git tag v0.13.1 && git push origin v0.13.1
+git tag v0.16.0 && git push origin v0.16.0
 ```
 
 `.github/workflows/release.yml` builds and signs the plugin, creates the GitHub Release with the change notes, and
 publishes the version to the JetBrains Marketplace.
+
+## The standalone primary: solutions that no Rider has open
+
+The standalone primary isn't part of the plugin. It is a separate program for Windows, which you build from this repository. With
+it installed, a call that names an absolute `filePath`, or a full `.sln` or `.slnx` path as `solutionName`, is answered even when
+no Rider has that solution open: the primary opens the solution in a Rider of its own, without windows. It opens only the
+repositories that its settings trust.
+[Build, configure and run the standalone primary](dev_docs/headless-royder/standalone-primary.md)
 
 ## Architecture
 

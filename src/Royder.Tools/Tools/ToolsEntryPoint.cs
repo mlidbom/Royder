@@ -1,5 +1,6 @@
 using JetBrains.Annotations;
 using Newtonsoft.Json;
+using Royder.Installation;
 using Royder.Serving;
 
 namespace Royder.Tools;
@@ -10,6 +11,8 @@ namespace Royder.Tools;
 /// </summary>
 [UsedImplicitly] public sealed class ToolsEntryPoint : IMcpToolsEntryPoint
 {
+   public ToolsEntryPoint() => OldPluginFolder.StartDeleting();
+
    public string Answer(IMcpServer server, string request) => McpRequest.Answer(server, request);
 
    public string Health(IMcpServer server) => OpenSolutions.Of(server).Health().ToString(Formatting.None);

@@ -9,359 +9,69 @@ plugin is a fork of.
 
 ## [Unreleased]
 
+## [0.16.0]
+
+### Before you update
+
+- **The plugin is called Royder now.** It was .NET Analysis&Refactoring MCP. Rider updates it as usual, and your settings go on working. Only its widget in the status bar has to be hidden once more if you had hidden it.
+- **The environment variable for its port is `ROYDER_PORT`.** The old one, `DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT`, still works while `ROYDER_PORT` isn't set. If you also use the .NET Terminal Symbol Linker and have set a port of your own, keep the old variable: the symbol linker reads only that one, and would look at the wrong port.
+- **The README now has the server under the key `royder` in your MCP client's configuration.** You don't have to change yours: the old key, `dotnet-analysis-and-refactoring`, still works. If you change it, your client names the tools after the new key, such as `mcp__royder__find_usages`. Then change those names in your permissions and instructions too.
+- **Wrong arguments are refused.** A call with an argument that its tool doesn't have, or with a value of the wrong type, is answered with an error that names the argument and what the tool takes. Unknown arguments used to be ignored.
+- **More tools answer in text instead of JSON:** `get_diagnostics`, `get_symbol_source`, `get_call_hierarchy`, `get_type_hierarchy` and `rename_symbol`. Their answers are shorter. `get_call_hierarchy` still has a JSON form, with `format: "json"`.
+- **`rename_symbol` refuses a rename that would break code:** when ReSharper reports an error conflict, or when the new name would hide an inherited protected member. Pass `applyDespiteConflicts: true` to apply it anyway, as it always did before.
+
 ### Added
 
-- `get_diagnostics` takes several files in one call, as `filePaths`. Those that it can't check before the caller gives up
-  on the call are named as not checked. A call of a tool that names no file is answered with what to pass.
-
-- `get_symbol_source` takes several symbols in one call, as `symbols`, as the other tools that take a symbol do.
-
-- Edits warn about new syntax, resolve and access errors and new unresolved or ambiguous
-  C# crefs that Rider finds in the changed files.
-  The check lists up to ten locations, warns when it runs out of time, and runs for each
-  rename in a batch. JSON answers include the warnings in `notes`.
-
-- `rename_symbol` accepts up to 100 `renames` per call. Give each symbol or position as it was before the first edit.
-  The answer reports each rename, preview or refusal in order, including the files it changed. Each edit uses the
-  same disk synchronization and save as a single rename. A batch starts renames until 15 seconds before the caller's deadline,
-  about 40 seconds, so that it answers before the MCP client gives up on the call: each rename it didn't start says so, with the item to send it
-  again as, at its position after the earlier renames.
-
-- Each tool call is recorded, as a line of JSON in `%LOCALAPPDATA%\Royder\calls\calls.jsonl`:
-  its tool and solution, how many files it named, whether it answered with an error, and how long it took, in all and
-  in each step: the disk sync, the wait for indexing, the work, the save and the file moves. Not its arguments. The
-  records take at most 20 MB.
-
-- `tools/list` now tells MCP clients which tools only read the solution, including code completion, and which can edit files or reload projects. The same annotations reach clients when a peer supplies the tool list.
-- The standalone primary, `Royder.Primary`, for Windows: it serves the MCP endpoint on `127.0.0.1:23751` whether or not a desktop Rider runs, and passes a call for a solution open in desktop Rider on to that Rider. An absolute file path, or a full `.sln` or `.slnx` path as `solutionName`, opens the solution in one private Rider that holds every solution the primary opens, in a trusted repository's main checkout or any of its linked worktrees, and the call is served once the solution is indexed and its source generators' output is in. The private Rider keeps its project settings outside the checkout, applies the everyday Rider's global ReSharper settings, and serves the newest tools build deployed, as the desktop Riders do. The settings trust the repositories they list in `repositories`, and every main Git checkout directly in a folder they list in `repositoryFolders`, such as `C:\Dev`; both are read at each call, so a repository cloned into such a folder is trusted from the next one. A call on a checkout of no trusted repository is refused with what is trusted. Building, installing and updating it: `dev_docs/headless-royder/standalone-primary.md`
-- The primary answers every tool call within 55 seconds, `answerWithinSeconds`, before Claude Code gives up on it at 60 with only "The operation timed out.": a solution still opening answers how long its warm-up has run and what it waits for, such as Rider indexing it, and a call Rider is still working on answers that it goes on there. Rider gets 4 minutes to open a solution, counted once no other worktree's open or close is in the way, and then 15 to load, index and generate it. A `solutionName` that isn't a solution of its worktree is answered with why, the file missing or not in Git, and with the worktree's solutions
-- The primary's `warm_worktree` opens a solution ahead of the first call, and `close_worktree` closes one, answering `Closed` once its backend and the processes it started have exited, so that the folder is free, or else `Still closing`, which a second call waits on; it also closes one whose worktree Git no longer lists. A solution unused for 30 minutes is closed, and the private Rider with the last of them. A solution whose file changes, such as by a project added to it, is reopened whole at the next call. `Royder.Primary remove-worktree` closes and removes a linked worktree, and a worktree that Git removes or replaces is noticed
-- The primary installs as a task at Windows sign-in, `tools/Register-RoyderPrimaryAtLogon.ps1`, which runs it in a console with no window and starts it again within a minute of its end; `tools/Update-InstalledRoyderPrimary.ps1` switches to a new package without the port refusing a connection: the running primary hands its listening socket and its clients' MCP session to the new one, answers the calls in flight and stops, and the old settings are kept for a rollback. After a Rider update, each on-demand open answers that Rider was updated, until a package built on the new Rider is installed
-- With the standalone primary installed, the plugin takes its port from the primary's settings, `desktopPort` in `%LOCALAPPDATA%\Royder\primary\settings.json`, so that agents and the symbol linker keep the address `127.0.0.1:23751`, which the primary then serves. `ROYDER_PORT` still comes first
-- `find_usages`, `go_to_definition`, `get_symbol_source` and `list_symbols_in_file` carry `_meta: {"anthropic/alwaysLoad": true}`, so that Claude Code 2.1.285 and later loads them at a session's start, rather than leaving them for the agent to find through its tool search
-- `/health` says of each solution whether Rider has synchronized its source generators' output, `sourceGeneratorsReady`: `null` for a solution with no source generators
-- The primary's `/health` says of each solution which Rider has it open, `openIn`: `desktopRider` or `privateRider`. `close_worktree` refuses to close a desktop Rider's solution
-- `rename_symbol` renames a namespace, given by the position of its name in a namespace declaration, as Rider's Rename Namespace does: its declarations, the namespaces nested in it, and the using directives and qualified names, moving no file or folder. A qualified `newName` moves it into another namespace. It refused every namespace, "cannot be renamed: UnsupportedLanguage"
-- `rename_symbol` renames a named tuple element, such as `Name` in `(bool Found, string? Name)`, as Rider does, given the position of its name in its tuple type or where code reads it: the tuple type and the code that reads it. It refused every tuple element, as a field of `System.ValueTuple`, "cannot be renamed: UnsupportedLanguage"
-- `rename_symbol` lists the crefs it left with the old name, by file and line: those Rider doesn't resolve, such as one naming an interface nested in an interface through a sibling of the type it documents, which the compiler resolves, and those that resolve only to a source generator's code, such as a type named in a JSON source-generation context's doc comment, which names the property the generator writes for it and renames after the rename. The build found them before
+- `rename_symbol` renames up to 100 symbols in one call, with `renames`. Each item has its own result, and a conflict refuses only its own item. A batch that runs out of time, after about 40 seconds, says which renames to send again.
+- `rename_symbol` also renames namespaces, named tuple elements and the properties of anonymous types.
+- `rename_symbol` says what it couldn't rename: code that still uses the old name and doesn't resolve, and `<see cref>` tags that Rider doesn't resolve.
+- Every edit checks the files it changed, and its answer lists new errors and broken `<see cref>` tags in them.
+- `get_diagnostics` takes several files in one call, with `filePaths`, and `get_symbol_source` several symbols, with `symbols`.
+- `get_call_hierarchy` can narrow the tree to some `namespaces`, and include calls into compiled `assemblies`.
+- A repository with several solutions can say which one its files belong to, in a file `.royder.json` at its root: `{"solution": "Everything.slnx"}`.
+- MCP clients can see which tools only read and which change files. Claude Code, from version 2.1.285 on, loads the four tools that look up code when a session starts, so that the agent doesn't have to search for them first.
+- `/health` says of each solution whether Rider has the output of its source generators, as `sourceGeneratorsReady`, and whether Rider's caches are damaged, as `cachesCorrupted`. For damaged caches, every answer warns too.
+- Royder records how long each call took, in `%LOCALAPPDATA%\Royder\calls`: the tool, the solution and the times, never the arguments. The records stay on your machine and take at most 20 MB.
 
 ### Changed
 
-- Lists in the answers are in the same order on every machine: the names of types, members, namespaces and inspections by
-  their characters, upper case before lower case, and projects and paths regardless of case. Their order followed the
-  language that Windows was set to. This applies to `browse_namespace`, `find_implementations`, `flow`, `fix_usings`,
-  `get_solution_structure`, `apply_suggestions` and `apply_quick_fix`.
-
-- When `inspect_code` runs out of time, it says how many files it didn't inspect, and to call again: each call gets further,
-  as ReSharper is quick with the files it has inspected. It names them only when they are 20 at most. It listed them all, as
-  files whose results may be stale: 31,000 characters for a solution of 600 files. It inspects and counts only files that
-  hold code, no DLLs and no files of the build. A refused edit lists at most 20 of the files that keep it from running.
-
-- `get_diagnostics` and `inspect_code` answer an unknown `minSeverity` with the ones there are. They took it as `warning`
-  without a word.
-
-- `rename_symbol` lists the first 20 files that it changed or would change, those that it renamed first, and how many more
-  there are, which `git status` shows. It listed them all: 25,000 characters for a rename that changed 382 files.
-
-- A call with an argument that its tool doesn't have is refused, as an error that names the argument and what the tool
-  takes, in an item of `symbols` or `renames` too, by the standalone primary's own tools as well. A call that names no
-  open solution is refused for both. Until now the argument was ignored without a word.
-
-- The plugin's name is Royder. It was .NET Analysis&Refactoring MCP. Its id is the same, so Rider updates it as before.
-  The environment variable for its port is `ROYDER_PORT`. The old one, `DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT`, still
-  works while `ROYDER_PORT` isn't set. If you have hidden its widget in the status bar, hide it once more: Rider
-  knows the widget by an id, which is new too.
-  The plugin's folder in Rider's plugins folder is `Royder`. It was `DotNetAnalysisAndRefactoringMcp`, which Rider deletes
-  when it updates the plugin.
-
-- The MCP server's name is `royder`, in the example of an MCP client's configuration and in the handshake. The key in
-  your client's configuration decides what the client calls the tools, and the old key, `dotnet-analysis-and-refactoring`,
-  still works. If you change it, also change the names of the tools where your permissions and instructions have them,
-  such as `mcp__royder__find_usages`.
-
-- The repository's address is https://github.com/mlidbom/Royder. The old address redirects to it.
-
-- `rename_symbol` now renames a parameter at the same position throughout its member's hierarchy, including
-  sibling implementations, even when the spelling differs. The answer lists the members and identifies compiled
-  ones that stay unchanged. Set `renameParameterInHierarchy` to false on the call or a batch item to rename
-  only the selected declaration and its usages.
-
-- What the plugin keeps on disk is in `%LOCALAPPDATA%\Royder`: the tools builds the development tools deploy, in
-  `tools`, the call records, and the standalone primary's installation, whose settings give the plugin its port. Until
-  now it was in `%LOCALAPPDATA%\DotNetAnalysisAndRefactoringMcp`, which the primary's next update moves, leaving a
-  junction to the new folder in its place. The primary keeps its private Rider's profile, 2 GB of caches and more, in
-  its own temporary folder, which is then safe to clean out.
-- `get_symbol_info` and `go_to_definition` write each symbol's access before its signature, such as
-  `public static method WaitForMultipleObjects(...)` or `private field _shapes : List<IShape>`, as `get_symbol_info`'s
-  member list already did. A compiled method's overloads include its non-public ones, and nothing told them apart.
-  The JSON form's `signature` is unchanged.
-
-- An edit is never answered as failed, or unanswered, while it can still land. One Rider hasn't begun by the caller's
-  deadline, which the standalone primary gives the tools in the call's `_meta`, is cancelled, never begins, and is
-  answered so. One Rider has begun and is still applying is answered as such, with where it may still land: the files
-  the call names, and any other it changes, such as those that use the symbol it renames. Until now such an edit was
-  answered as having timed out after 120 seconds, and could land minutes later. In the primary's private Rider, an edit
-  still being applied at 120 seconds ends that Rider at once, so that none of it can land later; the answer says
-  whether any file in the worktree was written since the edit was sent, and the worktree opens again, cold, at its next
-  call. In a desktop Rider, which the primary never ends, the answer says the edit may land at any time. How such an
-  edit ended is told once, after the next answer for its worktree. The tools that edit files say so in their
-  definitions' `_meta`, `dev.magnus.royder/editsFiles`
-- Every tool's answer ends its lines with a line feed alone. `find_usages`, `get_symbol_info`, `search_symbol`, `list_symbols_in_file`, `get_file_errors`, `inspect_code`, `flow`, `browse_namespace`, `get_solution_structure`, the edit tools, and every answer in JSON ended them with a carriage return and a line feed; the other tools with a line feed alone
-- `get_symbol_source` answers in text: the declaration's whole lines, numbered as a file read shows them, under a `Name — path:first-last` heading. It answered a JSON object holding the source in an escaped string, without line numbers, its first line cut at the declaration's first column. A declaration over 20,000 characters is cut at a line, and the answer says where to read on
-- `get_call_hierarchy`'s outgoing tree answers in text, an indented outline of `Type.Member  path:line` with paths relative to the work tree, and in JSON with `format: "json"`. Besides calls through a name, it follows `new`, properties with code, indexers, user-defined operators and methods passed as delegates, and lists an interface, abstract or virtual member's implementations or overrides under a call to it. It shows the solution's own code, counting by assembly the calls into compiled code it leaves out: `namespaces` narrows it, `assemblies` adds compiled assemblies by name. A callee met again points to its calls listed above instead of repeating them. For `GetSymbolSourceTool.Execute` at depth 2 the answer is 36 lines in 4,615 characters, where it was 48 nodes, 32 of them calls into compiled code, in 16,912 characters of JSON
-- `get_call_hierarchy`'s incoming tree answers in the same outline, each caller with the lines on which it calls the member above, as `find_usages` shows them, and says when it calls through an interface or base member, or passes it as a delegate; in JSON with `format: "json"`. It finds the calls the outgoing tree follows: `new`, a constructor's base call, properties, through the accessor that runs, indexers and operators, as well as calls through a name; and a property's callers include the code that reads an auto-property. A caller met again points to its callers listed above, and `namespaces` narrows the callers. It answered JSON with each file's full path at every node and no line of code
-- `get_call_hierarchy`'s outgoing tree follows a property set in an object initializer
-- `get_type_hierarchy` answers in text, the call trees' indented outline: `abstract class Shapes.Drawing.Renaming.Segment  Shapes.Drawing\Renaming\Segment.cs:4`, each type under the one it inherits from or that inherits from it, a supertype with the type arguments its subtype gives it, `System.IEquatable<Callee>`, and a compiled one with its assembly. A type met again points to the types beyond it listed above. It answered JSON with each type's name twice, its file's full path, and an empty `"children": []` at every leaf
-- `get_diagnostics` answers in text, as `inspect_code` does: a heading with the file and how many issues at which severity, then a line for each, `9:9 warning NotAccessedVariable.Compiler: Local variable 'neverRead' is only assigned but its value is never used  (quick-fix)`. It answered JSON with ten fields an issue
-- A name not found is answered with suggestions whose paths are relative to the work tree, where they were full paths
-- `search_symbol`, `go_to_definition`, `get_symbol_info`, `find_implementations`, `get_solution_structure` and `get_file_errors` write paths relative to the work tree, as `find_usages` does, where they wrote each file's full path. `go_to_definition`'s JSON form keeps the full path. `get_file_errors` writes an error as `  6:17 error: Cannot resolve symbol 'DrawingStencil'`, where it was `error :6:17 — ...` after a blank line, and `1 diagnostic`
-- `go_to_definition` shows a declaration's doc comment by its summary, `doc: ...`, as `get_symbol_info` does, an `<inheritdoc/>` replaced by what it inherits, and then the declaration's whole lines from after that comment, numbered as `get_symbol_source` numbers them, up to `maxTextLength` characters and the line that says where it goes on. By default it showed the declaration's first 2,000 characters, where its description said 200, cut in the middle of a line and starting with the doc comment's `///` and tags. A compiled member gets its documentation's summary too
-- `find_implementations` lists each implementation on a line, `[direct] sealed class Shapes.Circle — Shapes\Circle.cs:4`, by its qualified name and with its modifiers, and under it the summary of its own doc comment, not one it inherits. It named an implementing member by its name alone, `method Execute`, so that only the path told which type it was in, and showed the first 200 characters of each one's source, doc comment first. When `maxResults` stops it, it says `50 implementations, and more past maxResults`, where it said `showing 50 of 50+`
-- `rename_symbol` answers in text: a line saying what it renamed, or would rename in a dry run, or refused to, `Renamed method Shapes.IShape.Area to Surface.`; each conflict on a line, `error conflict: Containing type has the same name as the new name`; then the files it changed by their paths in the work tree, a file it renamed by its new path, `Shapes\Disk.cs, renamed from Circle.cs`. A dry run with an error conflict says that the rename would be refused. It answered JSON with each file's full path and then its name again: 6,098 characters for a rename that changes 28 files, now 2,151
-- `rename_symbol` refuses a rename for which ReSharper reports an error conflict, such as "Usage of ... cannot be updated correctly", and answers with the conflicts and the files it would change; `applyDespiteConflicts: true` applies it anyway, and warnings don't stop it. It applied the rename, as when a `cref` lost its type qualifier and the build warned CS1574
-- `rename_symbol`'s description says what a rename follows, as Rider's Rename does: a member's implementations and overrides, the `<see cref>`, `<paramref>` and `<typeparamref>` tags that name the symbol, a positional record's property with its parameter, and a type's file. It mentioned only the file
-- The guide a client gets on connecting is one sentence on which tools to use instead of a text search: `go_to_definition`, `get_symbol_source` and `find_usages` to look up C# symbols, and `list_symbols_in_file` before reading a big file, within the 250 characters Codex shows before it discovers the tools. The primary's adds that an absolute path opens its checkout. It was a heading that said only whose code intelligence it is, and ten usage notes
-- A word a tool doesn't know for an argument, such as `get_type_hierarchy`'s `direction` or `apply_suggestions`'
-  `scope`, is quoted in the error as the agent wrote it, where it was lower-cased. The words a tool knows are taken in
-  any case and with spaces around them, `generate_members`' `kind` and a symbol's `kind` filter too.
-- `get_file_errors`' description says that it finds syntax errors and unresolved references, not every compile error,
-  and that `get_diagnostics`, or `inspect_code` with `changedSince`, reports those. It called itself a compile check.
+- `rename_symbol` renames a parameter in the whole hierarchy of its member: the interface, the overrides and every implementation. Set `renameParameterInHierarchy` to false for just the one.
+- `get_call_hierarchy` follows more than calls by name: constructors, properties, indexers, operators and methods passed as delegates. It also follows the calls of members with an expression body, lists the implementations under a call to an interface, and shows the line of each incoming call.
+- A member's name stands for all of its overloads in the tools that look symbols up. They used whichever overload came first. A position still means the one that is there.
+- Most tools give paths relative to the repository instead of full ones.
+- Signatures show what tells overloads apart: access, `ref`, `out`, `params` and default values.
+- `go_to_definition` and `find_implementations` show the summary of a doc comment instead of the raw comment.
+- `find_usages` includes the usages in code that source generators wrote, and answers name such code by its generated file and its generator.
+- `search_symbol` lists symbols in libraries by their full names, which the other tools then find as they are.
+- `inspect_code` stops after about 50 seconds instead of 100, before most MCP clients give up on a call, and says how many files are left. Call it again for the rest.
+- Long lists of files are cut: a rename lists the first 20 files that it changed, and says how many more there are.
+- With several solutions open, a call for a file goes to the one that has the file's project. A call for a file in a repository that isn't open in Rider is refused at once.
+- A type that is declared in several files is shown by the file named after it.
 
 ### Fixed
 
-- Every tool that takes a position says which of `filePath`, `line` and `column` is missing. An argument that is `null`
-  counts as not given, and so does an empty string for a number or a list. One of another type than the tool takes, or an
-  empty `dryRun`, is refused by its name, such as `find_usages: 'line' must be a whole number, not "four".` A string that
-  says a number or a boolean is taken as one. The answer was the exception that reading the argument threw, which didn't
-  name it.
-
-- `search_symbol` lists a type or member compiled into a library by its whole qualified name, such as
-  `class System.IO.MemoryStream`, which the tools that take a `symbolName` find as it is, a constructor's too,
-  `System.IO.MemoryStream..ctor`. It left out the namespace.
-
-- A name that is a symbol's whole qualified name, such as `System.IDisposable` or `System.IDisposable.Dispose`, is that
-  symbol, where others' names end with it, such as `ABI.System.IDisposable`: one in a library wins over one in source whose
-  name only ends so, too. It was ambiguous, and no longer name told them apart.
-
-- `format_file`, `fix_usings`, `generate_members` and `apply_quick_fix` refuse `dryRun`, which they don't have. Called with
-  `dryRun: true`, they made the edit, and Rider wrote it to disk up to 4 seconds after the answer.
-
-- When a checkout's solution file is renamed or deleted while a Rider has it open, the standalone primary says so, and what
-  to do to reach the checkout's other solution. It said to pass the solution whose file was gone.
-
-- Positions in a file that one sproj holds as a `None` item and another compiles, such as Compze's
-  documentation examples, now resolve to the compiled copy, and edits there no longer hang Rider on
-  a message box or report the file's other copies as missing the edit.
-
-- `rename_symbol` keeps a cref's parameter list as its author spelled it, for every method it renames:
-  implementations, overrides and C# 14 extension methods included. Renaming overloads to one sname
-  in a batch used to drop the first one's parameter list, which left its crefs ambiguous (CS0419), and
-  expand the other's types. A cref written without a parameter list gets one only where the new sname is
-  overloaded.
-
-- When the private Rider is full, the standalone primary closes the least recently used idle worktree
-  before opening another. Set `maxPrivateWorktrees` to 1 through 9 (default 9). If every worktree is in
-  use or another program has taken the remaining backend ports, the primary rejects the open immediately
-  and explains how to retry. Previously a tenth worktree could block other opens and closes for four minutes.
-
-- Renaming a C# 14 extension method parameter now updates named arguments in both
-  extension calls and direct static calls, including calls from other sprojs.
-
-- `inspect_code` checks for fresh results after a reload, including changes to access rights
-  in an unchanged caller. It falls back to local inspections when solution-wide analysis
-  hasn't caught up and lists files to check with `get_diagnostics` if time runs out.
-
-- `rename_symbol` renames an anonymous type property from its declaration or a read,
-  including LINQ projections and multiple creations of the same anonymous type.
-  At `Name` in `new { x.Name }`, renaming to `Title` gives `new { Title = x.Name }`.
-
-- `rename_symbol` follows tuple labels through LINQ projections, keeps `var` in inferred lists
-  and tracks sibling tuple elements in a batch when Rider replaces the return type. A rename
-  that changes no source file no longer reports success.
-- A batch reports which earlier item already renamed a tuple label, including when a field's
-  rename reached the return type of the method that supplied it.
-
-- `rename_symbol` refuses to hide an inherited protected member unless `applyDespiteConflicts` is set.
-  When applied, it replaces illegal casts of `this` with `base` and checks the binding. An unsafe
-  change of receiver or virtual dispatch rolls back the rename.
-
-- `rename_symbol` keeps an inferred tuple label only when code reads the element by that label.
-  Comparisons and positional reads need no label. Dropping inconsistent labels in an implicitly
-  typed array also avoids compiler warning CS8123.
-
-- A `rename_symbol` batch keeps later targets in a file when ReSharper commits many edits as a single
-  replacement. Renaming a widely used field could previously leave every later item in that file unavailable.
-
-- `rename_symbol` allows two sibling C# lambdas in one expression to use the same parameter sname.
-  A duplicate within one lambda still refuses the rename.
-
-- `rename_symbol` updates the uses of C# range variables in later query clauses. It previously changed
-  only the declaration in `from`, `let`, `join` and `into`.
-
-- After files move on disk, an edit reloads affected projects if Rider still lists deleted files or hasn't
-  picked up new source files. A rename could otherwise report success while missing implementations and callers.
-  If a deletion persists or the reload cannot finish, the refusal lists the files and projects for `reload_projects`.
-  Files excluded by the project still stay out.
-
-- `rename_symbol` now renames a type's file even when Rider remembers a destination from a previous checkout.
-  If a file really exists there and you apply the rename despite conflicts, the answer warns that the file
-  kept its old path. Both files stay in place.
-
-- The standalone primary can close a worktree whose backend never answered during opening, leaving other
-  worktrees running. Automatic retries of a failed close wait progressively longer and log the same failure once.
-
-- The standalone primary now gives the path to the complete answer when a late rename batch exceeds
-  1,500 characters. This keeps the arguments to retry every rename that ran out of time.
-
-- On Windows a file mapped by another process could leave half a rename on disk. Royder now tries
-  to finish a failed write if the file still holds the original text. If writing still fails, the answer
-  warns which files hold the edit and which do not. A rename batch stops and gives the item to retry.
-
-- When a `rename_symbol` batch stops to answer in time, it keeps the remaining retry positions even if
-  Rider temporarily reloads an older copy of the last file saved. Each position is checked against the
-  file on disk after the preceding renames.
-
-- When Rider cannot see a friend assembly grant for an `internal` or `private protected` member,
-  `get_diagnostics`, `inspect_code` and `get_file_errors` identify the reference to check against the build.
-  The access errors and any subsequent errors remain visible.
-
-- `get_diagnostics` and `inspect_code` leave out a spurious CS8714 nullability warning on compiled C# 14 extension
-  calls when only the generated static method requires `notnull`. Calling that method directly can still warn.
-
-- `rename_symbol` now warns about unresolved usages of the old name in code, both in previews and after a
-  rename. Check the listed files and lines to see which usages belong to the renamed symbol. The warning
-  lists up to ten lines and says if the search ran out of time.
-
-- Calls now wait for Rider to reload and index changed NuGet restore outputs, project files,
-  `Directory.Build.props` and `Directory.Packages.props`. A rename could miss callers that had just gained
-  a transitive reference. A read that runs out of time warns of possibly missing references. An edit that
-  cannot start in time is cancelled before it begins. A slow reload continues after a read answers.
-  Later calls join it. Shared props changes use Rider's list of affected sprojs and skip content Rider
-  already loaded between calls. Royder excludes unloaded and filtered sprojs from the wait. If Rider
-  stalls for two minutes, Royder logs a warning and lets calls proceed with possibly stale references.
-
-- Looking up a compiled symbol by `symbolName` prefers the DLLs referenced by the solution's sprojs.
-  If several referenced copies of one assembly define the same type, the ambiguity lists their paths.
-  A position in the caller picks the one it uses. Previously `get_symbol_source` could silently show an
-  older package version. Types such as `System.String` in different framework assemblies still resolve once.
-
-- Royder's private Rider cancels and logs modal prompts such as "Cannot Save Files", which could block every
-  worktree. If its frontend answers no rescan while an edit waits to begin, Royder cancels the edit and ends that
-  Rider. This includes an edit still waiting for a file to appear in Rider at the deadline. The next call
-  opens the worktree again, cold. In a desktop Rider the answer suggests checking for a dialog.
-
-- A read waits up to 2 seconds for Rider's source generators to catch up with a change, and otherwise notes that code
-  they generate, such as an Avalonia view's `InitializeComponent`, may be missing or reported unresolved. A new view's
-  `InitializeComponent` was reported unresolved with nothing saying why
-- The standalone primary's answer to a call Rider hadn't answered by its deadline says, when the call waited half of
-  it or more for the private Rider to open its solution, how long that took, that the solution is open now, and to
-  retry now. It said to retry in a minute
-- The standalone primary refuses a call on a path whose folder doesn't exist, as in a removed worktree, saying so. It
-  refused it as in no repository its settings trust
-- A batch of `rename_symbol`'s `renames` renames a nested type that a source generator adds to, such as a
-  `[MemoryPackable]` record in `AigentInItsRow.StateInItsRow.cs`. It could answer "The previously resolved symbol ...
-  is no longer available to rename" for each, having tracked the type in the generated part. A nested type's part in
-  the file named after it and its containing types, `Outer.Nested.cs`, is its main declaration in every tool, as a
-  type's in `Type.cs` is, and a part in a generated file comes after the parts in the solution's files
-- `inspect_code` stops 5 seconds before its caller's deadline, about 50 seconds after the call, and answers what it
-  inspected by then. It went on for 100 seconds: an inspection of 270 changed files went past the standalone primary's
-  55, which answered only that Rider hadn't answered
-- `rename_symbol` wrote the old name out for two elements of one tuple, `Same((Freezing: Frost, Freezing: Frost))`,
-  which doesn't compile, when they were named after the renamed symbol, as in `Same((Freezing, Freezing))`. Rider's
-  Rename writes the old name out for an element C# names after the symbol, where the tuple's type is inferred, as a
-  generic method's type argument is, so that code that reads the element by that name still compiles; but C# names no
-  element by a name two have. Those elements are left with no name written now, and the answer lists by file and line
-  the elements whose old name the rename did write out.
-- `apply_quick_fix` answered `"changedFiles": []` for a fix that changed another file than the one it was found in,
-  such as ReSharper's Make public at a call of a private method declared elsewhere, or a Roslyn analyzer's fix that adds
-  a line to another file, and for a Roslyn fix that adds a file or removes one, such as one that adds a class in a file
-  of its own. It lists every file the fix changed now, and the files it added and removed in `addedFiles` and
-  `removedFiles`. `apply_suggestions` counted only the files of its scope, and now counts every file a fix changed,
-  added and removed too.
-- After the machine crashed, the standalone primary failed to start, and every call was refused, until its private
-  Rider's records were moved aside: the crash had left them full of zeros. Each record is now on the disk before it
-  replaces the one before it, so a crash leaves the one or the other.
-- `rename_symbol` could do only part of a namespace's rename or move after a dry run of it: the move of a namespace
-  changed the files that declare it and left the declarations of the two namespaces nested in it, in files of their
-  own, as they were, and another such move changed one file of five. The dry run ran ReSharper's refactoring and rolled
-  it back, and the rollback could split the namespace in ReSharper's symbol cache, which then listed only some of its
-  files; repeated dry runs could break every later rename, with a NullReferenceException, until the solution was
-  reopened. A namespace's dry run now runs nothing: its answer lists the files predicted from the namespace's
-  declarations and the references to it, and says so, with ReSharper's conflicts. An error conflict refuses the rename
-  before it runs. Other renames' dry runs still run and roll back.
-- The standalone primary keeps the solution its private Rider has open, or is opening, for a worktree. A call naming
-  files and no solution goes to that solution when it lists the files' projects, though another solution of the
-  worktree fits the files more closely by where it lies. A call for another of the worktree's solutions is refused at
-  once, saying which solution the worktree serves, or is opening, and to pass that one as `solutionName`, or to
-  `close_worktree` it first. Such a call closed a solution Rider was still opening and opened its own, after which the
-  calls naming the first were refused; once the solution was ready, it waited and was refused with "This worktree
-  already serves", saying nothing of what to do. `close_worktree` for a worktree still opening answers `Closed:` once the
-  open it cancelled has closed its project, where it could answer `Nothing to close`.
-- The standalone primary's private Rider no longer restores NuGet packages itself. It restored a solution as it opened
-  it, and again whenever a build's restore changed the restore files, rewriting each project's `project.assets.json`
-  and `*.nuget.g.props` while the checkout's own build read them: a build failed so, having read one project's
-  `nuget.g.targets` and not its `nuget.g.props`. Only the checkout's builds write those files now. Before the private
-  Rider opens a solution of which some project was never restored, the primary restores it, once.
-- `rename_symbol` and `move_type_to_namespace` change nothing when ReSharper's refactoring throws partway, and say so.
-  They committed and saved what it had changed so far: a move of a partial class with a `[LibraryImport]` method, whose
-  source generator writes part of the class, left the class in its new namespace and the files that use it without the
-  using they need, and the build broke. Such a move's answer now also says that ReSharper's Move fails so at times on
-  such a type, and how to move it by hand.
-- `move_type_to_namespace` moves a partial class whose source generator writes part of it, such as a class with a
-  `[LibraryImport]` method, in a solution whose code style has namespaces file-scoped. Such a move could fail, dry runs
-  too, with an `ArgumentOutOfRangeException`: the tool made the generator's part file-scoped too, which isn't on disk.
-  The answer names such a part by its generator, as the other tools do.
-- `get_file_errors` gives a cref ReSharper doesn't resolve as a warning, as the compiler's CS1574 is, at the first
-  name of it that doesn't resolve, and says when it is one ReSharper is known to get wrong, as `get_diagnostics` does.
-  It gave each as an error at the start of its doc comment, the last of them only, so the check of changed files
-  listed crefs the build resolves, such as `extension(T).Member` and some to a type nested in the enclosing type.
-- `find_usages` and the incoming call tree of `get_call_hierarchy` find the calls of a method declared in a C# 14
-  extension block when asked by its name or at its declaration. They found none: a call refers to the static method
-  the method compiles to, and only a question asked at a call found the calls.
-- The first call after restoring a deleted linked source file waits for Rider to register the restore.
-  `list_symbols_in_file` could report zero symbols even when the file on disk and Rider's document both declared the type.
-
-- Edit tools no longer warn that a file on disk doesn't hold the edit's result while Rider is still saving it, and answer
-  once Rider has written the files and let go of them. Rider's frontend empties a file before writing it, and began
-  writing an edit up to 0.8 s after it, while Rider's copy already agreed with the file on the text before the edit:
-  the answer warned that the file differed, "from line 1: \"\" on disk", a batch of renames stopped there, and a read
-  right after the answer could find the file empty or fail as "being used by another process"
-- `rename_symbol` tries a file Rider refuses to rename again, and a file still refused is a warning in an answer that says what it renamed. Rider's frontend refused 1 of 37 moves in one day's renames, and the call failed with "Can't move file or folder", though the code was renamed
-- The primary sends a call again while a Rider's port refuses connections, for up to 40 seconds: when the backend serving the port closes its solution, another takes the port over up to 30 seconds later. The call failed with "No connection could be made because the target machine actively refused it", and the primary closed the solution as lost, so that the retry waited for it to open again
-- A C# 14 extension block's property is found by its name in its static class, such as `ShapeExtensions.Diameter`, in every tool that takes a `symbolName`: it was found only by its name alone. The static class lists such a property only as the accessor it compiles to, `get_Diameter`
-- A call for a file of a work tree with several solutions goes to one that lists the file's project, and of those to the one in the deepest folder holding the files, then to the one listing the most projects; the standalone primary opens one by the same order. With several solutions in one folder, as Compze has twenty, a call went to whichever open one came first, which might not have the file, and the primary refused to open any. A repository can name the solution for its files in a `.royder.json` at its root, `{"solution": "Compze.AllProjects.slnx"}`, which comes first when it lists the files' projects
-- An edit no longer keeps Rider from saving its files. While waiting for Rider's save, Royder read each file in a way that let no one write it meanwhile, and Rider's save of one failed as "being used by another process": a rename was left in its caller and not in the declaration, with Rider's `~` copy of the file beside it
-- The JSON form gives a declaration a source generator wrote at its name in its generated file: `file` null, its `line` and `column` there, and `generator` and `hintName`, such as `Shapes.Generators.SwatchGenerator` and `Swatch.g.cs`, in `go_to_definition`'s declarations, `browse_namespace`'s types and `get_call_hierarchy`'s call sites. A member generated into a partial type was at the type's name in the file of its other part, a wholly generated type had no line, and a call in generated code had the file `""`
-- `search_symbol` lists each declaration a source generator wrote that it finds: it listed only the first
-- Under heavy load, the first call after a file was deleted or added on disk could answer as if it hadn't been, after waiting 10 seconds, with a note that the file was still, or not yet, in Rider's project model: Rider's frontend had taken the request to rescan the file's folder and then not passed the change on. While a call waits for Rider, it now asks again each second
-- `find_usages` lists the usages in code a source generator wrote, under the generated file, `[generated by Shapes.Generators.SwatchGenerator] Swatch.g.cs`, and counts them: it left them out
-- The text answers name where a source generator's code is by its generated file and the generator, `[generated by Shapes.Generators.SwatchGenerator] Swatch.g.cs:6`, wherever they write a path for any other file: a declaration in `go_to_definition`, `get_symbol_info`, `get_symbol_source`, `find_usages` and the call trees, and a call in the incoming tree. They said `[no source]` or `[generated]`, or put a member generated into a partial type at the type's other part; `get_symbol_info` said nothing of where it is declared, and the incoming tree wrote such a call's line as `:6:`
-- `get_diagnostics` and `inspect_code` say, beside a cref to a C# 14 extension block's member, `extension(T).Member`, that ReSharper 2026.3 resolves no such cref and only a build that generates the documentation file checks it. They gave its "Cannot resolve symbol 'extension'" as one more cref to fix, of a comment the compiler accepts
-- `rename_symbol` lists only the files whose text it changed. A rename right after a dry run listed every file the dry run had changed as well: ReSharper's symbol cache binds those files' declarations anew in the next transaction, which counted them
-- A member's name stands for every overload of it in `find_usages`, `go_to_definition`, `get_symbol_info`, `find_implementations` and `get_call_hierarchy`, and in `get_symbol_source` with `allDeclarations`; without it, `get_symbol_source` says how many overloads there are. Each worked on whichever overload ReSharper listed first. A position still stands for the one there. `go_to_definition`'s JSON form gives a declaration for each overload, each with a `signature`
-- A signature, in every tool's text and in the JSON forms' `signature`, writes a parameter's modifiers before its name, `this`, `params`, `ref`, `out`, `in` or `ref readonly`, and its default value after its type, `unit:string = "cm"`: what tells apart overloads such as `TryParse(s:string, out result:int)`. A compiled member's types are written as C# writes them, `int` and `char[]`, where they were `Int32`, and an array's type was left empty
-- `get_call_hierarchy` tells overloads apart, and follows calls from one overload into another; its outgoing tree follows the calls an expression-bodied member makes, which it missed
-- A type declared in parts is shown by the part in the file named after it, `IThreadGate.cs` rather than `IThreadGate.Implementation.cs`, wherever a tool shows one declaration
-- A position past the end of its line answers that the column is outside the line, quoting the line as Rider has it, where it answered that ReSharper failed with an `ArgumentOutOfRangeException`
-- `list_symbols_in_file` keeps a type's members under it after a generic method, where they came under a heading named after the type parameter
-- `get_call_hierarchy`'s incoming tree no longer takes a doc comment's `cref` or a `nameof` for a call, nor lists an override as calling itself through its own `base` call
-- An edit right after a file changed on disk, such as a `rename_symbol` in a file a script had just rewritten, lands where it should: before an edit, the disk sync gives the file watcher 100 ms and asks Rider's frontend to rescan every file it suspects. When one of Rider's two copies of the file hadn't yet taken in the change, the edit's changes landed at the old offsets, turning `KindOfUnansweredItem` into `KinSuggestionsm`. A saved file that doesn't hold the text the edit gave it gets a WARNING in the answer, with the first line that differs
-- After an edit, a file whose copy in Rider went back to the text before the edit, as when Rider reads in its own save before the file is written, is reconciled with disk. The edit answered, after a 10-second wait, that Rider hadn't saved the file, and `move_type_to_namespace` left the file where it was
-- `get_file_errors` and `inspect_code` with `changedSince` make one git call fewer, the one that timed out on a machine under heavy load, and a git call that takes longer than 15 seconds answers to retry, or to name the folders to cover in `filePaths`. It answered "git rev-parse timed out after 15s"
-- A call naming a file in a Git worktree no open solution is in now receives an immediate routing error unless it explicitly selects a solution. Previously the caller could wait 10 seconds for a reply that the file was in no project, with `isError` set to `false`.
-- A peer Rider that ended without deregistering, such as in a crash, is now forgotten before the next call is routed, once nothing listens on its port, and otherwise at the first call to it, which answers that the solution is no longer available: `list_solutions` drops every solution registered on its port, and a call that names no solution is no longer refused with "Multiple solutions are open". Until now each call to it failed, and `list_solutions` went on listing it.
-- The first call after a file is deleted on disk now sees the deletion: `search_symbol` and `find_usages` no longer find the types it declared, and `get_file_errors` reports their uses as unresolved. Until now Rider could still have the file for some seconds. A file that Rider keeps in its project after deletion, such as a linked one, delays only the first call after it, which says so.
-- When Rider's caches of a solution are corrupted, which a desktop Rider shows in a notification asking for a restart, every answer from that solution says so in a WARNING, `/health` says so as `cachesCorrupted`, and `inspect_code` runs the file daemon rather than take solution-wide analysis's results, which then stay as they were for the files that use a declaration that changed. The standalone primary opens such a solution again, with new caches, as soon as no call uses it. In a private Rider whose caches had failed, `inspect_code` answered for half an hour errors from a moment when a file was half written, which the build didn't have
-- A call right after a file changed on disk reads the file as it is, where it could read ReSharper's caches of the file as it was: `get_file_errors` answered "{ expected" where a method's body had begun before a comment above it grew, and "Cannot resolve symbol" for a member of a class that a grown comment had moved, of files that built cleanly. ReSharper counts its caches of a file current until Rider's project model registers the change, which the standalone primary's private Rider does every 15 seconds unless asked, while Rider's copy of the file already held the new text. The disk sync now rebuilds ReSharper's caches of each file changed on disk whose change the project model hasn't registered, as ReSharper does when it finds them inconsistent, and asks Rider to rescan it
-- A peer's solution in `/health` says why its health failed, as `healthFailed`, when it failed for another reason than
-  the peer not answering at once, and the top-level `indexing` then reads true, as for a solution of the Rider's own
-  whose health failed. It said only `reachable: false`, and the reason went to the log at Verbose.
-- `find_usages` lists the calls the compiler makes to an interpolated string handler for each `$"…"` converted to it:
-  its constructor, its `AppendLiteral` and each `AppendFormatted` overload. It found none, as ReSharper's search reads
-  only the files that hold the member's name, which no `$"…"` does. A handler member's search now reads the
-  interpolated strings of every file that can see it, too.
-- `find_usages` gives a usage in a doc comment, such as a `cref`, the line it is on. It gave the line the doc comment
-  begins on.
+- `format_file`, `fix_usings`, `generate_members` and `apply_quick_fix` changed files even when they were called with `dryRun: true`, which they don't have. They refuse it now.
+- An edit right after a file changed on disk could land in the wrong place or be lost. Edits now wait until Rider has the new text, and answer once the files are written.
+- An edit that took too long was reported as failed, and could still change files minutes later. One that Rider hasn't begun in time is now cancelled for good, and one that Rider is still applying is reported as that.
+- Right after a file was changed, added or deleted on disk, a call could still answer with the old code. So could a call after a NuGet restore or a change of a project file.
+- A rename or move that failed halfway left the code half changed. It now changes nothing, or says which files to check. ReSharper's move still fails at times on a partial class that a source generator adds to. The answer then says how to move the class by hand.
+- `rename_symbol` missed the uses of range variables in LINQ queries, and named arguments in calls of C# 14 extension methods.
+- `rename_symbol` changed or dropped the parameter lists of `<see cref>` tags, which could make them ambiguous.
+- `rename_symbol` reported a conflict for a lambda parameter if another lambda in the same expression had one of that name.
+- `rename_symbol` wrote tuples with the same element name twice, which doesn't compile.
+- `rename_symbol` failed when Rider refused to rename the type's file, although the code was renamed. It tries again, and otherwise says so in a warning.
+- `move_type_to_namespace` refused generic types.
+- `apply_quick_fix` and `apply_suggestions` left out files that a fix changed, added or removed besides the one it was found in.
+- `find_usages` found no calls of a method in a C# 14 extension block when asked by name, and none that C# makes to an interpolated string handler. It gave a usage in a doc comment the line on which the comment begins.
+- The properties of C# 14 extension blocks weren't found by name.
+- A symbol's full name, such as `System.IDisposable`, could give another symbol, whose longer name ends in the same way.
+- A name in a library could resolve to an older version of a package than the one your projects use.
+- `get_diagnostics`, `inspect_code` and `get_file_errors` say which findings ReSharper is known to get wrong, such as `<see cref>` tags to C# 14 extension members.
+- `inspect_code` could report old results after a project was reloaded.
+- Code that a source generator writes, such as an Avalonia view's `InitializeComponent`, was reported as unresolved while Rider was still generating it. Answers wait for it briefly, and otherwise say that it may be missing.
+- An edit of a file that one project compiles and another only lists could stop Rider at a message box.
+- `list_symbols_in_file` put the members that follow a generic method under the wrong heading.
+- A Rider that had crashed stayed in the list of open solutions, and calls to it failed.
 
 ## [0.15.1]
 

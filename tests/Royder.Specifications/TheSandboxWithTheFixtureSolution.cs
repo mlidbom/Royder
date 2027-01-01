@@ -116,6 +116,9 @@ public sealed class TheSandboxWithTheFixtureSolution : IDisposable
    /// <summary>This run's build of the plugin, from the working tree.</summary>
    public PluginBuild Build => _build;
 
+   /// <summary>The sandbox's folder of plugins, which holds a folder for each.</summary>
+   public string PluginsFolder => Path.GetDirectoryName(_sandbox.Plugin.Folder)!;
+
    /// <summary>The plugin's MCP server in the sandbox.</summary>
    public SandboxMcpServer McpServer { get; } = new(SandboxRider.McpPort);
 

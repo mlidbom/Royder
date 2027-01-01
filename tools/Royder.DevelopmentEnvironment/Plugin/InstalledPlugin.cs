@@ -31,7 +31,8 @@ public sealed class InstalledPlugin
    /// </summary>
    /// <remarks>
    ///   todo: Remove it, with its specifications, once the everyday Riders have the plugin in <see cref="_pluginFolder"/> and
-   ///   nobody installs from a checkout of before 2027-01-01. Rider itself deletes the folder when it updates the plugin.
+   ///   nobody installs from a checkout of before 2027-01-01. In other users' Riders, Rider deletes the folder when it updates the
+   ///   plugin, or else the tools do (<c>OldPluginFolder</c>).
    /// </remarks>
    readonly string _pluginFolderBefore20270101;
 
@@ -45,6 +46,9 @@ public sealed class InstalledPlugin
       _pluginFolderBefore20270101 = Path.Combine(pluginsFolder, "DotNetAnalysisAndRefactoringMcp");
       _replacedBuildsFolder = replacedBuildsFolder;
    }
+
+   /// <summary>The plugin's folder, in the Rider's plugins folder.</summary>
+   public string Folder => _pluginFolder;
 
    /// <summary>Whether a build of the plugin is installed: any Rider that has its frontend jar loads the plugin.</summary>
    public bool IsInstalled => InstalledFrontendJar is not null;

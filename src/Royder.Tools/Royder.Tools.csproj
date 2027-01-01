@@ -15,6 +15,13 @@
       SDK's graph, and at compile time only: the plugin ships none of these assemblies, Rider's runtime has its own.
     -->
     <NoWarn>$(NoWarn);MSB3277</NoWarn>
+    <!--
+      The tools have the plugin's version, which the MCP handshake gives (ServerInfo.Version): pluginVersion in
+      gradle.properties, or the version that Gradle passes, which a release takes from its tag. The host gets no version:
+      its bytes are its identity, and each release would change them.
+    -->
+    <PluginVersion Condition="'$(PluginVersion)' == ''">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../rider-plugin/gradle.properties')), '(?m)^pluginVersion=(\S+)').Groups[1].Value)</PluginVersion>
+    <Version>$(PluginVersion)</Version>
   </PropertyGroup>
 
   <ItemGroup>

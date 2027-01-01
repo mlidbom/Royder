@@ -16,24 +16,24 @@
       <li><b>find_usages</b> — Find all references to a symbol</li>
       <li><b>get_symbol_info</b> — Get detailed symbol info: kind, type, params, docs, base types</li>
       <li><b>find_implementations</b> — Find implementations of interfaces/abstract classes</li>
-      <li><b>get_file_errors</b> — Get compile errors and unresolved references</li>
+      <li><b>get_file_errors</b> — Get syntax errors and unresolved references, a faster check than get_diagnostics</li>
       <li><b>search_symbol</b> — Search symbols by name across the solution</li>
       <li><b>go_to_definition</b> — Navigate to a symbol's declaration with source text</li>
       <li><b>get_solution_structure</b> — List projects, target frameworks, and references</li>
       <li><b>browse_namespace</b> — Browse namespace hierarchy</li>
       <li><b>list_symbols_in_file</b> — List all declarations in a file</li>
-      <li><b>list_solutions</b> — List all open solutions across Rider instances</li>
+      <li><b>list_solutions</b> — List the solutions open in all your Riders</li>
       <li><b>fix_usings</b> — Fix missing using directives in C# files</li>
       <li><b>format_file</b> — Format, clean up, or apply code style to a file</li>
       <li><b>flow</b> — Describe control flow of a method or type with execution steps, branches, and inlined calls</li>
-      <li><b>get_symbol_source</b> — Get the full declaration source code of a symbol</li>
-      <li><b>get_call_hierarchy</b> — Build an incoming/outgoing call hierarchy tree for a method</li>
+      <li><b>get_symbol_source</b> — Get the full declaration source code of a symbol, decompiled if it's in a library</li>
+      <li><b>get_call_hierarchy</b> — Build a tree of what calls a method, constructor or property, or of what it calls</li>
       <li><b>get_type_hierarchy</b> — Get the inheritance hierarchy of a type (super/subtypes)</li>
-      <li><b>get_diagnostics</b> — Run daemon inspections on a file and report diagnostics with quick-fix availability</li>
+      <li><b>get_diagnostics</b> — Run ReSharper's inspections on files and report each issue, marked when it has a quick-fix</li>
       <li><b>list_quick_fixes</b> — List available ReSharper quick-fixes at a position</li>
       <li><b>apply_quick_fix</b> — Apply a ReSharper quick-fix at a position (write)</li>
-      <li><b>rename_symbol</b> — Semantic rename of a symbol and all references across the solution (write)</li>
-      <li><b>generate_members</b> — Generate members on a type, e.g. constructors and overrides (write)</li>
+      <li><b>rename_symbol</b> — Semantic rename of a symbol, or of up to 100, and all references across the solution (write)</li>
+      <li><b>generate_members</b> — Generate a constructor or equality members on a type (write)</li>
       <li><b>complete_at</b> — Get code completion suggestions at a position</li>
       <li><b>apply_suggestions</b> — Apply inspection quick-fixes by id in a file, folder, project or the whole solution (write)</li>
       <li><b>move_type_to_namespace</b> — Move a type to another namespace, its file to the namespace's folder (write)</li>

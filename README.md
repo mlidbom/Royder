@@ -16,7 +16,7 @@ A fork of Joshua Light's [MCP Server for Code Intelligence](https://github.com/j
 | `get_symbol_info` | Detailed symbol info: kind, type, params, docs, base types, members |
 | `find_implementations` | Find implementations of interfaces/abstract classes and overrides |
 | `get_file_errors` | Fast check for syntax errors and unresolved references, not every compile error; `changedSince: "<git ref>"` checks every changed file |
-| `search_symbol` | Search symbols by name (substring match) across the solution; `includeLibraries` adds referenced DLLs |
+| `search_symbol` | Search symbols by name (substring match) across the solution; `includeLibraries` adds referenced DLLs, whose symbols are listed by their full names |
 | `go_to_definition` | Navigate to a declaration. Text replies include up to 200 source characters by default. Set `maxTextLength` for a longer excerpt or use `get_symbol_source` for the declaration. |
 | `get_solution_structure` | List projects, target frameworks, and project references |
 | `browse_namespace` | Browse namespace hierarchy: child namespaces and types |

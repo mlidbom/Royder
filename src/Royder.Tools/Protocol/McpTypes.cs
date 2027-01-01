@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Royder.Tools;
@@ -39,8 +40,14 @@ public class ServerInfo
    [JsonProperty("name")]
    public string Name { get; set; } = "royder";
 
+   /// <summary>
+   ///   The plugin's version, which <c>Royder.Tools.csproj</c> gives this assembly. The .NET SDK appends the commit to it
+   ///   after a plus sign.
+   /// </summary>
    [JsonProperty("version")]
-   public string Version { get; set; } = "0.13.0";
+   public string Version { get; } = typeof(ServerInfo).Assembly
+                                                      .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+                                                      .InformationalVersion.Split('+')[0];
 }
 
 public class ToolsListResult(IReadOnlyList<ToolDefinition> tools)

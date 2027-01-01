@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Compze.Must;
 using Compze.xUnitBDD;
+using Royder.DevelopmentEnvironment;
 
 // ReSharper disable InconsistentNaming
 
@@ -10,7 +11,15 @@ public class When_a_client_connects(TheSandboxWithTheFixtureSolution sandbox)
 {
    readonly JsonElement _result = sandbox.McpServer.Initialize();
 
+   static string ThePluginsVersion { get; } = File.ReadLines(Path.Combine(RepositoryRoot.Folder, "rider-plugin", "gradle.properties"))
+                                                  .Single(it => it.StartsWith(VersionProperty, StringComparison.Ordinal))[VersionProperty.Length..];
+
+   const string VersionProperty = "pluginVersion=";
+
    [XF] public void it_answers_in_the_protocol_version_the_client_asked_for() => _result.GetProperty("protocolVersion").GetString().Must().Be("2025-03-26");
+
+   [XF] public void it_gives_the_plugins_version() =>
+      _result.GetProperty("serverInfo").GetProperty("version").GetString().Must().Be(ThePluginsVersion);
 
    [XF] public void it_says_it_tells_of_tool_list_changes() =>
       _result.GetProperty("capabilities").GetProperty("tools").GetProperty("listChanged").GetBoolean().Must().Be(true);

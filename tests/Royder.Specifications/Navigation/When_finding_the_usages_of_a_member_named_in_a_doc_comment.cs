@@ -11,7 +11,9 @@ namespace Royder.Specifications.Navigation;
 /// </summary>
 public class When_finding_the_usages_of_a_member_named_in_a_doc_comment(TheSandboxWithTheFixtureSolution sandbox)
 {
+   readonly TheSandboxWithTheFixtureSolution _sandbox = sandbox;
+
    [XF] public void the_usage_is_on_the_line_of_the_cref() =>
-      sandbox.McpServer.CallTool("find_usages", new { symbolName = "Shapes.LegendText.AppendLiteral" })
-             .Must().Contain("\nShapes\\LegendText.cs\n  8: ///   <see cref=\"AppendLiteral\"/> for each piece of text and an AppendFormatted for each value, none of which code names.");
+      _sandbox.McpServer.CallTool("find_usages", new { symbolName = "Shapes.LegendText.AppendLiteral" })
+              .Must().Contain("\nShapes\\LegendText.cs\n  8: ///   <see cref=\"AppendLiteral\"/> for each piece of text and an AppendFormatted for each value, none of which code names.");
 }

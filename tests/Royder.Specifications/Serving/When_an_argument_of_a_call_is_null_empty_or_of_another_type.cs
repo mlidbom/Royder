@@ -12,6 +12,8 @@ namespace Royder.Specifications.Serving;
 /// </summary>
 public class When_an_argument_of_a_call_is_null_empty_or_of_another_type(TheSandboxWithTheFixtureSolution sandbox)
 {
+   readonly TheSandboxWithTheFixtureSolution _sandbox = sandbox;
+
    const string Circle = "Shapes/Circle.cs";
    static readonly string[] ListOfKinds = ["type", "method"];
 
@@ -31,24 +33,24 @@ public class When_an_argument_of_a_call_is_null_empty_or_of_another_type(TheSand
       Answer("get_diagnostics", new { filePath = Circle, position = new { line = 4, column = (int?)null } }).Must().Contain("'column' is missing: a position takes both.");
 
    [XF] public void a_line_that_is_no_number_is_refused_by_its_name() =>
-      sandbox.McpServer.Refusal("find_usages", new { filePath = Circle, line = "four", column = 8 }).Must().Be("find_usages: 'line' must be a whole number, not \"four\".");
+      _sandbox.McpServer.Refusal("find_usages", new { filePath = Circle, line = "four", column = 8 }).Must().Be("find_usages: 'line' must be a whole number, not \"four\".");
 
    [XF] public void so_is_one_in_an_item_of_a_batch() =>
-      sandbox.McpServer.Refusal("find_usages", new { symbols = new object[] { new { symbolName = "Shapes.Circle" }, new { filePath = Circle, line = 4.5, column = 8 } } })
-             .Must().Be("find_usages: 'symbols[1].line' must be a whole number, not 4.5.");
+      _sandbox.McpServer.Refusal("find_usages", new { symbols = new object[] { new { symbolName = "Shapes.Circle" }, new { filePath = Circle, line = 4.5, column = 8 } } })
+              .Must().Be("find_usages: 'symbols[1].line' must be a whole number, not 4.5.");
 
    [XF] public void a_list_where_the_tool_takes_a_string_is_refused() =>
-      sandbox.McpServer.Refusal("search_symbol", new { query = "Circle", kinds = ListOfKinds }).Must().Be("search_symbol: 'kinds' must be a string, not [\"type\",\"method\"].");
+      _sandbox.McpServer.Refusal("search_symbol", new { query = "Circle", kinds = ListOfKinds }).Must().Be("search_symbol: 'kinds' must be a string, not [\"type\",\"method\"].");
 
    [XF] public void an_item_of_another_type_is_refused_by_its_place_in_the_list() =>
-      sandbox.McpServer.Refusal("find_usages", new { symbols = new object?[] { new { symbolName = "Shapes.Circle" }, null } }).Must().Be("find_usages: 'symbols[1]' must be an object, not null.");
+      _sandbox.McpServer.Refusal("find_usages", new { symbols = new object?[] { new { symbolName = "Shapes.Circle" }, null } }).Must().Be("find_usages: 'symbols[1]' must be an object, not null.");
 
    [XF] public void a_number_too_large_for_any_line_is_refused_by_its_name() =>
-      sandbox.McpServer.Refusal("find_usages", new { filePath = Circle, line = UInt128.MaxValue, column = 8 }).Must().StartWith("find_usages: 'line' must be a whole number, not 3402823669");
+      _sandbox.McpServer.Refusal("find_usages", new { filePath = Circle, line = UInt128.MaxValue, column = 8 }).Must().StartWith("find_usages: 'line' must be a whole number, not 3402823669");
 
    /// <summary>Taken as not given, it would have the tool make its edit.</summary>
    [XF] public void an_empty_dryRun_is_refused() =>
-      sandbox.McpServer.Refusal("rename_symbol", new { symbolName = "Shapes.Circle", newName = "Disk", dryRun = "" }).Must().Be("rename_symbol: 'dryRun' must be true or false, not \"\".");
+      _sandbox.McpServer.Refusal("rename_symbol", new { symbolName = "Shapes.Circle", newName = "Disk", dryRun = "" }).Must().Be("rename_symbol: 'dryRun' must be true or false, not \"\".");
 
    [XF] public void a_string_that_says_a_number_or_a_boolean_is_taken_as_one() =>
       Answer("find_usages", new { filePath = Circle, line = "4", column = "21", excludeTests = "true" }).Must().Contain("class Circle — ");
@@ -57,7 +59,7 @@ public class When_an_argument_of_a_call_is_null_empty_or_of_another_type(TheSand
       Answer("find_usages", new { symbolName = "Shapes.Circle", filePath = (string?)null, line = (int?)null, column = "", maxResults = (int?)null, excludeTests = (bool?)null, symbols = "", mode = (string?)null })
         .Must().Contain("class Circle — ");
 
-   string Answer(string tool, object arguments) => sandbox.McpServer.CallTool(tool, arguments);
+   string Answer(string tool, object arguments) => _sandbox.McpServer.CallTool(tool, arguments);
 
    /// <summary>What each tool that takes a position answers to a call with <paramref name="position"/>.</summary>
    (string Tool, string Answer)[] AnswersTo(object position)

@@ -13,6 +13,8 @@ namespace Royder.Primary.Specifications.Harness.StandIns;
 /// </summary>
 sealed class StandInPrivateRider(string toolsBuild, string stagedHost) : AStandInRider, IPrivateRider, IAsyncDisposable
 {
+   readonly string _toolsBuild = toolsBuild;
+   readonly string _stagedHost = stagedHost;
    readonly ConcurrentDictionary<string, string> _open = new(StringComparer.OrdinalIgnoreCase);
    readonly ConcurrentDictionary<string, StandInServer> _backends = new(StringComparer.OrdinalIgnoreCase);
    readonly ConcurrentQueue<string> _opened = new();
@@ -134,7 +136,7 @@ sealed class StandInPrivateRider(string toolsBuild, string stagedHost) : AStandI
       return _open.Keys.Select(it => AsItReportsTheRow(new JObject
       {
          ["path"] = it, ["indexing"] = false,
-         ["tools"] = new JObject { ["build"] = toolsBuild, ["host"] = stagedHost },
+         ["tools"] = new JObject { ["build"] = _toolsBuild, ["host"] = _stagedHost },
          ["sourceGeneratorsReady"] = true
       })).OfType<JObject>();
    }

@@ -11,6 +11,8 @@ namespace Royder.Specifications.Serving;
 /// </summary>
 public class When_a_call_has_an_argument_its_tool_does_not_have(TheSandboxWithTheFixtureSolution sandbox)
 {
+   readonly TheSandboxWithTheFixtureSolution _sandbox = sandbox;
+
    [XF] public void it_is_refused_with_the_arguments_name_and_what_the_tool_takes() =>
       RefusalOf("list_symbols_in_file", new { filePath = "Shapes/Circle.cs", maxResults = 5, kind = "method" })
         .Must().Be("list_symbols_in_file has no argument 'maxResults' or 'kind'. It takes filePath, filePaths, kinds, includeLocals, solutionName.");
@@ -37,10 +39,10 @@ public class When_a_call_has_an_argument_its_tool_does_not_have(TheSandboxWithTh
         .Contain("Solution 'NoSuchSolution' not found");
 
    [XF] public void the_names_in_a_map_are_the_callers_own() =>
-      sandbox.McpServer.CallTool("fix_usings", new { filePath = "Shapes/Circle.cs", resolutions = new { ILogger = "Microsoft.Extensions.Logging" } })
-             .Must().Contain("Circle.cs");
+      _sandbox.McpServer.CallTool("fix_usings", new { filePath = "Shapes/Circle.cs", resolutions = new { ILogger = "Microsoft.Extensions.Logging" } })
+              .Must().Contain("Circle.cs");
 
-   string RefusalOf(string tool, object arguments) => sandbox.McpServer.Refusal(tool, arguments);
+   string RefusalOf(string tool, object arguments) => _sandbox.McpServer.Refusal(tool, arguments);
 }
 
 /// <summary>
@@ -49,6 +51,8 @@ public class When_a_call_has_an_argument_its_tool_does_not_have(TheSandboxWithTh
 /// </summary>
 public class When_an_edit_tool_without_a_dry_run_is_asked_for_one(TheSandboxWithTheFixtureSolution sandbox)
 {
+   readonly TheSandboxWithTheFixtureSolution _sandbox = sandbox;
+
    [XF] public void format_file_refuses_it_and_formats_nothing() => RefusesAndChangesNothing("format_file", new { filePath = "Shapes/Square.cs", dryRun = true }, "Shapes.Square");
 
    [XF] public void fix_usings_refuses_it_and_adds_nothing() => RefusesAndChangesNothing("fix_usings", new { filePath = "Shapes/Square.cs", dryRun = true }, "Shapes.Square");
@@ -63,9 +67,9 @@ public class When_an_edit_tool_without_a_dry_run_is_asked_for_one(TheSandboxWith
    void RefusesAndChangesNothing(string tool, object arguments, string type)
    {
       var before = RidersCopy();
-      sandbox.McpServer.Refusal(tool, arguments).Must().Contain($"{tool} has no argument 'dryRun'.");
+      _sandbox.McpServer.Refusal(tool, arguments).Must().Contain($"{tool} has no argument 'dryRun'.");
       RidersCopy().Must().Be(before);
 
-      string RidersCopy() => sandbox.McpServer.CallTool("get_symbol_source", new { symbolName = type });
+      string RidersCopy() => _sandbox.McpServer.CallTool("get_symbol_source", new { symbolName = type });
    }
 }

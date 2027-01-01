@@ -9,11 +9,13 @@ namespace Royder.Specifications.Serving;
 /// <summary>MSBuild deliberately excludes a script alongside files it includes in <c>Shapes.Drawing.csproj</c>.</summary>
 public class When_a_changed_source_file_is_excluded_by_its_project(TheSandboxWithTheFixtureSolution sandbox)
 {
+   readonly TheSandboxWithTheFixtureSolution _sandbox = sandbox;
+
    [XF] public void an_edit_proceeds_once_the_sproj_has_evaluated_the_change()
    {
-      var server = sandbox.McpServer;
-      var source = sandbox.PathOf("Shapes.Drawing/InkLevel.cs");
-      var script = sandbox.PathOf("Shapes.Drawing/AfterMove/Script.cs");
+      var server = _sandbox.McpServer;
+      var source = _sandbox.PathOf("Shapes.Drawing/InkLevel.cs");
+      var script = _sandbox.PathOf("Shapes.Drawing/AfterMove/Script.cs");
       File.WriteAllText(source, "namespace Shapes.Drawing;\npublic class InkLevel\n{\n   public int Amount => 1;\n}\n");
       server.CallTool("list_symbols_in_file", new { filePath = source }).Must().Contain("Amount");
       server.ChangeOnDiskAndWaitForTheFileWatcher(() => File.WriteAllText(script, "var ink = new Shapes.Drawing.InkLevel().Amount;"));

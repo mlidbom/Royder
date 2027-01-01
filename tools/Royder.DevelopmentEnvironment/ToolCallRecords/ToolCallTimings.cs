@@ -52,14 +52,15 @@ public sealed class ToolCallTimings
    /// <summary>The calls of one row of the table.</summary>
    sealed class Row(string label, IReadOnlyList<ToolCallRecord> calls)
    {
+      readonly IReadOnlyList<ToolCallRecord> _calls = calls;
       public string Label { get; } = label;
-      public int Count => calls.Count;
-      public int Errors => calls.Count(it => it.Error);
-      public double? MedianTotal => Percentile(calls.Select(it => it.TotalMs), 50);
-      public double? Percentile90Total => Percentile(calls.Select(it => it.TotalMs), 90);
+      public int Count => _calls.Count;
+      public int Errors => _calls.Count(it => it.Error);
+      public double? MedianTotal => Percentile(_calls.Select(it => it.TotalMs), 50);
+      public double? Percentile90Total => Percentile(_calls.Select(it => it.TotalMs), 90);
 
       /// <summary>The median time of <paramref name="step"/> of the calls that ran it; null when none did.</summary>
-      public double? MedianOf(string step) => Percentile(calls.Where(it => it.Steps.ContainsKey(step)).Select(it => it.Steps[step]), 50);
+      public double? MedianOf(string step) => Percentile(_calls.Where(it => it.Steps.ContainsKey(step)).Select(it => it.Steps[step]), 50);
 
       /// <summary>
       ///   The nearest-rank <paramref name="percent"/>th percentile of <paramref name="milliseconds"/>: the smallest that

@@ -18,6 +18,7 @@ public class When_applying_a_Roslyn_quick_fix_that_adds_a_file(TheSandboxWithThe
 
    static readonly RunOnce<RoslynQuickFixAnswer> Once = new();
 
+   readonly TheSandboxWithTheFixtureSolution _sandbox = sandbox;
    readonly RoslynQuickFixAnswer _the = Once.Result(() => Observe(sandbox));
 
    [XF] public void it_lists_the_new_file_as_the_one_it_added() => _the.AddedFiles.Must().SequenceEqual([Lonely + "Companion.cs"]);
@@ -27,7 +28,7 @@ public class When_applying_a_Roslyn_quick_fix_that_adds_a_file(TheSandboxWithThe
    [XF] public void it_lists_no_file_as_removed() => _the.RemovedFiles.Must().BeEmpty();
 
    [XF] public void the_new_file_holds_the_companion_class_on_disk() =>
-      File.ReadAllText(sandbox.PathOf($"Shapes.Drawing/RoslynQuickFixes/{Lonely}Companion.cs")).Must().Contain($"public class {Lonely}Companion");
+      File.ReadAllText(_sandbox.PathOf($"Shapes.Drawing/RoslynQuickFixes/{Lonely}Companion.cs")).Must().Contain($"public class {Lonely}Companion");
 
    static RoslynQuickFixAnswer Observe(TheSandboxWithTheFixtureSolution sandbox)
    {

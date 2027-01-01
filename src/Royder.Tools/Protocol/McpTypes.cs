@@ -81,8 +81,8 @@ public class ToolDefinition
          Meta = MetaOf(tool)
       };
 
-   /// <summary>Why a call with <paramref name="arguments"/> is refused (<see cref="ToolInputSchema.GetValidationError(JObject)"/>), or null.</summary>
-   public string GetValidationError(JObject arguments) => new ToolInputSchema(Name, JsonOf.Value(InputSchema) as JObject).GetValidationError(arguments);
+   /// <summary>The <see cref="InputSchema"/>, to read a call's arguments by.</summary>
+   public ToolInputSchema ParseInputSchema() => new(Name, JsonOf.Value(InputSchema) as JObject);
 
    /// <summary>The <c>_meta</c> of <paramref name="tool"/>: none, unless Claude Code is to load it up front, or it edits files.</summary>
    static JObject MetaOf(IMcpTool tool)

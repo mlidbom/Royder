@@ -110,6 +110,11 @@ plugin is a fork of.
 
 ### Fixed
 
+- Every tool that takes a position says which of `filePath`, `line` and `column` is missing. An argument that is `null`
+  counts as not given, and so does an empty string where the tool takes no string. One of another type than the tool
+  takes is refused by its name, such as `find_usages: 'line' must be a whole number, not "four".`, and a string that says a
+  number or a boolean is taken as one. The answer was the exception that reading the argument threw, which didn't name it.
+
 - `search_symbol` lists a type or member compiled into a library by its whole qualified name, such as
   `class System.IO.MemoryStream`, which the tools that take a `symbolName` find as it is, a constructor's too,
   `System.IO.MemoryStream..ctor`. It left out the namespace.

@@ -52,7 +52,7 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
    readonly FaultsForSpecifications _faults = faults;
 
    /// <summary>The tool's answer to <paramref name="arguments"/>, as text. The call's <see cref="ToolCallRecord"/> is appended before it returns.</summary>
-   /// <exception cref="InvalidArgumentsException">A call with an argument that the tool doesn't have.</exception>
+   /// <exception cref="InvalidArgumentsException">A call with an argument that the tool doesn't have, or of another type than it takes.</exception>
    /// <exception cref="UnfinishedEdit">An edit's call that ended before its edit did.</exception>
    public string Answer(JObject arguments)
    {
@@ -71,9 +71,10 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
    ///   rename hung on Rider's main thread for four minutes, waiting for Rider's frontend: it could have landed over
    ///   what the agent did after.
    /// </remarks>
-   async Task<string> AnswerAsync(JObject arguments, ToolCallRecord record)
+   async Task<string> AnswerAsync(JObject given, ToolCallRecord record)
    {
-      if(ToolList.WithSolutionName(ToolDefinition.Of(_tool)).GetValidationError(arguments) is {} invalid) throw new InvalidArgumentsException(invalid);
+      var (arguments, invalid) = ToolList.WithSolutionName(ToolDefinition.Of(_tool)).ParseInputSchema().Read(given);
+      if(invalid != null) throw new InvalidArgumentsException(invalid);
 
       using var request = Lifetime.Define(_solution.Lifetime, $"Royder.{_tool.Name}");
       var execution = new McpToolExecution(request.Lifetime, _locks, _solution.Solution, _faults, _deadline, record);

@@ -61,26 +61,13 @@ public class ListQuickFixesTool : IMcpTool
 
    public object Execute(JObject arguments)
    {
-      var filePath = arguments["filePath"]?.ToString();
-      if(string.IsNullOrEmpty(filePath))
-         return new { error = "filePath is required" };
+      var (position, error) = PositionInFile.Resolve(_solution, arguments);
+      if(error != null)
+         return new { error };
 
-      var line = arguments["line"]?.Value<int>() ?? 0;
-      var column = arguments["column"]?.Value<int>() ?? 0;
-      if(line <= 0 || column <= 0)
-         return new { error = "Provide 'filePath' plus 1-based 'line' and 'column'" };
-
-      var sourceFile = PsiHelpers.GetSourceFile(_solution, filePath);
-      if(sourceFile == null)
-         return new { error = PsiHelpers.ResolveFile(_solution, filePath).Error };
-
-      var document = sourceFile.Document;
-      if(document == null)
-         return new { error = "Could not get document for file" };
-
-      var (positionOffset, positionError) = DocumentPositions.OffsetOf(document, line, column);
-      if(positionError != null)
-         return new { error = positionError };
+      var filePath = arguments["filePath"].ToString();
+      var sourceFile = position.File;
+      var positionOffset = position.Offset;
 
       var settings = sourceFile.GetSettingsStoreWithEditorConfig(_solution);
       var quickFixTable = _solution.GetComponent<QuickFixTable>();
@@ -165,8 +152,8 @@ public class ListQuickFixesTool : IMcpTool
       var result = new Dictionary<string, object>
                    {
                       ["file"] = filePath,
-                      ["line"] = line,
-                      ["column"] = column,
+                      ["line"] = position.At.Line,
+                      ["column"] = position.At.Column,
                       ["fixes"] = ordered
                    };
 
@@ -179,10 +166,10 @@ public class ListQuickFixesTool : IMcpTool
          result["note"] = "The daemon's stages produced no highlightings for this file.";
       else if(atPosition.Count == 0)
          result["note"] =
-            $"{collected.Count} highlighting(s) were produced for this file but none cover {line}:{column}.";
+            $"{collected.Count} highlighting(s) were produced for this file but none cover {position.At}.";
       else if(ordered.Count == 0)
          result["note"] =
-            $"Highlighting(s) cover {line}:{column} but no quick-fixes are available for them.";
+            $"Highlighting(s) cover {position.At} but no quick-fixes are available for them.";
 
       return result;
    }

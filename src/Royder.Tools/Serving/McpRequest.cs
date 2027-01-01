@@ -67,7 +67,7 @@ sealed class McpRequest(IMcpServer server, JsonRpcRequest request)
       var tool = _request.Params?["name"]?.ToString();
       var arguments = _request.Params?["arguments"] as JObject ?? new JObject();
       if(tool == ToolList.ListSolutions.Name)
-         return ToolList.ListSolutions.GetValidationError(arguments) is {} invalid
+         return ToolList.ListSolutions.ParseInputSchema().GetValidationError(arguments) is {} invalid
                    ? _request.ToolError(invalid)
                    : _request.ToolAnswer(JsonOf.Indented(_solutions.Listed()));
 
@@ -79,7 +79,7 @@ sealed class McpRequest(IMcpServer server, JsonRpcRequest request)
       if(chosen != null) return chosen.Call(_request, tool, arguments);
 
       // A misspelled filePath picks no solution, and the refusal alone would only ask for one.
-      return _request.ToolError(ToolList.Find(_solutions, tool)?.GetValidationError(arguments) is {} unknown ? $"{unknown}\n{refusal}" : refusal);
+      return _request.ToolError(ToolList.Find(_solutions, tool)?.ParseInputSchema().GetValidationError(arguments) is {} unknown ? $"{unknown}\n{refusal}" : refusal);
    }
 
    /// <summary>

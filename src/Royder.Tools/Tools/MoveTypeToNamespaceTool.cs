@@ -96,8 +96,7 @@ public sealed class MoveTypeToNamespaceTool : IMcpMainThreadTool, IMcpFileMoving
    }
 
    (IDeclaredElement Element, object Error) Resolve(JObject arguments) =>
-      PsiHelpers.ResolveFromArgs(_solution, arguments["symbolName"]?.ToString(), "type", arguments["filePath"]?.ToString(),
-                                 arguments["line"]?.Value<int>() ?? 0, arguments["column"]?.Value<int>() ?? 0);
+      PsiHelpers.ResolveFromArgs(_solution, arguments, kind: "type");
 
    public object Execute(JObject arguments)
    {

@@ -61,13 +61,7 @@ public class GetCallHierarchyTool : IMcpTool
       if(maxDepth < 1) maxDepth = 1;
       if(maxDepth > MaxDepthCap) maxDepth = MaxDepthCap;
 
-      var (declaredElement, error) = PsiHelpers.ResolveFromArgs(
-         _solution,
-         arguments["symbolName"]?.ToString(),
-         arguments["kind"]?.ToString(),
-         arguments["filePath"]?.ToString(),
-         arguments["line"]?.Value<int>() ?? 0,
-         arguments["column"]?.Value<int>() ?? 0);
+      var (declaredElement, error) = PsiHelpers.ResolveFromArgs(_solution, arguments);
 
       if(error != null) return error;
       using var context = CompilationContexts.For(declaredElement);

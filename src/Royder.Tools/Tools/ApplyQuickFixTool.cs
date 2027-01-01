@@ -67,28 +67,17 @@ public class ApplyQuickFixTool : IMcpAsyncTool, IMcpEditTool
    object Prepare(JObject arguments, Lifetime lifetime)
    {
       // ----- input -----
-      var filePath = arguments["filePath"]?.ToString();
-      var line = arguments["line"]?.Value<int>() ?? 0;
-      var column = arguments["column"]?.Value<int>() ?? 0;
+      var (position, error) = PositionInFile.Resolve(_solution, arguments);
+      if(error != null)
+         return new { error };
+
+      var filePath = arguments["filePath"].ToString();
       var fixId = arguments["fixId"]?.ToString();
-      var hasIndex = arguments["index"] != null && arguments["index"].Type != JTokenType.Null;
+      var hasIndex = arguments["index"] != null;
       var index = arguments["index"]?.Value<int>() ?? -1;
-
-      if(string.IsNullOrEmpty(filePath) || line <= 0 || column <= 0)
-         return new { error = "Provide 'filePath' + 'line' + 'column' (1-based)" };
-
-      var sourceFile = PsiHelpers.GetSourceFile(_solution, filePath);
-      if(sourceFile == null)
-         return new { error = PsiHelpers.ResolveFile(_solution, filePath).Error };
-
-      var document = sourceFile.Document;
-      if(document == null)
-         return new { error = "Could not get document for file" };
-
-      // ----- compute the offset for the position -----
-      var (offset, positionError) = DocumentPositions.OffsetOf(document, line, column);
-      if(positionError != null)
-         return new { error = positionError };
+      var sourceFile = position.File;
+      var document = position.Document;
+      var offset = position.Offset;
 
       // ----- gather candidate fixes -----
       var unreadable = new SkippedElements();

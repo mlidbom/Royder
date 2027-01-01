@@ -14,6 +14,7 @@ using JetBrains.ReSharper.Psi.Files;
 using JetBrains.ReSharper.Psi.Tree;
 using JetBrains.Util.dataStructures.TypedIntrinsics;
 using JetBrains.ReSharper.Psi.Modules;
+using Newtonsoft.Json.Linq;
 using Royder.Tools;
 
 namespace Royder;
@@ -630,24 +631,21 @@ public static class PsiHelpers
       element.GetContainingType() is ITypeExtension block ? block.GetContainingType() : element.GetContainingType();
 
    /// <summary>
-   /// Common resolution logic used by all tools. Resolves a symbol from either symbolName+kind or filePath+line+column.
-   /// Returns either a resolved element or an error object to return to the caller.
+   ///   The symbol that a tool call's <paramref name="arguments"/> name, by <c>symbolName</c>, of the kind <c>kind</c> if given,
+   ///   or by <c>filePath</c>, <c>line</c> and <c>column</c>; or an error object to answer the caller with.
    /// </summary>
-   /// <remarks>
-   ///   bug: A null <c>line</c> or <c>column</c> crashes the call. Every tool reads them with
-   ///   <c>arguments["line"]?.Value&lt;int&gt;() ?? 0</c>, which throws an <see cref="InvalidCastException"/> for a JSON null, so
-   ///   the answer is "Null object cannot be converted to a value type" instead of which argument is missing. Take the
-   ///   arguments here, and read the position in this one place.
-   /// </remarks>
+   /// <param name="solution">The solution that the call is for.</param>
+   /// <param name="arguments">The call's arguments, or those of one item of its batch.</param>
+   /// <param name="kind">The only kind of symbol that the tool takes by name, where the call doesn't say the kind.</param>
+   /// <param name="elementAt">What a position stands for, where that isn't <see cref="GetDeclaredElement"/>.</param>
    public static (IDeclaredElement element, object error) ResolveFromArgs(
       ISolution solution,
-      string symbolName,
-      string kind,
-      string filePath,
-      int line,
-      int column,
+      JObject arguments,
+      string kind = null,
       Func<ITreeNode, IDeclaredElement> elementAt = null)
    {
+      var symbolName = arguments["symbolName"]?.ToString();
+      kind ??= arguments["kind"]?.ToString();
       if(!string.IsNullOrEmpty(symbolName))
       {
          var result = ResolveSymbolByName(solution, symbolName, kind);
@@ -682,16 +680,14 @@ public static class PsiHelpers
          return (result.Element, null);
       }
 
-      if(!string.IsNullOrEmpty(filePath) && line > 0 && column > 0)
-      {
-         var resolved = ResolveFile(solution, filePath);
-         if(!resolved.IsFound)
-            return (null, new { error = resolved.Error });
+      var (at, invalid) = LineAndColumn.ReadWithFile(arguments, orInstead: ", or symbolName");
+      if(invalid != null)
+         return (null, new { error = invalid });
 
-         return ResolveAt(resolved.SourceFile, line, column, elementAt ?? GetDeclaredElement);
-      }
-
-      return (null, new { error = "Provide either 'symbolName' or 'filePath'+'line'+'column'" });
+      var resolved = ResolveFile(solution, arguments["filePath"].ToString());
+      return resolved.IsFound
+                ? ResolveAt(resolved.SourceFile, at.Line, at.Column, elementAt ?? GetDeclaredElement)
+                : (null, new { error = resolved.Error });
    }
 
    /// <remarks>

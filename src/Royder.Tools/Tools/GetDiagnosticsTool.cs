@@ -73,13 +73,12 @@ public class GetDiagnosticsTool : IMcpTool
       var minSeverity = Severities.Parse(arguments["minSeverity"]?.ToString()) ?? Severity.WARNING;
 
       // Optional position (explain-error mode)
-      int posLine = 0, posColumn = 0;
-      var hasPosition = false;
-      if(arguments["position"] is JObject positionToken)
+      LineAndColumn at = null;
+      if(arguments["position"] is JObject position)
       {
-         posLine = positionToken["line"]?.Value<int>() ?? 0;
-         posColumn = positionToken["column"]?.Value<int>() ?? 0;
-         hasPosition = posLine > 0 && posColumn > 0;
+         (at, var invalid) = LineAndColumn.Read(position);
+         if(at == null)
+            return new { error = $"{invalid} Without a position, every diagnostic of the file is reported." };
       }
 
       var sourceFile = PsiHelpers.GetSourceFile(_solution, filePath);
@@ -88,9 +87,9 @@ public class GetDiagnosticsTool : IMcpTool
 
       // Resolve the document offset for position filtering, if requested.
       int? positionOffset = null;
-      if(hasPosition && sourceFile.Document is {} document)
+      if(at != null && sourceFile.Document is {} document)
       {
-         var (offset, positionError) = DocumentPositions.OffsetOf(document, posLine, posColumn);
+         var (offset, positionError) = DocumentPositions.OffsetOf(document, at.Line, at.Column);
          if(positionError != null)
             return new { error = positionError };
          positionOffset = offset;
@@ -146,7 +145,7 @@ public class GetDiagnosticsTool : IMcpTool
          _ => $"{issues.Count} issues"
       });
       answer.Append($" at {Severities.Name(minSeverity)} or above");
-      answer.Append(hasPosition ? $" at {posLine}:{posColumn}\n" : "\n");
+      answer.Append(at != null ? $" at {at}\n" : "\n");
 
       InspectionIssue.AppendNotes(answer, issues);
       foreach(var issue in issues.OrderBy(it => it.Line).ThenBy(it => it.Column))

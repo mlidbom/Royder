@@ -17,6 +17,9 @@ namespace Royder.Renames;
 /// </remarks>
 sealed class RenameOutcome
 {
+   /// <summary>Said of files that the rename has changed, not of those that it would.</summary>
+   const string GitStatusShowsThemAll = ": git status shows them all";
+
    readonly RenameRequest _request;
 
    readonly RenameConflicts _conflicts;
@@ -80,13 +83,13 @@ sealed class RenameOutcome
    ///   <paramref name="files"/>, warnings for any it couldn't rename, and the <paramref name="notes"/> from the refactoring.
    /// </summary>
    public string Applied(FilesNamedAfterTheRenamedTypes files, IReadOnlyList<string> notes) =>
-      string.Join("\n", [Text($"Renamed {_request}.", "Changed", files.Renamed),
+      string.Join("\n", [Text($"Renamed {_request}.", "Changed", files.Renamed, GitStatusShowsThemAll),
                          .. files.NotRenamed.Select(it => it.LineIn(_root)),
                          .. notes,
                          .. _tupleElementNamesWrittenOut]);
 
    /// <summary>The answer for a rename ReSharper's refactoring reported failing: what it changed nonetheless.</summary>
-   public string NotCompleted() => Text($"ReSharper's rename of {_request} reported that it failed.", "Changed", []);
+   public string NotCompleted() => Text($"ReSharper's rename of {_request} reported that it failed.", "Changed", [], GitStatusShowsThemAll);
 
    /// <summary>
    ///   The answer for a dry run: what the rename would change, found by a run that was rolled back or predicted without
@@ -112,9 +115,10 @@ sealed class RenameOutcome
    /// <summary>
    ///   <paramref name="heading"/>, what the files are predicted from if they are, the conflicts, then the files changed,
    ///   under <paramref name="verb"/>, each at its path after <paramref name="renamedFiles"/>, and what of the conflicts
-   ///   couldn't be read.
+   ///   couldn't be read. The files are a <see cref="CappedList"/>, which says <paramref name="whereToSeeThemAll"/>.
    /// </summary>
-   string Text(string heading, string verb, IReadOnlyList<RenamedFile> renamedFiles)
+   /// <remarks>Until 2027-01-01 it listed every file: 25,000 characters for a rename that changed 382 (2026-12-03).</remarks>
+   string Text(string heading, string verb, IReadOnlyList<RenamedFile> renamedFiles, string whereToSeeThemAll = "")
    {
       var files = FileLines(renamedFiles);
       var filesHeading = files.Count == 0 ? $"{verb} no file." : $"{verb} {files.Count} {(files.Count == 1 ? "file" : "files")}:";
@@ -123,27 +127,20 @@ sealed class RenameOutcome
       if(_request.Hierarchy is {} hierarchy) lines.AddRange(hierarchy.Lines());
       lines.AddRange(_conflicts.Lines);
       lines.Add(filesHeading);
-      lines.AddRange(files.Select(it => "  " + it));
+      lines.AddRange(CappedList.Lines(files, whereToSeeThemAll));
       if(_conflicts.UnreadableLine is {} unreadable) lines.Add(unreadable);
       return string.Join("\n", lines);
    }
 
    /// <summary>
-   ///   Each changed file by its path in the work tree, a renamed one by its <see cref="RenamedFile.LineIn"/>:
+   ///   Each changed file by its path in the work tree, the renamed ones first, by their <see cref="RenamedFile.LineIn"/>:
    ///   <c>Shapes\Disk.cs, renamed from Circle.cs</c>.
    /// </summary>
-   /// <remarks>
-   ///   todo: List the first 20 files, and how many more there are. A rename that changed 382 files answered about 25 KB
-   ///   (2026-12-03), and a batch of a few such renames exceeds what an MCP client shows its model. With a cap here and on
-   ///   the candidates of an ambiguous name (<c>PsiHelpers.AmbiguityError</c>), <see cref="Batches.RenameBatch.MaximumSize"/>,
-   ///   which limits only the answer's size, could go.
-   /// </remarks>
    IReadOnlyList<string> FileLines(IReadOnlyList<RenamedFile> renamedFiles)
    {
-      var renamedFrom = renamedFiles.ToDictionary(it => it.From, StringComparer.OrdinalIgnoreCase);
-      return [.. _changedFiles.Concat(renamedFiles.Select(it => it.From))
-                              .Distinct(StringComparer.OrdinalIgnoreCase)
-                              .Select(it => renamedFrom.TryGetValue(it, out var renamed) ? renamed.LineIn(_root) : _root.Relative(it))
-                              .OrderBy(it => it, StringComparer.Ordinal)];
+      var renamedFrom = new HashSet<string>(renamedFiles.Select(it => it.From), StringComparer.OrdinalIgnoreCase);
+      return [.. renamedFiles.Select(it => it.LineIn(_root)).OrderBy(it => it, StringComparer.Ordinal),
+              .. _changedFiles.Where(it => !renamedFrom.Contains(it)).Distinct(StringComparer.OrdinalIgnoreCase)
+                              .Select(_root.Relative).OrderBy(it => it, StringComparer.Ordinal)];
    }
 }

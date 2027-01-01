@@ -52,7 +52,7 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
    readonly FaultsForSpecifications _faults = faults;
 
    /// <summary>The tool's answer to <paramref name="arguments"/>, as text. The call's <see cref="ToolCallRecord"/> is appended before it returns.</summary>
-   /// <exception cref="InvalidArgumentsException">A call with an argument that the tool doesn't have.</exception>
+   /// <exception cref="InvalidArgumentsException">A call with an argument that the tool doesn't have, or of another type than it takes.</exception>
    /// <exception cref="UnfinishedEdit">An edit's call that ended before its edit did.</exception>
    public string Answer(JObject arguments)
    {
@@ -71,10 +71,9 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
    ///   rename hung on Rider's main thread for four minutes, waiting for Rider's frontend: it could have landed over
    ///   what the agent did after.
    /// </remarks>
-   async Task<string> AnswerAsync(JObject arguments, ToolCallRecord record)
+   async Task<string> AnswerAsync(JObject given, ToolCallRecord record)
    {
-      if(ToolList.WithSolutionName(ToolDefinition.Of(_tool)).GetValidationError(arguments) is {} invalid) throw new InvalidArgumentsException(invalid);
-
+      var arguments = AsTheToolReadsThem(given);
       using var request = Lifetime.Define(_solution.Lifetime, $"Royder.{_tool.Name}");
       var execution = new McpToolExecution(request.Lifetime, _locks, _solution.Solution, _faults, _deadline, record);
       var task = RunAsync(arguments, execution, record);
@@ -130,6 +129,13 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
                             TaskContinuationOptions.OnlyOnFaulted,
                             TaskScheduler.Default);
 
+   /// <exception cref="InvalidArgumentsException">One of the <paramref name="given"/> arguments is none of the tool's, or of another type than it takes.</exception>
+   JObject AsTheToolReadsThem(JObject given)
+   {
+      var (arguments, invalid) = ToolList.WithSolutionName(ToolDefinition.Of(_tool)).ParseInputSchema().Read(given);
+      return invalid == null ? arguments : throw new InvalidArgumentsException(invalid);
+   }
+
    static string Seconds(TimeSpan time) => $"{time.TotalSeconds.ToString("0", CultureInfo.InvariantCulture)} s";
 
    Task<object> RunAsync(JObject arguments, McpToolExecution execution, ToolCallRecord record)
@@ -180,7 +186,7 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
       var inspecting = _tool is InspectCodeTool;
       TimeSpan? readBudget = inspecting ? InspectCodeTool.HowLongInspectingMayTake(execution) : null;
       if(readBudget == TimeSpan.Zero)
-         return record.Answered(InspectCodeTool.CannotInspect(arguments, "The deadline left no time to inspect."));
+         return record.Answered(InspectCodeTool.CannotInspect(arguments, "the deadline left no time for it."));
 
       using var suspension = _faults.HoldSolutionAnalysis && inspecting ? DaemonBase.GetInstance(_solution.Solution).Suspend() : null;
       var modelBehind = _tool is not ReloadProjectsTool
@@ -322,7 +328,7 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
       var reasons = new List<string>();
       if(disk.Stale.Count > 0)
          reasons.Add("Rider's copy of these files differs from disk (unsaved edits in Rider, or Rider has not reloaded the file yet):"
-                   + string.Concat(disk.Stale.Select(x => $"\n  {x}"))
+                   + string.Concat(CappedList.Lines(disk.Stale).Select(it => $"\n{it}"))
                    + "\nSave or revert unsaved edits in Rider, or re-run in a few seconds. In a checkout Royder opened on demand, "
                    + "which no desktop Rider has open, nobody can save them: if it persists, close_worktree and warm_worktree, "
                    + "and Rider reads every file from disk again. reload_projects doesn't.");
@@ -335,7 +341,7 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
          reasons.Add($"Run reload_projects on {(disk.AffectedProjects.Count > 0 ? Paths(disk.AffectedProjects) : "the affected projects")} before retrying.");
       return $"Refused: {_tool.Name} edits Rider's copy of files and saves it.\n" + string.Join("\n", reasons);
 
-      string Paths(IReadOnlyList<string> files) => string.Join(", ", files.Select(_solution.Root.Relative));
+      string Paths(IReadOnlyList<string> files) => CappedList.Inline([.. files.Select(_solution.Root.Relative)]);
    }
 
    List<string> Notes(DiskReport disk, IReadOnlyList<string> requested, bool indexingAsTheWorkBegan, bool sourceGeneratorsBehind, bool modelBehind, SavedEdit saved)

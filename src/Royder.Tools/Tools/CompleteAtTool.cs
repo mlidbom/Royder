@@ -61,26 +61,13 @@ public class CompleteAtTool : IMcpSelfTransactingWriteTool
 
    public object Execute(JObject arguments)
    {
-      var filePath = arguments["filePath"]?.ToString();
-      var line = arguments["line"]?.Value<int>() ?? 0;
-      var column = arguments["column"]?.Value<int>() ?? 0;
+      var (position, error) = PositionInFile.Resolve(_solution, arguments);
+      if(error != null)
+         return new { error };
+
+      var filePath = arguments["filePath"].ToString();
       var maxResults = arguments["maxResults"]?.Value<int>() ?? 50;
       if(maxResults <= 0) maxResults = 50;
-
-      if(string.IsNullOrEmpty(filePath) || line <= 0 || column <= 0)
-         return new { error = "Provide 'filePath' plus 1-based 'line' and 'column'" };
-
-      var sourceFile = PsiHelpers.GetSourceFile(_solution, filePath);
-      if(sourceFile == null)
-         return new { error = PsiHelpers.ResolveFile(_solution, filePath).Error };
-
-      var document = sourceFile.Document;
-      if(document == null)
-         return new { error = $"No document available for file: {filePath}" };
-
-      var (offset, positionError) = DocumentPositions.OffsetOf(document, line, column);
-      if(positionError != null)
-         return new { error = positionError };
 
       var textControlManager = _solution.GetComponent<ITextControlManager>();
       var intellisenseManager = _solution.GetComponent<IntellisenseManager>();
@@ -89,13 +76,13 @@ public class CompleteAtTool : IMcpSelfTransactingWriteTool
       // completion. Lifetime.Using runs synchronously on this (main) thread and terminates the lifetime on return.
       return Lifetime.Using(lt =>
       {
-         var textControl = textControlManager.CreateTextControl(lt, document);
+         var textControl = textControlManager.CreateTextControl(lt, position.Document);
          if(textControl == null)
-            return ShapeResult(filePath, line, column, null, maxResults);
+            return ShapeResult(filePath, position.At, null, maxResults);
 
-         textControl.Caret.MoveTo(offset, CaretVisualPlacement.DontScrollIfVisible);
+         textControl.Caret.MoveTo(position.Offset, CaretVisualPlacement.DontScrollIfVisible);
          var completionResult = intellisenseManager.GetCompletionResult(new CodeCompletionParameters(CodeCompletionType.BasicCompletion), textControl);
-         return ShapeResult(filePath, line, column, completionResult, maxResults);
+         return ShapeResult(filePath, position.At, completionResult, maxResults);
       });
    }
 
@@ -183,8 +170,7 @@ public class CompleteAtTool : IMcpSelfTransactingWriteTool
 
    static object ShapeResult(
       string filePath,
-      int line,
-      int column,
+      LineAndColumn at,
       ICodeCompletionResult completionResult,
       int maxResults)
    {
@@ -219,8 +205,8 @@ public class CompleteAtTool : IMcpSelfTransactingWriteTool
       var output = new Dictionary<string, object>
                    {
                       ["file"] = filePath,
-                      ["line"] = line,
-                      ["column"] = column,
+                      ["line"] = at.Line,
+                      ["column"] = at.Column,
                       ["items"] = items
                    };
 

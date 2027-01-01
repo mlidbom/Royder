@@ -77,6 +77,20 @@ public class When_a_call_has_an_argument_its_tool_does_not_have : APrimaryWithSt
                                         + "No solutions are currently open in Rider. An absolute filePath or .sln/.slnx solutionName opens its checkout, even with desktop Rider closed.", IsError: true));
    }
 
+   /// <summary>Until 2027-01-01 it was answered "Can not convert Array to String.".</summary>
+   public class a_list_for_its_solutionName : When_a_call_has_an_argument_its_tool_does_not_have
+   {
+      ToolAnswer _answer = null!;
+
+      public override async ValueTask InitializeAsync()
+      {
+         await base.InitializeAsync();
+         _answer = await Call("find_usages", new JObject { ["filePath"] = GitRepositories.FileIn(Repositories.Named), ["solutionName"] = new JArray(TheSolution) });
+      }
+
+      [XF] public void it_is_refused_by_the_argument_s_name() => _answer.Must().Satisfy(it => it.IsError && it.Text.StartsWith("find_usages: 'solutionName' must be a string, not [", StringComparison.Ordinal));
+   }
+
    /// <summary>A Rider can serve a newer tools build than the pinned catalog's, whose tool takes more.</summary>
    public class that_only_the_pinned_catalog_s_build_lacks : When_a_call_has_an_argument_its_tool_does_not_have
    {

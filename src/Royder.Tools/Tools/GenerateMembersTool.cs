@@ -87,15 +87,8 @@ public class GenerateMembersTool : IMcpWriteTool, IMcpEditTool
       if(kind == null)
          return new { error = $"Unknown kind '{kindArg}'. Use one of: 'constructor', 'equality-members'." };
 
-      // Resolve the target symbol (by name or by position).
-      var (declaredElement, error) = PsiHelpers.ResolveFromArgs(
-         _solution,
-         arguments["symbolName"]?.ToString(),
-         // Force a 'type' kind filter for symbolName resolution so we land on the type.
-         string.IsNullOrEmpty(arguments["symbolName"]?.ToString()) ? null : "type",
-         arguments["filePath"]?.ToString(),
-         arguments["line"]?.Value<int>() ?? 0,
-         arguments["column"]?.Value<int>() ?? 0);
+      // The argument kind is what to generate, not the symbol's.
+      var (declaredElement, error) = PsiHelpers.ResolveFromArgs(_solution, arguments, kind: "type");
 
       if(error != null) return error;
       using var context = CompilationContexts.For(declaredElement);

@@ -66,21 +66,27 @@ sealed class McpRequest(IMcpServer server, JsonRpcRequest request)
    {
       var tool = _request.Params?["name"]?.ToString();
       var arguments = _request.Params?["arguments"] as JObject ?? new JObject();
-      if(tool == ToolList.ListSolutions.Name)
-         return ToolList.ListSolutions.GetValidationError(arguments) is {} invalid
-                   ? _request.ToolError(invalid)
-                   : _request.ToolAnswer(JsonOf.Indented(_solutions.Listed()));
+      if(tool == ToolList.ListSolutions.Name) return ListSolutions(arguments);
 
       // The solution's tools don't know the parameter: it is the server's, for routing.
       var solutionName = arguments["solutionName"]?.ToString();
       arguments.Remove("solutionName");
 
       var (chosen, refusal) = _solutions.Choose(solutionName, arguments);
-      if(chosen != null) return chosen.Call(_request, tool, arguments);
-
-      // A misspelled filePath picks no solution, and the refusal alone would only ask for one.
-      return _request.ToolError(ToolList.Find(_solutions, tool)?.GetValidationError(arguments) is {} unknown ? $"{unknown}\n{refusal}" : refusal);
+      return chosen?.Call(_request, tool, arguments) ?? RefuseUnrouted(tool, arguments, refusal);
    }
+
+   JsonRpcResponse ListSolutions(JObject arguments) =>
+      ToolList.ListSolutions.ParseInputSchema().GetValidationError(arguments) is {} invalid
+         ? _request.ToolError(invalid)
+         : _request.ToolAnswer(JsonOf.Indented(_solutions.Listed()));
+
+   /// <summary>
+   ///   The answer to a call that picks no solution: the <paramref name="refusal"/>, after what is wrong with the
+   ///   <paramref name="arguments"/>. A misspelled <c>filePath</c> picks none, and the refusal alone would only ask for one.
+   /// </summary>
+   JsonRpcResponse RefuseUnrouted(string tool, JObject arguments, string refusal) =>
+      _request.ToolError(ToolList.Find(_solutions, tool)?.ParseInputSchema().GetValidationError(arguments) is {} invalid ? $"{invalid}\n{refusal}" : refusal);
 
    /// <summary>
    ///   A peer registers a solution when it opens one, and again when it swaps in a new tools build: the clients are

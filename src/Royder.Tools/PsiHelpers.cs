@@ -14,6 +14,7 @@ using JetBrains.ReSharper.Psi.Files;
 using JetBrains.ReSharper.Psi.Tree;
 using JetBrains.Util.dataStructures.TypedIntrinsics;
 using JetBrains.ReSharper.Psi.Modules;
+using Newtonsoft.Json.Linq;
 using Royder.Tools;
 
 namespace Royder;
@@ -210,8 +211,16 @@ public static class PsiHelpers
    /// Returns ambiguity info when multiple distinct symbols match.
    /// </summary>
    /// <remarks>
-   /// Looks in sources first, then in the DLLs the sprojs reference, then in all libraries Rider knows,
-   /// then in sources ignoring case. Only the first pass scans every type for an unqualified member.
+   ///   <para>
+   ///     Looks in sources first, then in the DLLs the sprojs reference, then in all libraries Rider knows,
+   ///     then in sources ignoring case. Only the first pass scans every type for an unqualified member.
+   ///   </para>
+   ///   <para>
+   ///     A symbol whose fname is exactly the name asked for wins over those whose fnames only end with it, one in a library
+   ///     over one in source too: a longer name reaches those, and none the exact one. Until 2027-01-01
+   ///     <c>System.IDisposable</c> was ambiguous with <c>ABI.System.IDisposable</c> of WinRT.Runtime.dll. Not in the global
+   ///     namespace: <c>Program.Main</c> would silently mean the one there, and not that of the caller's own <c>Program</c>.
+   ///   </para>
    /// </remarks>
    public static SymbolResolveResult ResolveSymbolByName(ISolution solution, string symbolName, string kind = null)
    {
@@ -223,10 +232,17 @@ public static class PsiHelpers
       var skipped = new SkippedElements();
 
       var candidates = FindCandidates(symbols, LibrarySymbolScope.NONE, name, kind, scanAllTypes: true, skipped, out var truncated);
-      if(candidates.Count == 0)
-         candidates = FindCandidates(symbols, LibrarySymbolScope.REFERENCED, name, kind, scanAllTypes: false, skipped, out _);
-      if(candidates.Count == 0)
-         candidates = FindCandidates(symbols, LibrarySymbolScope.FULL, name, kind, scanAllTypes: false, skipped, out _);
+      var exact = Exact(candidates);
+      foreach(var libraries in new[] { LibrarySymbolScope.REFERENCED, LibrarySymbolScope.FULL })
+      {
+         if(IsSettled()) break;
+         var compiled = FindCandidates(symbols, libraries, name, kind, scanAllTypes: false, skipped, out _);
+         exact = Exact(compiled);
+         if(candidates.Count == 0) candidates = compiled;
+      }
+
+      if(exact.Count > 0)
+         candidates = exact;
       if(candidates.Count == 0)
          candidates = FindCandidates(symbols, LibrarySymbolScope.NONE, name.IgnoringCase, kind, scanAllTypes: false, skipped, out _);
 
@@ -237,6 +253,12 @@ public static class PsiHelpers
          return SymbolResolveResult.Found(candidates[0].element, skipped);
 
       return SymbolResolveResult.Ambiguous([.. candidates.Select(x => Candidate(x.element, x.fqn))], skipped, truncated);
+
+      // An unqualified name is no symbol's whole fname, so a library can't have a better match for it.
+      bool IsSettled() => exact.Count > 0 || candidates.Count > 0 && !name.IsQualified;
+
+      List<(IDeclaredElement element, string fqn)> Exact(List<(IDeclaredElement element, string fqn)> found) =>
+         [.. found.Where(it => name.IsExactly(it.fqn) && it.element is IClrDeclaredElement element && NamespaceOf(element) is { IsRootNamespace: false })];
    }
 
    static List<(IDeclaredElement element, string fqn)> FindCandidates(
@@ -264,9 +286,6 @@ public static class PsiHelpers
                              return;
 
                           var fqn = GetQualifiedName(element);
-                          //bug: The type whose fname is exactly the name asked for doesn't win over one whose fname only ends with it.
-                          //   "System.IDisposable" is ambiguous with "ABI.System.IDisposable" of WinRT.Runtime.dll, and no longer
-                          //   name would tell them apart (2027-01-01).
                           if(!name.IsQualified || name.Matches(fqn))
                              Add(element, fqn);
                        });
@@ -595,16 +614,16 @@ public static class PsiHelpers
          for(var containingType = QualifyingTypeOf(clr); containingType != null; containingType = containingType.GetContainingType())
             parts.Insert(0, containingType.ShortName);
 
-         var ns = clr is ITypeElement te
-                     ? te.GetContainingNamespace()
-                     : QualifyingTypeOf(clr)?.GetContainingNamespace();
-
+         var ns = NamespaceOf(clr);
          if(ns != null && !string.IsNullOrEmpty(ns.QualifiedName))
             parts.Insert(0, ns.QualifiedName);
       }
 
       return string.Join(".", parts);
    }
+
+   /// <summary>The namespace of a type, or of the type that a member is in.</summary>
+   static INamespace NamespaceOf(IClrDeclaredElement element) => (element as ITypeElement ?? QualifyingTypeOf(element))?.GetContainingNamespace();
 
    /// <summary>
    ///   The type that qualifies <paramref name="element"/>'s name as C# writes it: its containing type, or, for a member
@@ -615,24 +634,21 @@ public static class PsiHelpers
       element.GetContainingType() is ITypeExtension block ? block.GetContainingType() : element.GetContainingType();
 
    /// <summary>
-   /// Common resolution logic used by all tools. Resolves a symbol from either symbolName+kind or filePath+line+column.
-   /// Returns either a resolved element or an error object to return to the caller.
+   ///   The symbol that a tool call's <paramref name="arguments"/> name, by <c>symbolName</c>, of the kind <c>kind</c> if given,
+   ///   or by <c>filePath</c>, <c>line</c> and <c>column</c>; or an error object to answer the caller with.
    /// </summary>
-   /// <remarks>
-   ///   bug: A null <c>line</c> or <c>column</c> crashes the call. Every tool reads them with
-   ///   <c>arguments["line"]?.Value&lt;int&gt;() ?? 0</c>, which throws an <see cref="InvalidCastException"/> for a JSON null, so
-   ///   the answer is "Null object cannot be converted to a value type" instead of which argument is missing. Take the
-   ///   arguments here, and read the position in this one place.
-   /// </remarks>
+   /// <param name="solution">The solution that the call is for.</param>
+   /// <param name="arguments">The call's arguments, or those of one item of its batch.</param>
+   /// <param name="kind">The only kind of symbol that the tool takes by name, where the call doesn't say the kind.</param>
+   /// <param name="elementAt">What a position stands for, where that isn't <see cref="GetDeclaredElement"/>.</param>
    public static (IDeclaredElement element, object error) ResolveFromArgs(
       ISolution solution,
-      string symbolName,
-      string kind,
-      string filePath,
-      int line,
-      int column,
+      JObject arguments,
+      string kind = null,
       Func<ITreeNode, IDeclaredElement> elementAt = null)
    {
+      var symbolName = arguments["symbolName"]?.ToString();
+      kind ??= arguments["kind"]?.ToString();
       if(!string.IsNullOrEmpty(symbolName))
       {
          var result = ResolveSymbolByName(solution, symbolName, kind);
@@ -667,16 +683,14 @@ public static class PsiHelpers
          return (result.Element, null);
       }
 
-      if(!string.IsNullOrEmpty(filePath) && line > 0 && column > 0)
-      {
-         var resolved = ResolveFile(solution, filePath);
-         if(!resolved.IsFound)
-            return (null, new { error = resolved.Error });
+      var (at, invalid) = LineAndColumn.ReadWithFile(arguments, orInstead: ", or symbolName");
+      if(invalid != null)
+         return (null, new { error = invalid });
 
-         return ResolveAt(resolved.SourceFile, line, column, elementAt ?? GetDeclaredElement);
-      }
-
-      return (null, new { error = "Provide either 'symbolName' or 'filePath'+'line'+'column'" });
+      var resolved = ResolveFile(solution, arguments["filePath"].ToString());
+      return resolved.IsFound
+                ? ResolveAt(resolved.SourceFile, at.Line, at.Column, elementAt ?? GetDeclaredElement)
+                : (null, new { error = resolved.Error });
    }
 
    /// <remarks>

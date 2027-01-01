@@ -80,7 +80,7 @@ public class GetFileErrorsTool : IMcpTool, IMcpExpandableTool
    {
       var filePath = arguments["filePath"]?.ToString();
       if(string.IsNullOrEmpty(filePath))
-         return new { error = "filePath is required" };
+         return new { error = FileArguments.NoFile };
 
       return Inspect(filePath).Render(Relative(filePath), MaxDiagnostics(arguments));
    }

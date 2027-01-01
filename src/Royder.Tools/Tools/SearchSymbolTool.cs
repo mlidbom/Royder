@@ -23,7 +23,7 @@ public class SearchSymbolTool : IMcpTool
       "Search for symbols (types, methods, properties, etc.) by name across the entire solution. " +
       "Supports partial/substring matching. Dot-qualified queries like 'IProfile.Fake' match " +
       "members by ContainingType.MemberName. Returns symbol locations that can be used with other tools. " +
-      "Set 'includeLibraries' to also search types compiled into referenced DLLs (shown as [assembly Name.dll]). " +
+      "Set 'includeLibraries' to also search types compiled into referenced DLLs, each listed by its full name, with [assembly Name.dll]. " +
       "Pass multiple queries via the 'queries' array to search for several symbols in one call.";
 
    public object InputSchema => new
@@ -78,7 +78,7 @@ public class SearchSymbolTool : IMcpTool
       var maxResults = arguments["maxResults"]?.Value<int>() ?? 50;
 
       if(string.IsNullOrEmpty(query))
-         return new { error = "query is required" };
+         return new { error = "Nothing to search for: pass query, or several as queries." };
 
       if(maxResults <= 0) maxResults = 50;
       if(maxResults > 200) maxResults = 200;
@@ -100,8 +100,6 @@ public class SearchSymbolTool : IMcpTool
       {
          sb.Append('\n');
          sb.Append(r.Kind).Append(' ');
-         if(r.ContainingType != null)
-            sb.Append(r.ContainingType).Append('.');
          sb.Append(r.Name);
          sb.Append(" — ").Append(r.Location);
       }
@@ -116,7 +114,6 @@ public class SearchSymbolTool : IMcpTool
    {
       public string Name;
       public string Kind;
-      public string ContainingType;
       public string Location;
    }
 
@@ -265,21 +262,16 @@ public class SearchSymbolTool : IMcpTool
          var key = library != null ? $"{library}:{PsiHelpers.GetQualifiedName(element)}" : $"{file}:{line}:{column}";
          if(!_seen.Add(key)) return;
 
-         //bug: A compiled type is listed without its namespace: "class StringBuilderExtensions - [assembly Tmds.DBus.Protocol.dll]".
-         //   The tools that take a symbolName need the namespace, so the caller guesses it with further calls. List a compiled
-         //   element by its fname.
-         string containingType = null;
-         if(element is IClrDeclaredElement clr)
-            containingType = PsiHelpers.QualifyingTypeOf(clr)?.ShortName;
-
          Results.Add(new SymbolResult
                      {
-                        Name = element.ShortName,
+                        Name = library == null ? NameInItsType(element) : PsiHelpers.GetQualifiedName(element),
                         Kind = element.GetElementType().PresentableName,
-                        ContainingType = containingType,
                         Location = PsiHelpers.Location(element, _root)
                      });
       }
+
+      static string NameInItsType(IDeclaredElement element) =>
+         element is IClrDeclaredElement clr && PsiHelpers.QualifyingTypeOf(clr) is {} type ? $"{type.ShortName}.{element.ShortName}" : element.ShortName;
 
       /// <summary>
       ///   Where <paramref name="element"/> is declared, its file a path or a <see cref="GeneratedFile"/>'s name; no

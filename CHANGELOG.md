@@ -11,6 +11,9 @@ plugin is a fork of.
 
 ### Added
 
+- `get_diagnostics` takes several files in one call, as `filePaths`. Those that it can't check before the caller gives up
+  on the call are named as not checked. A call of a tool that names no file is answered with what to pass.
+
 - `get_symbol_source` takes several symbols in one call, as `symbols`, as the other tools that take a symbol do.
 
 - Edits warn about new syntax, resolve and access errors and new unresolved or ambiguous
@@ -43,6 +46,17 @@ plugin is a fork of.
 - `rename_symbol` lists the crefs it left with the old name, by file and line: those Rider doesn't resolve, such as one naming an interface nested in an interface through a sibling of the type it documents, which the compiler resolves, and those that resolve only to a source generator's code, such as a type named in a JSON source-generation context's doc comment, which names the property the generator writes for it and renames after the rename. The build found them before
 
 ### Changed
+
+- When `inspect_code` runs out of time, it says how many files it didn't inspect, and to call again: each call gets further,
+  as ReSharper is quick with the files it has inspected. It names them only when they are 20 at most. It listed them all, as
+  files whose results may be stale: 31,000 characters for a solution of 600 files. It inspects and counts only files that
+  hold code, no DLLs and no files of the build. A refused edit lists at most 20 of the files that keep it from running.
+
+- `get_diagnostics` and `inspect_code` answer an unknown `minSeverity` with the ones there are. They took it as `warning`
+  without a word.
+
+- `rename_symbol` lists the first 20 files that it changed or would change, those that it renamed first, and how many more
+  there are, which `git status` shows. It listed them all: 25,000 characters for a rename that changed 382 files.
 
 - A call with an argument that its tool doesn't have is refused, as an error that names the argument and what the tool
   takes, in an item of `symbols` or `renames` too, by the standalone primary's own tools as well. A call that names no
@@ -109,6 +123,20 @@ plugin is a fork of.
   and that `get_diagnostics`, or `inspect_code` with `changedSince`, reports those. It called itself a compile check.
 
 ### Fixed
+
+- Every tool that takes a position says which of `filePath`, `line` and `column` is missing. An argument that is `null`
+  counts as not given, and so does an empty string for a number or a list. One of another type than the tool takes, or an
+  empty `dryRun`, is refused by its name, such as `find_usages: 'line' must be a whole number, not "four".` A string that
+  says a number or a boolean is taken as one. The answer was the exception that reading the argument threw, which didn't
+  name it.
+
+- `search_symbol` lists a type or member compiled into a library by its whole qualified name, such as
+  `class System.IO.MemoryStream`, which the tools that take a `symbolName` find as it is, a constructor's too,
+  `System.IO.MemoryStream..ctor`. It left out the namespace.
+
+- A name that is a symbol's whole qualified name, such as `System.IDisposable` or `System.IDisposable.Dispose`, is that
+  symbol, where others' names end with it, such as `ABI.System.IDisposable`: one in a library wins over one in source whose
+  name only ends so, too. It was ambiguous, and no longer name told them apart.
 
 - `format_file`, `fix_usings`, `generate_members` and `apply_quick_fix` refuse `dryRun`, which they don't have. Called with
   `dryRun: true`, they made the edit, and Rider wrote it to disk up to 4 seconds after the answer.

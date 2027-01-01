@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 
@@ -59,7 +60,7 @@ public sealed class EditCall
 
    /// <summary>The call of a tool that edits files, with <paramref name="arguments"/>, unless it is a dry run.</summary>
    public static EditCall? OfAnEditTool(JObject arguments) =>
-      arguments["dryRun"] is { Type: JTokenType.Boolean } dryRun && dryRun.Value<bool>() ? null : new EditCall(arguments);
+      arguments["dryRun"] is JValue dryRun && bool.TryParse(dryRun.ToString(CultureInfo.InvariantCulture), out var isADryRun) && isADryRun ? null : new EditCall(arguments);
 
    /// <summary>
    ///   Where its edit may land, in words: in the files the call names, in the other files of a wider scope it asks for,

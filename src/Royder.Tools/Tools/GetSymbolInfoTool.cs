@@ -45,13 +45,7 @@ public class GetSymbolInfoTool : IMcpTool
 
    object ExecuteSingle(JObject arguments)
    {
-      var (declaredElement, resolveError) = PsiHelpers.ResolveFromArgs(
-         _solution,
-         arguments["symbolName"]?.ToString(),
-         arguments["kind"]?.ToString(),
-         arguments["filePath"]?.ToString(),
-         arguments["line"]?.Value<int>() ?? 0,
-         arguments["column"]?.Value<int>() ?? 0);
+      var (declaredElement, resolveError) = PsiHelpers.ResolveFromArgs(_solution, arguments);
 
       if(resolveError != null) return resolveError;
       using var context = CompilationContexts.For(declaredElement);

@@ -16,7 +16,7 @@ A fork of Joshua Light's [MCP Server for Code Intelligence](https://github.com/j
 | `get_symbol_info` | Detailed symbol info: kind, type, params, docs, base types, members |
 | `find_implementations` | Find implementations of interfaces/abstract classes and overrides |
 | `get_file_errors` | Fast check for syntax errors and unresolved references, not every compile error; `changedSince: "<git ref>"` checks every changed file |
-| `search_symbol` | Search symbols by name (substring match) across the solution; `includeLibraries` adds referenced DLLs |
+| `search_symbol` | Search symbols by name (substring match) across the solution; `includeLibraries` adds referenced DLLs, whose symbols are listed by their full names |
 | `go_to_definition` | Navigate to a declaration. Text replies include up to 200 source characters by default. Set `maxTextLength` for a longer excerpt or use `get_symbol_source` for the declaration. |
 | `get_solution_structure` | List projects, target frameworks, and project references |
 | `browse_namespace` | Browse namespace hierarchy: child namespaces and types |
@@ -28,7 +28,7 @@ A fork of Joshua Light's [MCP Server for Code Intelligence](https://github.com/j
 | `get_symbol_source` | Get the full declaration source code of a symbol; decompiled source for symbols compiled into DLLs |
 | `get_call_hierarchy` | Build an incoming (callers) or outgoing (callees) call hierarchy tree for a method |
 | `get_type_hierarchy` | Get the inheritance hierarchy of a type: supertypes (base/interfaces) or subtypes |
-| `get_diagnostics` | Run daemon inspections on a file; reports severity, inspection id, message, location, and quick-fix availability |
+| `get_diagnostics` | Run daemon inspections on a file, or on several with `filePaths`; reports severity, inspection id, message, location, and quick-fix availability |
 | `list_quick_fixes` | List the ReSharper quick-fixes (bulb actions) available at a position |
 | `complete_at` | Get code completion suggestions at a caret position |
 
@@ -47,7 +47,7 @@ Tools that operate on a symbol accept two modes:
 - **By position** — `filePath` + `line` + `column` (1-based)
 - **By name** — `symbolName` (e.g. `"MyClass"`, `"MyClass.MyMethod"`, `"Namespace.MyClass"`, `"Wait<M>"`, `"Execute(int)"`)
 
-Names are looked up in sources first, then in referenced assemblies (types and `Type.Member`), then in sources ignoring case. An optional `kind` filter (`"type"`, `"method"`, `"property"`, `"field"`, `"event"`) helps disambiguate. When multiple symbols match, tools return an ambiguity error listing all candidates with their qualified names, kinds, and locations. When nothing matches, the error lists up to five similar names.
+Names are looked up in sources first, then in referenced assemblies (types and `Type.Member`), then in sources ignoring case. An optional `kind` filter (`"type"`, `"method"`, `"property"`, `"field"`, `"event"`) helps disambiguate. A name that is a symbol's whole qualified name, such as `System.IDisposable`, wins over the names that only end with it, except for a type in the global namespace and its members. When multiple symbols match, tools return an ambiguity error listing all candidates with their qualified names, kinds, and locations. When nothing matches, the error lists up to five similar names.
 
 File paths may be absolute, or relative to the repository root or the solution's folder.
 
@@ -59,7 +59,7 @@ Edit tools (`fix_usings`, `format_file`, `rename_symbol`, `generate_members`, `a
 
 ### Failures
 
-- A call with an argument that its tool doesn't have is refused, as an error that names the argument and what the tool takes.
+- A call with an argument that its tool doesn't have is refused, as an error that names the argument and what the tool takes. So is one with an argument of another type than the tool takes. An argument that is `null` counts as not given.
 - A type or member ReSharper cannot read is skipped, and the result ends with `skipped N elements ReSharper failed to read (...)`.
 - In a batch, a failing item reports one error line under its header; the other items still answer.
 - A crash is reported as one line (`ReSharper failed on <tool>: <ExceptionType>: <message>`). The stack trace goes to the Rider log.
@@ -69,7 +69,7 @@ Edit tools (`fix_usings`, `format_file`, `rename_symbol`, `generate_members`, `a
 Most tools support batch mode — processing multiple inputs in a single call. This reduces round-trips when querying several symbols or files at once:
 
 - **Symbol-based tools** (`find_usages`, `get_symbol_info`, `find_implementations`, `go_to_definition`, `get_symbol_source`, `flow`) accept a `symbols` array of `{symbolName, kind, filePath, line, column}` objects.
-- **File-based tools** (`get_file_errors`, `list_symbols_in_file`, `fix_usings`, `format_file`) accept a `filePaths` array of strings.
+- **File-based tools** (`get_diagnostics`, `get_file_errors`, `list_symbols_in_file`, `fix_usings`, `format_file`, `apply_suggestions`) accept a `filePaths` array of strings.
 - **`search_symbol`** accepts a `queries` array of strings.
 - **`browse_namespace`** accepts a `namespaceNames` array of strings.
 

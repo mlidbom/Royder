@@ -27,7 +27,11 @@ public class When_inspecting_the_solution_for_a_caller_that_waits_6_seconds(TheS
 
    [XF] public void with_the_issues_it_found_or_a_warning_if_it_could_not_check_any_files() =>
       _the.Answer.Must().Satisfy(it => !it.IsError && (it.Text.ContainsOrdinal(" issues at hint or above in ") ||
-                                                      it.Text.ContainsOrdinal("WARNING:") && it.Text.ContainsOrdinal("get_diagnostics")));
+                                                      it.Text.StartsWithOrdinal("WARNING: Nothing was inspected: the deadline came first. Call again.")));
+
+   /// <summary>Until 2027-01-01 it named every file that it hadn't inspected, its sprojs' DLLs and generated files too.</summary>
+   [XF] public void and_names_no_more_than_20_of_the_files_it_did_not_inspect() =>
+      _the.Answer.Text.Must().Satisfy(it => !it.ContainsOrdinal("were not inspected") || it.Substring(it.IndexOfOrdinal("WARNING:")).Split('\n').Length <= 21);
 
    static (ToolAnswer, TimeSpan) Inspect(TheSandboxWithTheFixtureSolution sandbox)
    {

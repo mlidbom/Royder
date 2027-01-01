@@ -4,6 +4,7 @@ using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.Tree;
 using Newtonsoft.Json.Linq;
+using Royder.Tools;
 
 namespace Royder.Renames.Batches.TargetTracking;
 
@@ -33,10 +34,8 @@ sealed class CaretTracker : SiteTracker
    /// </summary>
    public static CaretTracker? Of(ISolution solution, IDeclaredElement element, JObject item)
    {
-      if(item["filePath"]?.ToString() is not {} path || PsiHelpers.GetSourceFile(solution, path) is not {} source) return null;
-      var (offset, error) = DocumentPositions.OffsetOf(source.Document, item.Value<int>("line"), item.Value<int>("column"));
-      return error == null && PsiHelpers.NodeAt(source, offset) is {} node
-                ? new CaretTracker(new RenameSite(source, node.GetDocumentRange(), element is INamedTupleComponent), element.GetElementType(), item)
+      return PositionInFile.Resolve(solution, item).Position is {} caret && PsiHelpers.NodeAt(caret.File, caret.Offset) is {} node
+                ? new CaretTracker(new RenameSite(caret.File, node.GetDocumentRange(), element is INamedTupleComponent), element.GetElementType(), item)
                 : null;
    }
 

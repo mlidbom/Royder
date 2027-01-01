@@ -61,8 +61,8 @@ public class RenameSymbolTool : IMcpMainThreadTool, IMcpEditBatchTool, IFileDest
       "A parameter rename includes the same position throughout the member's " +
       "hierarchy by default. Set renameParameterInHierarchy to false for just that declaration and its usages. " +
       "Provide either a symbolName (e.g. 'MyClass' or 'Namespace.MyClass') or a file path with position " +
-      "(line/column), plus the required 'newName'. Returns any conflicts the refactoring detected, and the files it " +
-      "changed, saved before it answers. A rename or preview warns of unresolved code usages of the old name to check by hand. " +
+      "(line/column), plus the required 'newName'. Returns any conflicts the refactoring detected, and the first 20 files it " +
+      "changed, saved before it answers, with how many more there are. A rename or preview warns of unresolved code usages of the old name to check by hand. " +
       "Set 'dryRun' to true to preview conflicts and affected files WITHOUT " +
       "modifying any code or renaming any file. A rename with an error conflict, such as a usage ReSharper can't " +
       "update correctly or a protected member it would hide, is not applied unless 'applyDespiteConflicts' is true. " +
@@ -130,14 +130,7 @@ public class RenameSymbolTool : IMcpMainThreadTool, IMcpEditBatchTool, IFileDest
       if(string.IsNullOrWhiteSpace(newName))
          return (null, new { error = "'newName' is required and must be a non-empty string." });
 
-      return PsiHelpers.ResolveFromArgs(
-         _solution,
-         arguments["symbolName"]?.ToString(),
-         arguments["kind"]?.ToString(),
-         arguments["filePath"]?.ToString(),
-         arguments["line"]?.Value<int>() ?? 0,
-         arguments["column"]?.Value<int>() ?? 0,
-         RenameRequest.TargetAt);
+      return PsiHelpers.ResolveFromArgs(_solution, arguments, elementAt: RenameRequest.TargetAt);
    }
 
    internal object Rename(IDeclaredElement named, JObject arguments, BatchRenameTargets targets = null)
@@ -187,17 +180,15 @@ public class RenameSymbolTool : IMcpMainThreadTool, IMcpEditBatchTool, IFileDest
    /// </summary>
    object RenameTupleElement(RenameRequest request, JObject arguments, BatchRenameTargets targets)
    {
-      var filePath = arguments["filePath"]?.ToString();
-      var line = arguments["line"]?.Value<int>() ?? 0;
-      var column = arguments["column"]?.Value<int>() ?? 0;
-      var file = string.IsNullOrEmpty(filePath) || line <= 0 || column <= 0 ? null : PsiHelpers.ResolveFile(_solution, filePath).SourceFile;
+      var (at, notAPosition) = LineAndColumn.ReadWithFile(arguments);
+      var file = notAPosition == null ? PsiHelpers.ResolveFile(_solution, arguments["filePath"].ToString()).SourceFile : null;
       if(file == null)
          return new { error = $"{request.Symbol} is renamed from where its name is written: give filePath, line and column, in its tuple type or where code reads it." };
 
       using var compilationContext = CompilationContexts.For(file);
-      var reference = PsiHelpers.ReferenceAt(file, line, column, HeadlessTupleElementRename.CanRenameFrom);
+      var reference = PsiHelpers.ReferenceAt(file, at.Line, at.Column, HeadlessTupleElementRename.CanRenameFrom);
       return reference == null
-                ? new { error = $"Rider can't rename {request.Symbol} from {line}:{column}: give the position of its name in its tuple type." }
+                ? new { error = $"Rider can't rename {request.Symbol} from {at}: give the position of its name in its tuple type." }
                 : Rename(request, lifetime => HeadlessTupleElementRename.Of(_solution, reference, request.NewName, lifetime), targets);
    }
 

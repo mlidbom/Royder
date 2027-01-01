@@ -11,6 +11,9 @@ namespace Royder.Tools;
 /// </summary>
 public static partial class FileArguments
 {
+   /// <summary>The answer of a tool that takes files to a call that names none.</summary>
+   public const string NoFile = "No file to work on: pass filePath, or several as filePaths.";
+
    public static IReadOnlyList<string> Of(JObject arguments) =>
       Tokens(arguments)
         .Select(x => x?.Type == JTokenType.String ? x.ToString() : null)

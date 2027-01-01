@@ -31,7 +31,8 @@ public sealed class InstalledPlugin
    /// </summary>
    /// <remarks>
    ///   todo: Remove it, with its specifications, once the everyday Riders have the plugin in <see cref="_pluginFolder"/> and
-   ///   nobody installs from a checkout of before 2027-01-01. Rider itself deletes the folder when it updates the plugin.
+   ///   nobody installs from a checkout of before 2027-01-01. In other users' Riders, Rider deletes the folder when it updates the
+   ///   plugin, or else the tools do (<c>OldPluginFolder</c>).
    /// </remarks>
    readonly string _pluginFolderBefore20270101;
 

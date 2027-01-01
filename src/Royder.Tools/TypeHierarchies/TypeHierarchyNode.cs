@@ -44,7 +44,7 @@ public sealed class TypeHierarchyNode
    {
       var substitution = supertype.GetSubstitution();
       return PsiHelpers.GetQualifiedName(element)
-           + TypeListOf(element.TypeParameters.Select(it => substitution[it].GetPresentableName(CSharpLanguage.Instance)));
+           + TypeListOf(element.TypeParameters.Select(it => substitution[it].GetPresentableName(CSharpLanguage.Instance!)));
    }
 
    /// <summary>Its line, <c>abstract class Shapes.Drawing.Renaming.Segment  Shapes.Drawing\Renaming\Segment.cs:4</c>, and the levels under it.</summary>

@@ -29,7 +29,7 @@ public sealed class Supertypes : TypeHierarchy
    {
       var supertypes = new List<TypeHierarchyNode>();
       foreach(var supertype in type.GetSuperTypes())
-         Skipped.Guard(() => supertype.GetPresentableName(CSharpLanguage.Instance),
+         Skipped.Guard(() => supertype.GetPresentableName(CSharpLanguage.Instance!),
                        () =>
                        {
                           if(supertype.GetTypeElement() is { } element && !element.IsObjectClass())

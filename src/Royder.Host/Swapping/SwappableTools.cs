@@ -79,7 +79,7 @@ public sealed class SwappableTools
    public static string FirstFolder => NamedFolder.Value ?? DevelopmentFolder;
 
    /// <summary>The host is <c>&lt;plugin&gt;\dotnet\&lt;host&gt;.dll</c>, and the plugin's builds are in <c>&lt;plugin&gt;\tools</c>.</summary>
-   static string PluginsOwnFolder(string hostAssembly) => Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(hostAssembly)), "tools");
+   static string PluginsOwnFolder(string hostAssembly) => Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(hostAssembly))!, "tools");
 
    /// <summary>
    ///   A call counted in on the newest build, which is loaded first if it's new. Dispose it when the call is done.

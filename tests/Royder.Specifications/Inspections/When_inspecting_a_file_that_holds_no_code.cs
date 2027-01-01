@@ -12,7 +12,9 @@ namespace Royder.Specifications.Inspections;
 /// </summary>
 public class When_inspecting_a_file_that_holds_no_code(TheSandboxWithTheFixtureSolution sandbox)
 {
+   readonly TheSandboxWithTheFixtureSolution _sandbox = sandbox;
+
    const string File = "Pigments/obj/Debug/net10.0/Pigments.GeneratedMSBuildEditorConfig.editorconfig";
 
-   [XF] public void there_is_nothing_to_inspect() => sandbox.McpServer.CallTool("inspect_code", new { filePath = File }).Must().Contain($"Nothing to inspect in {File}");
+   [XF] public void there_is_nothing_to_inspect() => _sandbox.McpServer.CallTool("inspect_code", new { filePath = File }).Must().Contain($"Nothing to inspect in {File}");
 }

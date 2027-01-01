@@ -3,7 +3,6 @@ using System.Linq;
 using System.Text;
 using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Psi;
-using JetBrains.ReSharper.Psi.CSharp;
 using Newtonsoft.Json.Linq;
 
 namespace Royder.Tools;
@@ -63,7 +62,7 @@ public class GetSymbolInfoTool : IMcpTool
    /// </summary>
    string InfoOf(IDeclaredElement declaredElement, bool includeMembers)
    {
-      var lang = declaredElement.PresentationLanguage ?? CSharpLanguage.Instance;
+      var lang = declaredElement.PresentationLanguage;
       var sb = new StringBuilder();
 
       sb.Append(Signature.WithAccessOf(declaredElement)).Append('\n');
@@ -78,12 +77,12 @@ public class GetSymbolInfoTool : IMcpTool
          if(declaredElement is ITypeElement typeElem)
          {
             var ns = typeElem.GetContainingNamespace();
-            if(ns != null && !string.IsNullOrEmpty(ns.QualifiedName))
+            if(!string.IsNullOrEmpty(ns.QualifiedName))
                sb.Append("namespace: ").Append(ns.QualifiedName).Append('\n');
          } else if(containingType != null)
          {
             var ns = containingType.GetContainingNamespace();
-            if(ns != null && !string.IsNullOrEmpty(ns.QualifiedName))
+            if(!string.IsNullOrEmpty(ns.QualifiedName))
                sb.Append("namespace: ").Append(ns.QualifiedName).Append('\n');
          }
       }

@@ -1,3 +1,4 @@
+using JetBrains.Annotations;
 using Newtonsoft.Json;
 using Royder.Serving;
 
@@ -7,7 +8,7 @@ namespace Royder.Tools;
 ///   What the host creates first when it loads a build of the tools: it knows this type by its name,
 ///   <see cref="McpToolsEntryPoint.TypeName"/>.
 /// </summary>
-public sealed class ToolsEntryPoint : IMcpToolsEntryPoint
+[UsedImplicitly] public sealed class ToolsEntryPoint : IMcpToolsEntryPoint
 {
    public string Answer(IMcpServer server, string request) => McpRequest.Answer(server, request);
 

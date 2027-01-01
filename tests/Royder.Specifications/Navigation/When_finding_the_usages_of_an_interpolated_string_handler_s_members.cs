@@ -13,10 +13,12 @@ namespace Royder.Specifications.Navigation;
 /// </summary>
 public class When_finding_the_usages_of_an_interpolated_string_handler_s_members(TheSandboxWithTheFixtureSolution sandbox)
 {
+   readonly TheSandboxWithTheFixtureSolution _sandbox = sandbox;
+
    const string TheInterpolatedString = "\nShapes.Drawing\\CircleLegend.cs\n  6: public static string For(double radius, bool filled) => Legend.Of($\"circle of radius {radius}, {(filled ? 1 : \"unfilled\")}{null}\");";
 
    string UsagesOfTheMemberAt(int line, int column) =>
-      sandbox.McpServer.CallTool("find_usages", new { filePath = sandbox.PathOf("Shapes/LegendText.cs"), line, column });
+      _sandbox.McpServer.CallTool("find_usages", new { filePath = _sandbox.PathOf("Shapes/LegendText.cs"), line, column });
 
    [XF] public void those_of_its_constructor_include_the_interpolated_string() => UsagesOfTheMemberAt(15, 10).Must().Contain(TheInterpolatedString);
 

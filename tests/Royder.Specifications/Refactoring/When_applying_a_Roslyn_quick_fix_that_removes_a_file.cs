@@ -17,6 +17,7 @@ public class When_applying_a_Roslyn_quick_fix_that_removes_a_file(TheSandboxWith
 
    static readonly RunOnce<RoslynQuickFixAnswer> Once = new();
 
+   readonly TheSandboxWithTheFixtureSolution _sandbox = sandbox;
    readonly RoslynQuickFixAnswer _the = Once.Result(() => Observe(sandbox));
 
    [XF] public void it_lists_the_file_as_the_one_it_removed() => _the.RemovedFiles.Must().SequenceEqual([Redundant + ".cs"]);
@@ -25,7 +26,7 @@ public class When_applying_a_Roslyn_quick_fix_that_removes_a_file(TheSandboxWith
 
    [XF] public void it_lists_no_file_as_added() => _the.AddedFiles.Must().BeEmpty();
 
-   [XF] public void the_file_is_gone_from_disk() => File.Exists(sandbox.PathOf($"Shapes.Drawing/RoslynQuickFixes/{Redundant}.cs")).Must().BeFalse();
+   [XF] public void the_file_is_gone_from_disk() => File.Exists(_sandbox.PathOf($"Shapes.Drawing/RoslynQuickFixes/{Redundant}.cs")).Must().BeFalse();
 
    static RoslynQuickFixAnswer Observe(TheSandboxWithTheFixtureSolution sandbox)
    {

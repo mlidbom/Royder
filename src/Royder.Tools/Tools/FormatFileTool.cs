@@ -117,9 +117,6 @@ public class FormatFileTool : IMcpSelfTransactingWriteTool, IMcpEditTool
       }
 
       var profile = _cleanupSettings.GetDefaultProfile(profileType);
-      if(profile == null)
-         return new { error = $"No default cleanup profile found for mode: {mode}" };
-
       var filesProvider = new SingleFileCleanupProvider(_solution, resolved.ProjectFile, sourceFile);
       CodeCleanupRunner.CleanupFiles(filesProvider, profile, true);
 
@@ -150,9 +147,6 @@ public class FormatFileTool : IMcpSelfTransactingWriteTool, IMcpEditTool
       public DocumentRange[] GetRangesForFile(IPsiSourceFile file)
       {
          var document = file.Document;
-         if(document == null)
-            return null;
-
          var range = new DocumentRange(document, new TextRange(0, document.GetTextLength()));
          return new[] { range };
       }

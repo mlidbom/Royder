@@ -5,7 +5,7 @@ using System.Diagnostics;
 namespace Royder.Primary.Hosting;
 
 /// <summary>A member of the private Windows job. Creation time distinguishes owners of a reused PID.</summary>
-internal sealed record RiderProcessIdentity(int Pid, long Started, string Name, int? ParentPid)
+sealed record RiderProcessIdentity(int Pid, long Started, string Name, int? ParentPid)
 {
    public bool IsAlive()
    {

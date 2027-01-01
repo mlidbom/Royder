@@ -15,8 +15,10 @@ namespace Royder.Primary.Transport;
 /// <param name="desktopRiders">The desktop Riders' own health, from the port they share: null while none listens.</param>
 /// <param name="privateRiderRows">The private Rider's rows, each from the backend of a worktree it has open.</param>
 /// <param name="openingWorktrees">The roots of the worktrees the private Rider is opening.</param>
-sealed class PrimaryHealth(JObject? desktopRiders, JObject[] privateRiderRows, string[] openingWorktrees)
+sealed class PrimaryHealth(JObject? desktopRiders, JObject[] privateRiderRows, IReadOnlyList<string> openingWorktrees)
 {
+   readonly IReadOnlyList<string> _openingWorktrees = openingWorktrees;
+
    /// <summary>
    ///   A row for each solution, the desktop Riders' first. A solution both list, by its path in any case, is listed once,
    ///   as the desktop Rider's.
@@ -29,8 +31,8 @@ sealed class PrimaryHealth(JObject? desktopRiders, JObject[] privateRiderRows, s
    {
       // The install script asks it which process serves the port: Windows' TCP table names the one that bound it first.
       ["primary"] = new JObject { ["processId"] = Environment.ProcessId },
-      ["solutions"] = Solutions, ["openingWorktrees"] = new JArray(openingWorktrees),
-      ["indexing"] = openingWorktrees.Length > 0 || Solutions.Any(it => (bool?)it["indexing"] != false || it["healthFailed"] != null),
+      ["solutions"] = Solutions, ["openingWorktrees"] = new JArray(_openingWorktrees),
+      ["indexing"] = _openingWorktrees.Count > 0 || Solutions.Any(it => (bool?)it["indexing"] != false || it["healthFailed"] != null),
       ["pendingDiskChanges"] = Solutions.Sum(it => (int?)it["pendingDiskChanges"] ?? 0)
    };
 

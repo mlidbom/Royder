@@ -21,7 +21,8 @@ public class When_nothing_listens_on_a_peers_port_any_more
    {
       var calledSolution = sandbox.PathOf("CalledPeer.sln");
       var otherSolution = sandbox.PathOf("OtherPeer.sln");
-      using var unusedPort = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp) { ExclusiveAddressUse = true };
+      using var unusedPort = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+      unusedPort.ExclusiveAddressUse = true;
       unusedPort.Bind(new IPEndPoint(IPAddress.Loopback, 0));
       var port = ((IPEndPoint)unusedPort.LocalEndPoint!).Port;
       var server = sandbox.McpServer;

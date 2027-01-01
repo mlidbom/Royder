@@ -11,6 +11,7 @@ namespace Royder.Serving.Routing;
 /// </summary>
 sealed class PathsToRoute(IReadOnlyList<string> absolutePaths)
 {
+   readonly IReadOnlyList<string> _absolutePaths = absolutePaths;
    readonly IReadOnlyList<ProjectFolder> _projects = absolutePaths.Select(ProjectFolder.Of).OfType<ProjectFolder>().ToList();
    readonly Dictionary<string, string?> _repositorySolutions = new(FilePaths.Comparer);
 
@@ -28,7 +29,7 @@ sealed class PathsToRoute(IReadOnlyList<string> absolutePaths)
    public bool AreTheirProjectsListedBy(SolutionFile solution) => _projects.All(solution.Lists);
 
    /// <summary>How closely <paramref name="folder"/> holds them all: by the length of its path, so a deeper one more closely; not at all when one lies outside it.</summary>
-   int ClosenessOf(string folder) => absolutePaths.All(it => FilePaths.IsUnder(it, folder)) ? folder.Length : 0;
+   int ClosenessOf(string folder) => _absolutePaths.All(it => FilePaths.IsUnder(it, folder)) ? folder.Length : 0;
 
    string? RepositorySolutionOf(string workTree)
    {

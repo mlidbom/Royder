@@ -31,5 +31,7 @@ public class When_going_to_the_definition_of_generated_code_in_the_JSON_form(The
       new((string?)declaration["file"], (int?)declaration["line"], (int?)declaration["column"],
           (string?)declaration["generator"], (string?)declaration["hintName"], (string?)declaration["assembly"]);
 
+   // ReSharper disable NotAccessedPositionalProperty.Local Only the record's equality reads them.
    record Where(string? File, int? Line, int? Column, string? Generator, string? HintName, string? Assembly);
+   // ReSharper restore NotAccessedPositionalProperty.Local
 }

@@ -45,6 +45,8 @@ static class HandlerCallsInInterpolatedStrings
    /// </summary>
    sealed class InterpolatedStringsVisitor(IDeclaredElement handlerMember, Func<IReference, FindExecution> consume) : SearchDomainVisitor
    {
+      readonly IDeclaredElement _handlerMember = handlerMember;
+      readonly Func<IReference, FindExecution> _consume = consume;
       bool _stopped;
 
       public override bool ProcessingIsFinished => _stopped;
@@ -69,8 +71,8 @@ static class HandlerCallsInInterpolatedStrings
       void ConsiderTheReferencesOf(ITreeNode node)
       {
          foreach(var reference in node.GetReferences())
-            if(!_stopped && handlerMember.Equals(reference.Resolve().DeclaredElement))
-               _stopped = consume(reference) == FindExecution.Stop;
+            if(!_stopped && _handlerMember.Equals(reference.Resolve().DeclaredElement))
+               _stopped = _consume(reference) == FindExecution.Stop;
       }
    }
 }

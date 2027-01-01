@@ -22,6 +22,7 @@ sealed class SolutionFile
    public int ProjectCount => _projectFiles.Count;
 
    /// <summary>The absolute paths of the project files it lists.</summary>
+   // ReSharper disable once UnusedMember.Global FirstRestore reads it in Royder.Primary, which compiles this file too.
    public IReadOnlyCollection<string> ProjectFiles => _projectFiles;
 
    /// <summary>Whether it lists a project file of <paramref name="project"/>.</summary>

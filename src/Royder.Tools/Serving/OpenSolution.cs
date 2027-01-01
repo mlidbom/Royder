@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -13,10 +14,10 @@ namespace Royder.Serving;
 /// </summary>
 abstract class OpenSolution(string name, string filePath) : SolutionLocation(name, filePath)
 {
-   SolutionRoot _root;
+   SolutionRoot? _root;
    SolutionRoot Root => _root ??= SolutionRoot.Of(Folder);
-   public override string WorkTree => Root.Workspace;
-   public override string Absolute(string path) => Root.Absolute(path);
+   public override string WorkTree => Root.Workspace!;
+   public override string Absolute(string path) => Root.Absolute(path)!;
    public override int ToolCount => Tools.Count;
 
    /// <summary>The tools it is served with, as <c>tools/list</c> describes them.</summary>

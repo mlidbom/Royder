@@ -117,7 +117,7 @@ public class ApplySuggestionsTool : IMcpAsyncTool, IMcpEditTool
          for(var i = 0; i < filePathsToken.Count; i++)
          {
             if(i > 0) sb.Append('\n').Append('\n');
-            var itemArgs = new JObject { ["filePath"] = filePathsToken[i]?.ToString() };
+            var itemArgs = new JObject { ["filePath"] = filePathsToken[i].ToString() };
             CopyIfPresent(arguments, itemArgs, "inspectionIds");
             CopyIfPresent(arguments, itemArgs, "all");
             CopyIfPresent(arguments, itemArgs, "dryRun");
@@ -152,7 +152,7 @@ public class ApplySuggestionsTool : IMcpAsyncTool, IMcpEditTool
          return await execution.Read(() => ListApplicable(filePath)).ConfigureAwait(false);
 
       if(dryRun)
-         return await execution.Read<object>(() =>
+         return await execution.Read(() =>
          {
             var sourceFile = PsiHelpers.GetSourceFile(_solution, filePath);
             if(sourceFile == null)
@@ -174,7 +174,7 @@ public class ApplySuggestionsTool : IMcpAsyncTool, IMcpEditTool
 
       for(var iteration = 0; iteration < MaxFixTypesPerFile; iteration++)
       {
-         var pass = await execution.ReadThenMain<Pass>(Prepare).ConfigureAwait(false);
+         var pass = await execution.ReadThenMain(Prepare).ConfigureAwait(false);
          skipped.UnionWith(pass.Skipped);
          if(pass.Error != null)
             errors.Add(pass.Error);
@@ -273,7 +273,7 @@ public class ApplySuggestionsTool : IMcpAsyncTool, IMcpEditTool
       if(ids.Count > 0)
       {
          sb.Append('\n').Append("applicable inspection ids in this file:").Append('\n');
-         foreach(var id in ids.OrderBy(x => x))
+         foreach(var id in ids.OrderBy(x => x, StringComparer.Ordinal))
             sb.Append("  ").Append(id).Append('\n');
       } else
       {
@@ -362,8 +362,7 @@ public class ApplySuggestionsTool : IMcpAsyncTool, IMcpEditTool
       if(info?.Highlighting == null)
          return fixes;
       unreadable.Guard(() => $"the fixes of {info.Highlighting.GetType().Name}",
-                       () => fixes.AddRange(quickFixTable.EnumerateAvailableQuickFixes(info)?.Where(it => it?.QuickFix != null)
-                                         ?? Enumerable.Empty<QuickFixInstance>()));
+                       () => fixes.AddRange(quickFixTable.EnumerateAvailableQuickFixes(info)));
       return fixes;
    }
 
@@ -454,7 +453,7 @@ public class ApplySuggestionsTool : IMcpAsyncTool, IMcpEditTool
       {
          sb.Append('\n');
          sb.Append("skipped (not headlessly applicable — try apply_quick_fix at a position):").Append('\n');
-         foreach(var id in skipped.OrderBy(x => x))
+         foreach(var id in skipped.OrderBy(x => x, StringComparer.Ordinal))
             sb.Append("  ").Append(id).Append('\n');
       }
 

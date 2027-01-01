@@ -13,6 +13,8 @@ namespace Royder.Specifications.Navigation;
 /// </summary>
 public class When_a_symbols_whole_name_is_the_end_of_anothers(TheSandboxWithTheFixtureSolution sandbox)
 {
+   readonly TheSandboxWithTheFixtureSolution _sandbox = sandbox;
+
    [XF] public void it_names_that_type() => InfoOf("Tokens.Coin").Must().Contain("Namesakes\\Coin.cs").NotContain("ProjectedCoin.cs").NotContain("Ambiguous");
 
    [XF] public void and_that_types_member() => InfoOf("Tokens.Coin.Worth").Must().Contain("Namesakes\\Coin.cs").NotContain("ProjectedCoin.cs").NotContain("Ambiguous");
@@ -26,8 +28,8 @@ public class When_a_symbols_whole_name_is_the_end_of_anothers(TheSandboxWithTheF
    [XF] public void the_end_that_both_names_share_is_ambiguous() => InfoOf("Coin").Must().Satisfy(it => it.ContainsOrdinal("Ambiguous symbol 'Coin': found 2 matches"));
 
    [XF] public void in_the_JSON_form_of_go_to_definition_it_is_that_symbol_alone() =>
-      sandbox.McpServer.Json("go_to_definition", new { symbolName = "Tokens.Coin", format = "json" })["declarations"]!.AsArray()
-             .Select(it => (string?)it!["qualifiedName"]).Must().SequenceEqual(["Tokens.Coin"]);
+      _sandbox.McpServer.Json("go_to_definition", new { symbolName = "Tokens.Coin", format = "json" })["declarations"]!.AsArray()
+              .Select(it => (string?)it!["qualifiedName"]).Must().SequenceEqual(["Tokens.Coin"]);
 
-   string InfoOf(string name) => sandbox.McpServer.CallTool("get_symbol_info", new { symbolName = name });
+   string InfoOf(string name) => _sandbox.McpServer.CallTool("get_symbol_info", new { symbolName = name });
 }

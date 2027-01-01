@@ -25,14 +25,13 @@ public class When_renaming_a_namespace_to_a_qualified_name(TheSandboxWithTheFixt
    [XF] public void the_using_directive_is_renamed() => _the.Lookup.Must().StartWith("using Shapes.Atlases.Gazetteers;");
    [XF] public void and_leaves_no_errors() => _the.Errors.Must().Satisfy(it => it.All(answer => answer.ContainsOrdinal("0 diagnostics")));
 
-   sealed record Observed(string Answer, string Gazetteer, string Lookup, List<string> Errors);
+   sealed record Observed(string Gazetteer, string Lookup, List<string> Errors);
 
    static Observed Observe(TheSandboxWithTheFixtureSolution sandbox)
    {
       string[] files = [sandbox.PathOf("Shapes.Drawing/Gazetteers/Gazetteer.cs"), sandbox.PathOf("Shapes.Drawing/PlaceLookup.cs")];
-      var answer = sandbox.McpServer.CallTool("rename_symbol", new { filePath = files[0], line = 1, column = 26, newName = "Shapes.Atlases.Gazetteers" });
-      return new Observed(answer,
-                          File.ReadAllText(files[0]),
+      sandbox.McpServer.CallTool("rename_symbol", new { filePath = files[0], line = 1, column = 26, newName = "Shapes.Atlases.Gazetteers" });
+      return new Observed(File.ReadAllText(files[0]),
                           File.ReadAllText(files[1]),
                           [.. files.Select(it => sandbox.McpServer.CallTool("get_file_errors", new { filePath = it }))]);
    }

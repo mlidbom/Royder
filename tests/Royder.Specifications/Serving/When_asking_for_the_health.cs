@@ -9,6 +9,7 @@ namespace Royder.Specifications.Serving;
 /// <summary><c>GET /health</c>, the readiness check that session hooks and the development tools wait on.</summary>
 public class When_asking_for_the_health(TheSandboxWithTheFixtureSolution sandbox)
 {
+   readonly TheSandboxWithTheFixtureSolution _sandbox = sandbox;
    readonly JsonElement _health = sandbox.McpServer.Health();
 
    JsonElement TheFixtureSolution => _health.GetProperty("solutions").EnumerateArray().Single();
@@ -34,7 +35,7 @@ public class When_asking_for_the_health(TheSandboxWithTheFixtureSolution sandbox
       while(health.GetProperty("indexing").GetBoolean() && DateTime.UtcNow < deadline)
       {
          Thread.Sleep(100);
-         health = sandbox.McpServer.Health();
+         health = _sandbox.McpServer.Health();
       }
 
       return health.GetProperty("indexing").GetBoolean();

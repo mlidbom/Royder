@@ -43,9 +43,7 @@ sealed class RenameWithAMappedFile
 
    string WhileMapped(bool keepMapped, Action<string>? afterRelease, Func<string> rename)
    {
-      using var stream = File.Open(FilePath, FileMode.Open, FileAccess.Read, keepMapped ? FileShare.ReadWrite : FileShare.ReadWrite | FileShare.Delete);
-      using var mapping = MemoryMappedFile.CreateFromFile(stream, null, 0, MemoryMappedFileAccess.Read, HandleInheritability.None, leaveOpen: true);
-      using var view = mapping.CreateViewAccessor(0, 0, MemoryMappedFileAccess.Read);
+      using var mapped = new MappedFile(FilePath, keepMapped ? FileShare.ReadWrite : FileShare.ReadWrite | FileShare.Delete);
       if(keepMapped) return rename();
 
       using var watcher = new FileSystemWatcher(Path.GetDirectoryName(FilePath)!, Path.GetFileName(FilePath) + "~");
@@ -61,9 +59,36 @@ sealed class RenameWithAMappedFile
       {
          await started.Task.WaitAsync(TimeSpan.FromSeconds(20)).ConfigureAwait(false);
          await Task.Delay(150).ConfigureAwait(false);
-         view.Dispose();
-         mapping.Dispose();
+         mapped.Unmap();
          afterRelease?.Invoke(FilePath);
+      }
+   }
+
+   /// <summary>A file open for reading, with a view of it mapped until <see cref="Unmap"/> or its disposal.</summary>
+   sealed class MappedFile : IDisposable
+   {
+      readonly FileStream _stream;
+      readonly MemoryMappedFile _mapping;
+      readonly MemoryMappedViewAccessor _view;
+
+      public MappedFile(string path, FileShare share)
+      {
+         _stream = File.Open(path, FileMode.Open, FileAccess.Read, share);
+         _mapping = MemoryMappedFile.CreateFromFile(_stream, null, 0, MemoryMappedFileAccess.Read, HandleInheritability.None, leaveOpen: true);
+         _view = _mapping.CreateViewAccessor(0, 0, MemoryMappedFileAccess.Read);
+      }
+
+      /// <summary>Lets go of the mapping, and keeps the file open.</summary>
+      public void Unmap()
+      {
+         _view.Dispose();
+         _mapping.Dispose();
+      }
+
+      public void Dispose()
+      {
+         Unmap();
+         _stream.Dispose();
       }
    }
 }

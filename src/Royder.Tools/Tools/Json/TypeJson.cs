@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using JetBrains.ReSharper.Psi;
@@ -46,7 +47,7 @@ public sealed class TypeJson
                 Generator = site?.GeneratedFile?.Generator,
                 HintName = site?.GeneratedFile?.HintName,
                 Members = withMembers ? MemberJson.OfTheMembersOf(type) : null,
-                NestedTypes = [.. type.NestedTypes.Where(it => it is not ITypeExtension).OrderBy(it => it.ShortName).Select(it => Of(it, withMembers))]
+                NestedTypes = [.. type.NestedTypes.Where(it => it is not ITypeExtension).OrderBy(it => it.ShortName, StringComparer.Ordinal).Select(it => Of(it, withMembers))]
              };
    }
 }

@@ -36,12 +36,14 @@ sealed class PrivateRiderBasePort(SharedRiderSettings settings, ILogger<PrivateR
    /// <summary>How long it waits before trying again to take the port, while another process holds it.</summary>
    static readonly TimeSpan BetweenTries = TimeSpan.FromMilliseconds(500);
 
+   readonly SharedRiderSettings _settings = settings;
+   readonly ILogger<PrivateRiderBasePort> _log = log;
    readonly SemaphoreSlim _taking = new(1);
    readonly ConcurrentDictionary<string, Registration> _registered = new(StringComparer.OrdinalIgnoreCase);
    HttpListener? _listener;
 
    /// <summary>The port's number: the settings' <see cref="SharedRiderSettings.BackendMcpPort"/>.</summary>
-   public int Number => settings.BackendMcpPort;
+   public int Number => _settings.BackendMcpPort;
 
    /// <summary>
    ///   Returns once this primary holds the port, taking it if it doesn't yet. While another process holds it, such as a
@@ -59,7 +61,7 @@ sealed class PrivateRiderBasePort(SharedRiderSettings settings, ILogger<PrivateR
             if(_listener != null)
             {
                _ = Answering(_listener);
-               log.LogInformation("Holding the private Rider's base port {Port} as its backends' cluster primary.", Number);
+               _log.LogInformation("Holding the private Rider's base port {Port} as its backends' cluster primary.", Number);
             }
             else
             {
@@ -121,7 +123,7 @@ sealed class PrivateRiderBasePort(SharedRiderSettings settings, ILogger<PrivateR
 #pragma warning disable CA1031 //review: the guard around accepting one request, in a loop whose next requests must go on being answered: the failure goes to the log.
          catch(Exception failure)
          {
-            log.LogWarning("Accepting a request on the private Rider's base port {Port}: {Reason}", Number, failure.Message);
+            _log.LogWarning("Accepting a request on the private Rider's base port {Port}: {Reason}", Number, failure.Message);
             await Task.Delay(BetweenTries).caf();
             continue;
          }
@@ -156,7 +158,7 @@ sealed class PrivateRiderBasePort(SharedRiderSettings settings, ILogger<PrivateR
 #pragma warning disable CA1031 //review: the boundary of a backend's request, which nothing else awaits: the backend sees its connection aborted, and the log says why, as a backend's watchdog reads only whether it was answered.
       catch(Exception failure)
       {
-         log.LogWarning("Answering a request on the private Rider's base port {Port}: {Reason}", Number, failure.Message);
+         _log.LogWarning("Answering a request on the private Rider's base port {Port}: {Reason}", Number, failure.Message);
          context.Response.Abort();
       }
 #pragma warning restore CA1031
@@ -178,12 +180,12 @@ sealed class PrivateRiderBasePort(SharedRiderSettings settings, ILogger<PrivateR
             if((int?)parameters["port"] is { } port && (string?)parameters["solutionPath"] is { } path)
             {
                _registered[path] = new Registration((string?)parameters["solutionName"], path, port);
-               log.LogInformation("The private Rider's backend on port {BackendPort} registered {Solution}.", port, path);
+               _log.LogInformation("The private Rider's backend on port {BackendPort} registered {Solution}.", port, path);
             }
             return Rpc.Result(id, new JObject { ["ok"] = true });
          case "internal/deregister":
             if((string?)parameters["solutionPath"] is { } closed && _registered.TryRemove(closed, out var registration))
-               log.LogInformation("The private Rider's backend on port {BackendPort} deregistered {Solution}.", registration.Port, closed);
+               _log.LogInformation("The private Rider's backend on port {BackendPort} deregistered {Solution}.", registration.Port, closed);
             return Rpc.Result(id, new JObject { ["ok"] = true });
          default:
             return Rpc.Error(id, -32601, $"The standalone primary holds port {Number} for the private Rider's backends, and answers only their internal methods here: "

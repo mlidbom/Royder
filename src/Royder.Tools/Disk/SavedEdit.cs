@@ -11,6 +11,8 @@ namespace Royder.Disk;
 /// </summary>
 sealed class SavedEdit(IReadOnlyCollection<FileSave> saves, List<DocumentNotSaved> notSaved, List<FileNotTheEditsResult> notTheEditsResult, FailureAfterTheEdit? failure = null)
 {
+   readonly IReadOnlyCollection<FileSave> _saves = saves;
+
    public static SavedEdit Nothing => new([], [], []);
 
    public List<DocumentNotSaved> NotSaved { get; } = notSaved;
@@ -26,10 +28,10 @@ sealed class SavedEdit(IReadOnlyCollection<FileSave> saves, List<DocumentNotSave
    public string? VerifiedTextOf(string file)
    {
       if(Failure != null || NotTheEditsResult.Any(it => string.Equals(it.File, file, StringComparison.OrdinalIgnoreCase))) return null;
-      var save = saves.FirstOrDefault(it => string.Equals(it.File, file, StringComparison.OrdinalIgnoreCase));
+      var save = _saves.FirstOrDefault(it => string.Equals(it.File, file, StringComparison.OrdinalIgnoreCase));
       return save?.Look() == FileSaveState.Done ? save.EditsText : null;
    }
 
    /// <summary>What became of the files, with the <paramref name="failureAfterTheSave"/>, in moving them.</summary>
-   public SavedEdit With(FailureAfterTheEdit failureAfterTheSave) => new(saves, NotSaved, NotTheEditsResult, failureAfterTheSave);
+   public SavedEdit With(FailureAfterTheEdit failureAfterTheSave) => new(_saves, NotSaved, NotTheEditsResult, failureAfterTheSave);
 }

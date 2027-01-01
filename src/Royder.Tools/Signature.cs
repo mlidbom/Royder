@@ -72,7 +72,7 @@ public static class Signature
    ///   <c>Int32</c> and leaves an array's type empty; else the element's own, such as VB's for VB source.
    /// </summary>
    static PsiLanguageType LanguageOf(IDeclaredElement element) =>
-      element is ICompiledElement ? CSharpLanguage.Instance : element.PresentationLanguage ?? CSharpLanguage.Instance;
+      element is ICompiledElement ? CSharpLanguage.Instance! : element.PresentationLanguage;
 
    static string ModifiersOf(IDeclaredElement element) => element switch
    {

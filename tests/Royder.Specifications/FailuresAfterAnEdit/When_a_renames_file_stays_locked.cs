@@ -12,6 +12,7 @@ namespace Royder.Specifications.FailuresAfterAnEdit;
 public class When_a_renames_file_stays_locked(TheSandboxWithTheFixtureSolution sandbox)
 {
    static readonly RunOnce<RenameWithAMappedFile> Once = new();
+   readonly TheSandboxWithTheFixtureSolution _sandbox = sandbox;
    readonly RenameWithAMappedFile _the = Once.Result(() => new RenameWithAMappedFile(sandbox, "Held", keepMapped: true));
 
    [XF] public void the_result_warns_of_the_failed_write() =>
@@ -35,7 +36,7 @@ public class When_a_renames_file_stays_locked(TheSandboxWithTheFixtureSolution s
    {
       var line = _the.Answer.Split('\n').Single(it => it.ContainsOrdinal("send it again as "));
       var retry = JsonNode.Parse(line[line.IndexOf('{', StringComparison.Ordinal)..])!;
-      var answer = sandbox.McpServer.CallTool("rename_symbol", new { renames = new[] { retry } });
+      var answer = _sandbox.McpServer.CallTool("rename_symbol", new { renames = new[] { retry } });
       answer.Must().Contain("Renamed ").NotContain("WARNING");
       File.ReadAllText(_the.FilePath).Must().Be(_the.Renamed);
    }

@@ -203,7 +203,7 @@ public class FixUsingsTool : IMcpWriteTool, IMcpEditTool
          } else
          {
             // Ambiguous, no resolution provided — report candidates
-            ambiguous.Add((typeName, candidateNamespaces.OrderBy(n => n).ToList()));
+            ambiguous.Add((typeName, candidateNamespaces.OrderBy(n => n, StringComparer.Ordinal).ToList()));
          }
       }
 
@@ -212,7 +212,7 @@ public class FixUsingsTool : IMcpWriteTool, IMcpEditTool
       if(namespacesToAdd.Count > 0)
       {
          var factory = CSharpElementFactory.GetInstance(csharpFile);
-         foreach(var ns in namespacesToAdd.Keys.OrderBy(n => n))
+         foreach(var ns in namespacesToAdd.Keys.OrderBy(n => n, StringComparer.Ordinal))
          {
             var directive = factory.CreateUsingDirective(ns);
             UsingUtil.AddImportTo(csharpFile, directive);

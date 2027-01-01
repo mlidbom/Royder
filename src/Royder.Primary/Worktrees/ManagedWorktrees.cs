@@ -12,6 +12,18 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
                              OrdinaryRiders ordinary, WorktreeJournal journal, PreviousPrimary predecessor, TimeProvider clock,
                              IHostApplicationLifetime lifetime, ILogger<ManagedWorktrees> log) : BackgroundService
 {
+   readonly PrimarySettings _settings = settings;
+   readonly IPrivateRider _host = host;
+#pragma warning disable CA2213 //review: the container creates the singleton, as PrimaryServices registers it, and disposes of it.
+   readonly PrivateRiderBasePort _basePort = basePort;
+#pragma warning restore CA2213
+   readonly RiderReadiness _readiness = readiness;
+   readonly OrdinaryRiders _ordinary = ordinary;
+   readonly WorktreeJournal _journal = journal;
+   readonly PreviousPrimary _predecessor = predecessor;
+   readonly TimeProvider _clock = clock;
+   readonly IHostApplicationLifetime _lifetime = lifetime;
+   readonly ILogger<ManagedWorktrees> _log = log;
    readonly ConcurrentDictionary<string, ManagedWorktree> _open = new(StringComparer.OrdinalIgnoreCase);
    readonly ConcurrentDictionary<RegisteredWorktree, PendingWorktree> _starting = new();
    readonly SemaphoreSlim _changes = new(1);
@@ -19,11 +31,11 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
    public ManagedWorktree[] Open => [.._open.Values.Where(it => it.Ready)];
    public string[] Opening => [.._starting.Keys.Select(it => it.Root)];
 
-   public RegisteredWorktree? Registration(string path) => RegisteredWorktree.Find(path, settings.Trusted);
+   public RegisteredWorktree? Registration(string path) => RegisteredWorktree.Find(path, _settings.Trusted);
 
    public override async Task StartAsync(CancellationToken cancel)
    {
-      await journal.Recover(host, settings, cancel).caf();
+      await _journal.Recover(_host, _settings, cancel).caf();
       await base.StartAsync(cancel).caf();
    }
 
@@ -80,20 +92,20 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
       if(OpenOrOpeningSolutionOf(registration) is { } served && !RegisteredWorktree.SamePath(served.Path, solution)) throw served.RefusalOf(solution);
       if(_open.TryGetValue(registration.Root, out var existing) && existing.Registration == registration &&
          !existing.NeedsReopening && existing.TryUse() is { } lease) return lease;
-      var start = _starting.GetOrAdd(registration, _ => new PendingWorktree(solution, clock, (pending, cancel) => Start(registration, pending, cancel)));
+      var start = _starting.GetOrAdd(registration, _ => new PendingWorktree(solution, _clock, (pending, cancel) => Start(registration, pending, cancel)));
       // Another call may have begun opening another solution since.
       if(!RegisteredWorktree.SamePath(start.Solution, solution)) throw new OpenOrOpeningSolution(start.Solution, Opening: true).RefusalOf(solution);
-      return await start.AcquireLease(settings.Trusted, deadline, wait).caf();
+      return await start.AcquireLease(_settings.Trusted, deadline, wait).caf();
    }
 
    async Task<ManagedWorktree> Start(RegisteredWorktree registration, PendingWorktree pending, CancellationToken stop)
    {
-      using var stopping = CancellationTokenSource.CreateLinkedTokenSource(stop, lifetime.ApplicationStopping);
+      using var stopping = CancellationTokenSource.CreateLinkedTokenSource(stop, _lifetime.ApplicationStopping);
       try
       {
          return await OpenProject(registration, pending, stopping.Token).caf();
       }
-      catch(Exception ex) { log.LogWarning("Opening {Solution}, {WarmUp}: {Reason}", pending.Solution, pending.WarmUp, ex.Message); throw; }
+      catch(Exception ex) { _log.LogWarning("Opening {Solution}, {WarmUp}: {Reason}", pending.Solution, pending.WarmUp, ex.Message); throw; }
       finally { _starting.TryRemove(registration, out _); }
    }
 
@@ -104,10 +116,10 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
       try
       {
          ManagedWorktree project;
-         if(!predecessor.HasStopped)
+         if(!_predecessor.HasStopped)
          {
             warmUp.WaitsFor("the primary that handed this one the port to close its projects and stop its private Rider");
-            await predecessor.Stopped(cancel).caf();
+            await _predecessor.Stopped(cancel).caf();
          }
          RejectIfAllInUse(registration);
          await _changes.WaitAsync(cancel).caf();
@@ -124,15 +136,15 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
             {
                if(existing != null) await Close(existing, existing.Registration != registration, opening).caf();
                await RequireNoOrdinaryRider(registration, opening).caf();
-               await basePort.Held(warmUp.WaitsFor, opening).caf();
+               await _basePort.Held(warmUp.WaitsFor, opening).caf();
                await MakeRoom(pending, opening).caf();
-               if(basePort.GetBackendPortError() is { } error) throw NoCapacity(error, _open.Values);
+               if(_basePort.GetBackendPortError() is { } error) throw NoCapacity(error, _open.Values);
                warmUp.WaitsFor("Rider to open the solution");
                opening.ThrowIfCancellationRequested();
-               opened = new ManagedWorktree(registration, pending, clock);
-               journal.Opening(registration, solution);
+               opened = new ManagedWorktree(registration, pending, _clock);
+               _journal.Opening(registration, solution);
                _open[registration.Root] = opened;
-               opened.ServedBy(await host.OpenAsync(registration, solution, warmUp.WaitsFor, opening).caf());
+               opened.ServedBy(await _host.OpenAsync(registration, solution, warmUp.WaitsFor, opening).caf());
                return opened;
             }, cancel).caf();
          }
@@ -140,7 +152,7 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
 
          return await Within(HowLongWarmingUpMayTake, "Loading, indexing and generating the solution's sources in Rider", async warming =>
          {
-            await readiness.Wait(project, warmUp, warming).caf();
+            await _readiness.Wait(project, warmUp, warming).caf();
             await _changes.WaitAsync(warming).caf();
             try
             {
@@ -177,7 +189,7 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
    void RejectIfAllInUse(RegisteredWorktree registration)
    {
       var occupied = _open.Values;
-      if(occupied.Count >= settings.MaxPrivateWorktrees &&
+      if(occupied.Count >= _settings.MaxPrivateWorktrees &&
          !occupied.Any(it => RegisteredWorktree.SamePath(it.Registration.Root, registration.Root) || it.CanMakeRoom))
          throw WorktreeLimitReached(occupied);
    }
@@ -189,15 +201,15 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
    async Task MakeRoom(PendingWorktree pending, CancellationToken cancel)
    {
       var occupied = _open.Values;
-      if(occupied.Count < settings.MaxPrivateWorktrees) return;
+      if(occupied.Count < _settings.MaxPrivateWorktrees) return;
       foreach(var worktree in occupied.Where(it => it.CanMakeRoom).OrderByDescending(it => it.IdleFor))
       {
          var discard = Registration(worktree.Registration.Root) != worktree.Registration;
          cancel.ThrowIfCancellationRequested();
          if(!worktree.TryBeginIdleClose()) continue;
          pending.WarmUp.WaitsFor($"Rider to close {worktree.SolutionPath} to make room");
-         log.LogInformation("Closing {Solution}, idle for {Seconds:0.0} seconds, to open {Requested}. The private Rider reached its limit of {Limit} worktrees.",
-                            worktree.SolutionPath, worktree.IdleFor.TotalSeconds, pending.Solution, settings.MaxPrivateWorktrees);
+         _log.LogInformation("Closing {Solution}, idle for {Seconds:0.0} seconds, to open {Requested}. The private Rider reached its limit of {Limit} worktrees.",
+                             worktree.SolutionPath, worktree.IdleFor.TotalSeconds, pending.Solution, _settings.MaxPrivateWorktrees);
          await FinishClose(worktree, discard, cancel).caf();
          return;
       }
@@ -206,7 +218,7 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
 
    InvalidOperationException WorktreeLimitReached(ICollection<ManagedWorktree> occupied)
    {
-      var limit = settings.MaxPrivateWorktrees;
+      var limit = _settings.MaxPrivateWorktrees;
       var worktrees = limit == 1 ? "worktree" : "worktrees";
       var reason = occupied.Any(it => it.LastCloseFailure != null) ? "cleanup is pending after a failed close"
                  : limit == 1 ? "it is in use" : "all are in use";
@@ -235,7 +247,7 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
 
    async Task RequireNoOrdinaryRider(RegisteredWorktree tree, CancellationToken cancel)
    {
-      if((await ordinary.Solutions(cancel).caf()).Any(it => RegisteredWorktree.SamePath(it.WorkTree, tree.Root)))
+      if((await _ordinary.Solutions(cancel).caf()).Any(it => RegisteredWorktree.SamePath(it.WorkTree, tree.Root)))
          throw new InvalidOperationException($"An ordinary Rider has worktree '{tree.Root}' open.");
    }
 
@@ -288,7 +300,7 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
          if(!remove && _open.TryGetValue(current.Root, out var selected) && !RegisteredWorktree.SamePath(path, selected.SolutionPath))
             throw new InvalidOperationException($"The worktree serves '{selected.SolutionPath}'.");
          if(_open.TryGetValue(current.Root, out var opened)) await Close(opened, opened.Registration != current, cancel).caf();
-         if(remove) await current.Remove(settings.Trusted).caf();
+         if(remove) await current.Remove(_settings.Trusted).caf();
          return opened != null || closedAsItsStartEnded;
       }
       finally { _changes.Release(); }
@@ -308,12 +320,12 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
       Interlocked.Increment(ref _requestsToEndThePrivateRider);
       try
       {
-         log.LogWarning("Ending the private Rider at once: {Why}", why);
-         await host.EndAtOnceAsync(CancellationToken.None).caf();
+         _log.LogWarning("Ending the private Rider at once: {Why}", why);
+         await _host.EndAtOnceAsync(CancellationToken.None).caf();
          foreach(var worktree in _open.Values) worktree.EndedWithItsRider();
          // Each would wait out its warm-up's 15 minutes for the ended Rider's backend. The next call starts one anew.
          foreach(var starting in _starting.Values) starting.Cancel();
-         log.LogWarning("Ended the private Rider: its {Count} worktrees open again at their next calls.", _open.Count);
+         _log.LogWarning("Ended the private Rider: its {Count} worktrees open again at their next calls.", _open.Count);
       }
       finally { Interlocked.Decrement(ref _requestsToEndThePrivateRider); }
    }
@@ -346,14 +358,14 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
 
    async Task FinishClose(ManagedWorktree worktree, bool discard, CancellationToken cancel)
    {
-      var started = clock.GetTimestamp();
+      var started = _clock.GetTimestamp();
       try
       {
-         await host.CloseAsync(worktree.SolutionPath, discard || worktree.SolutionFileIsGone, cancel).caf();
-         if(_open.Count == 1) await host.StopAsync(cancel).caf();
-         journal.Closed(worktree.Registration);
+         await _host.CloseAsync(worktree.SolutionPath, discard || worktree.SolutionFileIsGone, cancel).caf();
+         if(_open.Count == 1) await _host.StopAsync(cancel).caf();
+         _journal.Closed(worktree.Registration);
          _open.TryRemove(worktree.Registration.Root, out _);
-         log.LogInformation("Closed {Solution} in {Seconds:0.0} seconds.", worktree.SolutionPath, clock.GetElapsedTime(started).TotalSeconds);
+         _log.LogInformation("Closed {Solution} in {Seconds:0.0} seconds.", worktree.SolutionPath, _clock.GetElapsedTime(started).TotalSeconds);
       }
       catch(Exception error) { worktree.RetryCloseLater(error.Message); throw; }
    }
@@ -373,15 +385,15 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
    /// </remarks>
    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
    {
-      using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), clock);
-      var cachesChecked = clock.GetTimestamp();
+      using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), _clock);
+      var cachesChecked = _clock.GetTimestamp();
       while(await timer.WaitForNextTickAsync(stoppingToken).caf())
       {
-         if(clock.GetElapsedTime(cachesChecked) >= BetweenCacheChecks)
+         if(_clock.GetElapsedTime(cachesChecked) >= BetweenCacheChecks)
          {
-            cachesChecked = clock.GetTimestamp();
+            cachesChecked = _clock.GetTimestamp();
             try { await NoteCorruptedCaches(stoppingToken).caf(); }
-            catch(Exception ex) when(!stoppingToken.IsCancellationRequested) { log.LogWarning("Checking Rider's caches: {Reason}", ex.Message); }
+            catch(Exception ex) when(!stoppingToken.IsCancellationRequested) { _log.LogWarning("Checking Rider's caches: {Reason}", ex.Message); }
          }
 
          if(!await _changes.WaitAsync(0, stoppingToken).caf()) continue;
@@ -391,19 +403,19 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
             foreach(var item in _open.Values)
             {
                var previous = item.LastCloseFailure;
-               if(clock.GetUtcNow() < previous?.RetryAt) continue;
+               if(_clock.GetUtcNow() < previous?.RetryAt) continue;
                try
                {
                   var discard = Registration(item.Registration.Root) != item.Registration;
                   if(discard && _starting.TryGetValue(item.Registration, out var starting)) starting.Cancel();
                   if(item.Idle && (discard || !_starting.ContainsKey(item.Registration) &&
-                                   (!item.Ready || item.NeedsReopening || item.IdleFor >= TimeSpan.FromSeconds(settings.IdleSeconds))))
+                                   (!item.Ready || item.NeedsReopening || item.IdleFor >= TimeSpan.FromSeconds(_settings.IdleSeconds))))
                      await Close(item, discard, stoppingToken).caf();
                }
                catch(Exception ex) when(!stoppingToken.IsCancellationRequested)
                {
                   if(previous?.Reason != ex.Message)
-                     log.LogWarning("Worktree maintenance of {Solution}: {Reason}", item.SolutionPath, ex.Message);
+                     _log.LogWarning("Worktree maintenance of {Solution}: {Reason}", item.SolutionPath, ex.Message);
                }
             }
          }
@@ -425,7 +437,7 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
       foreach(var (worktree, _) in open.Zip(rows).Where(it => (bool?)it.Second?["cachesCorrupted"] == true))
       {
          worktree.MarkCachesCorrupted();
-         log.LogWarning("Rider's caches of {Solution} are corrupted: it is opened again once no call uses it.", worktree.SolutionPath);
+         _log.LogWarning("Rider's caches of {Solution} are corrupted: it is opened again once no call uses it.", worktree.SolutionPath);
       }
    }
 
@@ -465,7 +477,7 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
       try
       {
          while(_open.Values.Any(it => !it.Idle)) await Task.Delay(100, cancel).caf();
-         await journal.Recover(host, settings, cancel).caf();
+         await _journal.Recover(_host, _settings, cancel).caf();
       }
       finally { _changes.Release(); }
    }

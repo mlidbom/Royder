@@ -14,6 +14,7 @@ namespace Royder.Primary.Transport;
 sealed class LateEditOutcomes(PrimarySettings settings)
 {
    const int InlineLength = 1500;
+   readonly PrimarySettings _settings = settings;
    readonly IThreadShared<Dictionary<string, List<string>>> _untold = IThreadShared.New(new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase));
 
    /// <summary>
@@ -28,7 +29,7 @@ sealed class LateEditOutcomes(PrimarySettings settings)
 
       try
       {
-         var folder = Directory.CreateDirectory(settings.LateRenamesFolder);
+         var folder = Directory.CreateDirectory(_settings.LateRenamesFolder);
          var file = Path.Combine(folder.FullName, $"{Guid.NewGuid():N}.txt");
          File.WriteAllText(file, text);
          return $"Read the full batch answer, including any items to send again, in\n{file}";

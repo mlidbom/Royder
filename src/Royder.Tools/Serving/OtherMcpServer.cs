@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.IO;
 using System.Net;
@@ -28,7 +29,7 @@ sealed class OtherMcpServer(int port)
          stream.Write(bytes, 0, bytes.Length);
 
       using var response = (HttpWebResponse)webRequest.GetResponse();
-      using var reader = new StreamReader(response.GetResponseStream(), Encoding.UTF8);
+      using var reader = new StreamReader(response.GetResponseStream()!, Encoding.UTF8);
       return reader.ReadToEnd();
    }
 }

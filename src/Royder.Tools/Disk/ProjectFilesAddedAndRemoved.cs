@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using JetBrains.Application.changes;
@@ -41,10 +42,10 @@ sealed class ProjectFilesAddedAndRemoved
    }
 
    /// <summary>The files added to a project so far.</summary>
-   public IReadOnlyList<string> Added => _added.Locked(it => it.OrderBy(path => path).ToList());
+   public IReadOnlyList<string> Added => _added.Locked(it => it.OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ToList());
 
    /// <summary>The files removed from a project so far.</summary>
-   public IReadOnlyList<string> Removed => _removed.Locked(it => it.OrderBy(path => path).ToList());
+   public IReadOnlyList<string> Removed => _removed.Locked(it => it.OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ToList());
 
    /// <summary>Ends the record: what <see cref="Added" /> and <see cref="Removed" /> list no longer grows.</summary>
    public void End() => _recording.Terminate();

@@ -34,30 +34,33 @@ namespace Royder.Disk;
 /// </remarks>
 sealed class CacheRepairs(ISolution solution, IShellLocks locks)
 {
+   readonly ISolution _solution = solution;
+   readonly IShellLocks _locks = locks;
+
    static readonly ILogger Log = Logger.GetLogger<CacheRepairs>();
 
    /// <summary>Rebuilds ReSharper's caches of <paramref name="files"/>, on the main thread under the write lock.</summary>
    public async Task Repair(Lifetime lifetime, IReadOnlyCollection<string> files)
    {
-      await locks.ExecuteOrQueueReadLockAsync(lifetime,
-                                              "Royder.CacheRepairs",
-                                              () => locks.ExecuteWithWriteLock(() =>
-                                              {
-                                                 var psi = solution.GetPsiServices();
-                                                 foreach(var sourceFile in files.SelectMany(SourceFilesAt).Where(it => it.IsValid()))
-                                                 {
-                                                    psi.Files.MarkAsDirty(sourceFile);
-                                                    psi.Caches.MarkAsDirty(sourceFile);
-                                                 }
+      await _locks.ExecuteOrQueueReadLockAsync(lifetime,
+                                               "Royder.CacheRepairs",
+                                               () => _locks.ExecuteWithWriteLock(() =>
+                                               {
+                                                  var psi = _solution.GetPsiServices();
+                                                  foreach(var sourceFile in files.SelectMany(SourceFilesAt).Where(it => it.IsValid()))
+                                                  {
+                                                     psi.Files.MarkAsDirty(sourceFile);
+                                                     psi.Caches.MarkAsDirty(sourceFile);
+                                                  }
 
-                                                 psi.Files.CommitAllDocuments();
-                                              })).ConfigureAwait(false);
+                                                  psi.Files.CommitAllDocuments();
+                                               })).ConfigureAwait(false);
 
       Log.Verbose($"Rebuilt ReSharper's caches of {files.Count} files whose change on disk the project model hadn't registered: {string.Join(", ", files)}");
    }
 
    IEnumerable<IPsiSourceFile> SourceFilesAt(string file) =>
-      solution.FindProjectItemsByLocation(VirtualFileSystemPath.Parse(file, InteractionContext.SolutionContext))
-              .OfType<IProjectFile>()
-              .SelectMany(it => it.ToSourceFiles().ToList());
+      _solution.FindProjectItemsByLocation(VirtualFileSystemPath.Parse(file, InteractionContext.SolutionContext))
+               .OfType<IProjectFile>()
+               .SelectMany(it => it.ToSourceFiles().ToList());
 }

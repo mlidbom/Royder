@@ -12,9 +12,10 @@ namespace Royder.Primary.Transport;
 /// </remarks>
 sealed class AnswerDeadline(TimeSpan within)
 {
+   readonly TimeSpan _within = within;
    readonly long _started = Stopwatch.GetTimestamp();
 
-   public TimeSpan Within => within;
+   public TimeSpan Within => _within;
 
    /// <summary>The result of <paramref name="work"/>, or a <see cref="TimeoutException"/> once the deadline has passed.</summary>
    public Task<T> Awaited<T>(Task<T> work, CancellationToken cancel) => work.WaitAsync(Remaining, cancel);
@@ -26,5 +27,5 @@ sealed class AnswerDeadline(TimeSpan within)
    public TimeSpan Elapsed => Stopwatch.GetElapsedTime(_started);
 
    /// <summary>How long is left until the deadline: what the primary gives the tools it forwards the call to (<see cref="CallersDeadline"/>).</summary>
-   public TimeSpan Remaining => TimeSpan.FromTicks(Math.Max(0, (within - Elapsed).Ticks));
+   public TimeSpan Remaining => TimeSpan.FromTicks(Math.Max(0, (_within - Elapsed).Ticks));
 }

@@ -83,7 +83,7 @@ public class BrowseNamespaceTool : IMcpTool
                           if(typeElement.GetContainingType() == null)
                              types.Add(typeElement);
                        });
-      return [.. types.OrderBy(it => it.ShortName)];
+      return [.. types.OrderBy(it => it.ShortName, StringComparer.Ordinal)];
    }
 
    NamespaceJson NamespaceJsonOf(string namespaceName, bool withMembers)
@@ -97,7 +97,7 @@ public class BrowseNamespaceTool : IMcpTool
          skipped.Guard(type, () => types.Add(TypeJson.Of(type, withMembers)));
 
       return NamespaceJson.Of(namespaceName,
-                              [.. ns.GetNestedNamespaces(SymbolScope).Select(it => it.QualifiedName).OrderBy(it => it)],
+                              [.. ns.GetNestedNamespaces(SymbolScope).Select(it => it.QualifiedName).OrderBy(it => it, StringComparer.Ordinal)],
                               types,
                               skipped.Line);
    }
@@ -119,7 +119,7 @@ public class BrowseNamespaceTool : IMcpTool
 
       // Child namespaces
       var childNamespaces = targetNs.GetNestedNamespaces(symbolScope)
-                                    .OrderBy(ns => ns.ShortName)
+                                    .OrderBy(ns => ns.ShortName, StringComparer.Ordinal)
                                     .ToList();
 
       if(childNamespaces.Count > 0)

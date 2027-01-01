@@ -14,6 +14,9 @@ namespace Royder.Primary.Worktrees;
 /// </remarks>
 sealed class RiderReadiness(PrimarySettings settings, ToolCatalog catalog)
 {
+   readonly PrimarySettings _settings = settings;
+   readonly ToolCatalog _catalog = catalog;
+
    /// <remarks>
    ///   performance: A call to a worktree that opens waits for the source generators too, minutes in a solution of Compze's size.
    ///   It could be answered before they have run, with the note that a call to an open solution gets
@@ -24,7 +27,7 @@ sealed class RiderReadiness(PrimarySettings settings, ToolCatalog catalog)
    {
       while(true)
       {
-         if(RegisteredWorktree.Find(worktree.Registration.Root, settings.Trusted) != worktree.Registration) throw new InvalidOperationException("The worktree disappeared while Rider was opening it.");
+         if(RegisteredWorktree.Find(worktree.Registration.Root, _settings.Trusted) != worktree.Registration) throw new InvalidOperationException("The worktree disappeared while Rider was opening it.");
          var waitingFor = WhatRiderHasYetToDo(await worktree.Health(cancel).caf());
          if(waitingFor == null) return;
          warmUp.WaitsFor(waitingFor);
@@ -41,7 +44,7 @@ sealed class RiderReadiness(PrimarySettings settings, ToolCatalog catalog)
       if(row == null) return "Rider's backend to register the solution";
       if(row["healthFailed"] != null) return "Rider to report the solution's state, which it failed to";
       if((bool?)row["indexing"] != false) return "Rider to finish indexing it";
-      if((string?)row.SelectToken("tools.build") == null || (string?)row.SelectToken("tools.host") != catalog.HostHash) return "Rider to serve the staged tools";
+      if((string?)row.SelectToken("tools.build") == null || (string?)row.SelectToken("tools.host") != _catalog.HostHash) return "Rider to serve the staged tools";
       var generators = row.Property("sourceGeneratorsReady", StringComparison.Ordinal);
       if(generators == null) throw new InvalidOperationException("This managed Rider build does not report source generator readiness.");
       return generators.Value.Type == JTokenType.Null || (bool?)generators.Value == true

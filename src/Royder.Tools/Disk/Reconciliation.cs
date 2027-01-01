@@ -27,28 +27,31 @@ namespace Royder.Disk;
 /// </remarks>
 sealed class Reconciliation(ISolution solution, IShellLocks locks)
 {
+   readonly ISolution _solution = solution;
+   readonly IShellLocks _locks = locks;
+
    /// <summary>
    ///   Reconciles <paramref name="documents"/> with disk on the main thread under the write lock. They are taken, and
    ///   whether each has unsaved edits is asked, there, so an edit made since the caller looked is never overwritten.
    /// </summary>
    public async Task Reconcile(Lifetime lifetime, Func<IEnumerable<IDocument>> documents, Dictionary<IDocument, DocumentEdit>? recovering = null) =>
-      await locks.ExecuteOrQueueReadLockAsync(lifetime,
-                                              "Royder.Reconciliation",
-                                              () =>
-                                              {
-                                                 locks.ExecuteWithWriteLock(() =>
-                                                 {
-                                                    if(solution.TryGetComponent<IDocumentStorageHelpers>() is not DocumentOperationsImpl operations)
-                                                       return;
+      await _locks.ExecuteOrQueueReadLockAsync(lifetime,
+                                               "Royder.Reconciliation",
+                                               () =>
+                                               {
+                                                  _locks.ExecuteWithWriteLock(() =>
+                                                  {
+                                                     if(_solution.TryGetComponent<IDocumentStorageHelpers>() is not DocumentOperationsImpl operations)
+                                                        return;
 
-                                                    foreach(var document in documents())
-                                                       if(File.Exists(document.Moniker) && (!operations.IsDocumentUnsaved(document) || HoldsOnlyThisEdit(document)))
-                                                          operations.SynchronizeDocumentContentsWithStorage(document, VirtualFileSystemPath.Parse(document.Moniker, InteractionContext.SolutionContext));
+                                                     foreach(var document in documents())
+                                                        if(File.Exists(document.Moniker) && (!operations.IsDocumentUnsaved(document) || HoldsOnlyThisEdit(document)))
+                                                           operations.SynchronizeDocumentContentsWithStorage(document, VirtualFileSystemPath.Parse(document.Moniker, InteractionContext.SolutionContext));
 
-                                                    solution.GetPsiServices().Files.CommitAllDocuments();
+                                                     _solution.GetPsiServices().Files.CommitAllDocuments();
 
-                                                    bool HoldsOnlyThisEdit(IDocument document) =>
-                                                       recovering != null && recovering.TryGetValue(document, out var change) && document.GetText() == change.After;
-                                                 });
-                                              }).ConfigureAwait(false);
+                                                     bool HoldsOnlyThisEdit(IDocument document) =>
+                                                        recovering != null && recovering.TryGetValue(document, out var change) && document.GetText() == change.After;
+                                                  });
+                                               }).ConfigureAwait(false);
 }

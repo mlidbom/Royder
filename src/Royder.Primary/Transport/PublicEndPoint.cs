@@ -9,7 +9,9 @@ namespace Royder.Primary.Transport;
 /// </summary>
 sealed class PublicEndPoint(IPEndPoint address) : EndPoint
 {
-   public override AddressFamily AddressFamily => address.AddressFamily;
+   readonly IPEndPoint _address = address;
 
-   public override string ToString() => address.ToString();
+   public override AddressFamily AddressFamily => _address.AddressFamily;
+
+   public override string ToString() => _address.ToString();
 }

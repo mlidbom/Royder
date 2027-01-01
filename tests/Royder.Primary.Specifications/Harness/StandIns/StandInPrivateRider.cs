@@ -13,6 +13,8 @@ namespace Royder.Primary.Specifications.Harness.StandIns;
 /// </summary>
 sealed class StandInPrivateRider(string toolsBuild, string stagedHost) : AStandInRider, IPrivateRider, IAsyncDisposable
 {
+   readonly string _toolsBuild = toolsBuild;
+   readonly string _stagedHost = stagedHost;
    readonly ConcurrentDictionary<string, string> _open = new(StringComparer.OrdinalIgnoreCase);
    readonly ConcurrentDictionary<string, StandInServer> _backends = new(StringComparer.OrdinalIgnoreCase);
    readonly ConcurrentQueue<string> _opened = new();
@@ -70,9 +72,6 @@ sealed class StandInPrivateRider(string toolsBuild, string stagedHost) : AStandI
 
    /// <summary>What must finish before the private Rider's processes end, as when waiting for its supervisor.</summary>
    public Task WhileEndingAtOnce { private get; set; } = Task.CompletedTask;
-
-   /// <summary>The port of the backend that serves <paramref name="solution"/>.</summary>
-   public int PortOfTheBackendOf(string solution) => _backends[solution].Port;
 
    /// <summary>Whether a backend serves <paramref name="solution"/>: from its open until its close, or its backend's end.</summary>
    public bool HasABackendFor(string solution) => _backends.ContainsKey(solution);
@@ -134,7 +133,7 @@ sealed class StandInPrivateRider(string toolsBuild, string stagedHost) : AStandI
       return _open.Keys.Select(it => AsItReportsTheRow(new JObject
       {
          ["path"] = it, ["indexing"] = false,
-         ["tools"] = new JObject { ["build"] = toolsBuild, ["host"] = stagedHost },
+         ["tools"] = new JObject { ["build"] = _toolsBuild, ["host"] = _stagedHost },
          ["sourceGeneratorsReady"] = true
       })).OfType<JObject>();
    }

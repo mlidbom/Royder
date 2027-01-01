@@ -13,7 +13,7 @@ using Compze.Threading.Tasks;
 namespace Royder.Primary.Hosting;
 
 /// <summary>Owns one recoverable private Rider JVM. Commands affecting its projects are serialized across primary processes.</summary>
-internal sealed class SharedRiderHost : IPrivateRider
+sealed class SharedRiderHost : IPrivateRider
 {
    readonly SharedRiderSettings settings;
    readonly RiderSupervisor supervisor;
@@ -76,6 +76,7 @@ internal sealed class SharedRiderHost : IPrivateRider
       return new RiderEndpoint(http,backend.Port);
    }
 
+   // ReSharper disable once ClassNeverInstantiated.Local RiderSupervisor.Read deserializes it from package.json.
    sealed record Package(bool PrivateProjectStores);
 
    bool SupportsPrivateProjectStores() =>

@@ -41,7 +41,7 @@ public class GetSolutionStructureTool : IMcpTool
       var sb = new StringBuilder();
 
       var projects = _solution.GetAllProjects()
-                              .Where(p => p.ProjectFileLocation != null && !p.ProjectFileLocation.IsEmpty)
+                              .Where(p => !p.ProjectFileLocation.IsEmpty)
                               .ToList();
 
       sb.Append(solutionPath).Append(" — ").Append(projects.Count).Append(" projects").Append('\n');
@@ -53,12 +53,12 @@ public class GetSolutionStructureTool : IMcpTool
 
          // Target frameworks
          var tfms = project.TargetFrameworkIds;
-         if(tfms != null && tfms.Any())
+         if(tfms.Any())
             sb.Append("  frameworks: ").Append(string.Join(", ", tfms.Select(t => t.ToString()))).Append('\n');
 
          // Project references
          var projectRefs = new HashSet<string>();
-         foreach(var tfm in project.TargetFrameworkIds ?? Enumerable.Empty<JetBrains.Util.Dotnet.TargetFrameworkIds.TargetFrameworkId>())
+         foreach(var tfm in tfms)
          {
             foreach(var reference in project.GetProjectReferences(tfm))
             {
@@ -69,7 +69,7 @@ public class GetSolutionStructureTool : IMcpTool
          }
 
          if(projectRefs.Count > 0)
-            sb.Append("  references: ").Append(string.Join(", ", projectRefs.OrderBy(r => r))).Append('\n');
+            sb.Append("  references: ").Append(string.Join(", ", projectRefs.OrderBy(r => r, StringComparer.OrdinalIgnoreCase))).Append('\n');
 
          // File count
          var fileCount = project.GetAllProjectFiles().Count();
@@ -78,7 +78,7 @@ public class GetSolutionStructureTool : IMcpTool
          // File list (optional)
          if(includeFiles)
          {
-            foreach(var file in project.GetAllProjectFiles().OrderBy(f => f.Location.FullPath))
+            foreach(var file in project.GetAllProjectFiles().OrderBy(f => f.Location.FullPath, StringComparer.OrdinalIgnoreCase))
             {
                sb.Append("    ").Append(root.Relative(file.Location.FullPath)).Append('\n');
             }

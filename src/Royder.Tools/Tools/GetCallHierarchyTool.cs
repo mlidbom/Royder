@@ -67,7 +67,7 @@ public class GetCallHierarchyTool : IMcpTool
       using var context = CompilationContexts.For(declaredElement);
 
       var members = Overloads.NamedBy(arguments, declaredElement);
-      var starts = members.Select(Callee.StartingAt).OfType<Callee>().ToList();
+      var starts = members.Select(Callee.StartingAt).Where(it => it != null).ToList();
       if(starts.Count == 0)
          return $"{PsiHelpers.GetQualifiedName(declaredElement)} is a {declaredElement.GetElementType().PresentableName}: " +
                 "only a method, a constructor, an operator, a local function or a property has a call tree.";

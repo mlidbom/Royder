@@ -5,8 +5,8 @@ using System.Linq;
 using System.Text;
 using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Psi;
+using JetBrains.ReSharper.Psi.Resolve;
 using JetBrains.ReSharper.Psi.Search;
-using JetBrains.ReSharper.Psi.Tree;
 using Newtonsoft.Json.Linq;
 
 namespace Royder.Tools;
@@ -120,7 +120,7 @@ public class FindUsagesTool : IMcpAlwaysLoadedTool
                if(excludeTests && IsTest(projectName, Relative(filePath)))
                   return FindExecution.Continue;
 
-               var refRange = refNode.GetContainingFile().GetDocumentRange(reference.Reference.GetTreeTextRange());
+               var refRange = reference.Reference.GetDocumentRange();
                if(refRange.IsValid())
                {
                   var (refLine, refCol) = PsiHelpers.GetLineColumn(refRange.StartOffset);
@@ -233,7 +233,7 @@ public class FindUsagesTool : IMcpAlwaysLoadedTool
          sb.Append($"… {files.Count - max} more files (raise maxResults)").Append('\n');
    }
 
-   void AppendGrouped(StringBuilder sb, List<RawUsage> usages)
+   static void AppendGrouped(StringBuilder sb, List<RawUsage> usages)
    {
       // Group by project → file
       var grouped = usages

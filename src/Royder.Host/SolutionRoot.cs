@@ -29,6 +29,8 @@ public sealed class SolutionRoot
    public string? Workspace { get; }
 
    public static SolutionRoot Of(ISolution solution) =>
+      //refactor: With the next change of the host, leave out both ?. ReSharper annotates ISolution.SolutionFilePath and
+      //   VirtualFileSystemPath.Directory as never null.
       Of(solution.SolutionFilePath?.Directory?.FullPath);
 
    public static SolutionRoot Of(string? directory) =>

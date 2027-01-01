@@ -59,7 +59,7 @@ sealed class HeadlessNamespaceRename : IHeadlessRename
    HeadlessNamespaceRename(RenameNamespaceWorkflow workflow, INamespace renamed)
    {
       _renamed = renamed;
-      _refactoring = (RenameNamespaceRefactoring)workflow.CreateRefactoring(_driver);
+      _refactoring = (RenameNamespaceRefactoring)workflow.CreateRefactoring(_driver)!;
    }
 
    /// <summary>

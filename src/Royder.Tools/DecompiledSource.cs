@@ -50,7 +50,7 @@ public sealed class DecompiledSource
       if(type?.Module is not IAssemblyPsiModule module)
          return null;
 
-      var translator = LanguageManager.Instance.TryGetService<IMetadataTranslator>(CSharpLanguage.Instance);
+      var translator = LanguageManager.Instance.TryGetService<IMetadataTranslator>(CSharpLanguage.Instance!);
       if(translator == null || !translator.IsAvailable)
          return null;
 

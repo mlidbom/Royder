@@ -100,14 +100,12 @@ public class ListQuickFixesTool : IMcpTool
       foreach(var highlightingInfo in atPosition)
       {
          var highlighting = highlightingInfo.Highlighting;
-         if(highlighting == null) continue;
-
          var highlightingType = highlighting.GetType().FullName ?? highlighting.GetType().Name;
 
          // QuickFixTable.EnumerateAvailableQuickFixes only requires read access and yields
          // QuickFixInstances for quick-fixes that reported IsAvailable() == true.
          var instances = unreadable.Read(() => $"the quick-fixes of {highlightingType}",
-                                         () => quickFixTable.EnumerateAvailableQuickFixes(highlightingInfo)?.ToList());
+                                         () => quickFixTable.EnumerateAvailableQuickFixes(highlightingInfo).ToList());
          if(instances == null) continue;
 
          foreach(var instance in instances)
@@ -121,14 +119,14 @@ public class ListQuickFixesTool : IMcpTool
             // Each quick-fix expands to one or more bulb actions. Use the stable
             // IQuickFix.CreateBulbItems() interface method; QuickFixInstance.CreateActionInstances
             // is an unstable internal API whose signature differs across Rider builds.
-            var bulbItems = unreadable.Read(() => $"the bulb items of {quickFixType}", () => instance.QuickFix.CreateBulbItems()?.ToList());
+            var bulbItems = unreadable.Read(() => $"the bulb items of {quickFixType}", () => instance.QuickFix.CreateBulbItems().ToList());
             if(bulbItems == null) continue;
 
             foreach(var bulbItem in bulbItems)
             {
                if(bulbItem == null) continue;
 
-               var text = unreadable.Read(() => $"the text of {quickFixType}", () => bulbItem.BulbAction?.Text);
+               var text = unreadable.Read(() => $"the text of {quickFixType}", () => bulbItem.BulbAction.Text);
 
                // Deduplicate identical fixes (same highlighting + fix type + text).
                var dedupKey = $"{highlightingType}|{quickFixType}|{text}";

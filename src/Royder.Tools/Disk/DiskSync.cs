@@ -250,7 +250,7 @@ public sealed class DiskSync
             nextRescan = DateTime.UtcNow + RescanAgainAfter;
          }
 
-         await Task.Delay(ReloadPoll).ConfigureAwait(false);
+         await Task.Delay(ReloadPoll, lifetime).ConfigureAwait(false);
       }
    }
 
@@ -270,12 +270,13 @@ public sealed class DiskSync
          }
          else if(projectFiles.Any(it => it.IsMissing))
             stale.Add(file);
-         else if(membershipOnly?.Contains(file) == true && projectFiles.Count > 0)
-            continue;
-         else if(PresentDocument(projectFiles) is not {} document)
-            absent.Add(file);
-         else if(!DiskText.Holds(file, document.GetText()))
-            stale.Add(file);
+         else if(projectFiles.Count == 0 || membershipOnly?.Contains(file) != true)
+         {
+            if(PresentDocument(projectFiles) is not {} document)
+               absent.Add(file);
+            else if(!DiskText.Holds(file, document.GetText()))
+               stale.Add(file);
+         }
       }
 
       return new DiskState(stale, absent, deleted);
@@ -390,7 +391,7 @@ public sealed class DiskReport
    public IReadOnlyList<string> UnansweredRescan { get; }
 }
 
-internal sealed class DiskState
+sealed class DiskState
 {
    public static readonly DiskState Clean = new DiskState([], [], []);
 

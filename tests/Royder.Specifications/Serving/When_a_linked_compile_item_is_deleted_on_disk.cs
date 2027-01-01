@@ -10,6 +10,7 @@ namespace Royder.Specifications.Serving;
 
 public class When_a_linked_compile_item_is_deleted_on_disk(TheSandboxWithTheFixtureSolution sandbox)
 {
+   readonly TheSandboxWithTheFixtureSolution _sandbox = sandbox;
    readonly SandboxMcpServer _server = sandbox.McpServer;
    readonly string _linked = sandbox.PathOf("Shared/StencilPattern.cs");
    readonly string _otherFile = sandbox.PathOf("Shapes/DrawingStencil.cs");
@@ -61,15 +62,15 @@ public class When_a_linked_compile_item_is_deleted_on_disk(TheSandboxWithTheFixt
    /// </summary>
    [XF] public void the_first_read_lists_the_restored_declaration_even_without_a_watcher_notification()
    {
-      var file = sandbox.PathOf("Shared/Library/BrushPattern.cs");
+      var file = _sandbox.PathOf("Shared/Library/BrushPattern.cs");
       var original = File.ReadAllBytes(file);
       try
       {
          File.Delete(file);
          SymbolsOf(file).Must().Contain("deleted on disk");
-         sandbox.DeployTheToolsAgain();
+         _sandbox.DeployTheToolsAgain();
          ReadOtherFile();
-         sandbox.ToolsAfterCollection();
+         _sandbox.ToolsAfterCollection();
       }
       finally
       {

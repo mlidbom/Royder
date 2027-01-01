@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Compze.Must;
 using Compze.xUnitBDD;
 using Newtonsoft.Json.Linq;
@@ -32,7 +33,7 @@ public class When_the_solution_file_a_Rider_has_open_for_a_checkout_is_renamed :
       ToolAnswer _namingTheNewSolution = null!;
       ToolAnswer _namingNoSolution = null!;
       ToolAnswer _namingTheOldSolution = null!;
-      ToolAnswer _namingTheNewSolutionOnceTheOldOneIsClosed = null!;
+      ToolAnswer _namingTheNewSolutionSentAgain = null!;
 
       public override async ValueTask InitializeAsync()
       {
@@ -49,8 +50,19 @@ public class When_the_solution_file_a_Rider_has_open_for_a_checkout_is_renamed :
 
          PrivateRider.AnswersTheHeldCall("find_usages", "The answer to the call in flight.", isError: false);
          await inFlight;
-         await Until(() => !PrivateRider.Running, "the project of the old solution to close, and the private Rider to stop");
-         _namingTheNewSolutionOnceTheOldOneIsClosed = await CallNaming(TheNewSolution);
+         _namingTheNewSolutionSentAgain = await CallNamingTheNewSolutionUntilItIsNotRefused();
+      }
+
+      /// <summary>The answer to the call sent again and again, as its refusal says to: the last refusal, if it is still refused after 15 seconds.</summary>
+      async Task<ToolAnswer> CallNamingTheNewSolutionUntilItIsNotRefused()
+      {
+         var waited = Stopwatch.StartNew();
+         while(true)
+         {
+            var answer = await CallNaming(TheNewSolution);
+            if(!answer.IsError || waited.Elapsed > TimeSpan.FromSeconds(15)) return answer;
+            await Task.Delay(50);
+         }
       }
 
       ToolAnswer RefusedUntilTheOldSolutionIsClosed =>
@@ -69,8 +81,8 @@ public class When_the_solution_file_a_Rider_has_open_for_a_checkout_is_renamed :
       [XF] public void the_old_solution_is_closed_once_discarding_its_private_settings() =>
          PrivateRider.Closed.Must().SequenceEqual([new StandInPrivateRider.Closing(TheOldSolution, Discarded: true)]);
 
-      [XF] public void a_call_naming_the_new_solution_is_answered_once_the_old_one_is_closed() =>
-         _namingTheNewSolutionOnceTheOldOneIsClosed.Must().Be(new ToolAnswer($"The private Rider answered find_usages for {TheNewSolution}", IsError: false));
+      [XF] public void a_call_naming_the_new_solution_sent_again_is_answered_within_seconds_of_the_call_in_flight() =>
+         _namingTheNewSolutionSentAgain.Must().Be(new ToolAnswer($"The private Rider answered find_usages for {TheNewSolution}", IsError: false));
    }
 
    public class and_it_is_the_private_Rider_still_opening_it : When_the_solution_file_a_Rider_has_open_for_a_checkout_is_renamed

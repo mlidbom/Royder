@@ -1,4 +1,5 @@
 using System.Globalization;
+using Compze.SystemBX;
 using Newtonsoft.Json.Linq;
 using Royder.Tools;
 
@@ -51,6 +52,9 @@ sealed class ReceivedToolCall
 
    /// <summary>The arguments the client gave the tool.</summary>
    public JObject Arguments { get; }
+
+   /// <summary>Whether the call asks for the JSON form of its answer, which a program reads.</summary>
+   public bool AsksForJson => Arguments["format"] is JValue format && format.ToString(CultureInfo.InvariantCulture).EqualsOrdinalIgnoreCase("json");
 
    /// <summary>The time by which the primary answers the call, from when it took the call up.</summary>
    public AnswerDeadline Deadline { get; }

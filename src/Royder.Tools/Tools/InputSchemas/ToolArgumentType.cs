@@ -17,9 +17,12 @@ sealed class ToolArgumentType(string? name)
 {
    readonly string? _name = name;
 
-   /// <summary>Whether <paramref name="value"/> gives the argument: null doesn't, nor an empty string where the type isn't a string.</summary>
+   public bool IsAnObject => _name == "object";
+
+   /// <summary>Whether <paramref name="value"/> gives the argument: null doesn't, nor an empty string for a number or a list.</summary>
+   /// <remarks>An empty string for a boolean is refused: taken as not given, an empty <c>dryRun</c> would have the tool make its edit.</remarks>
    public bool IsGiven(JToken value) =>
-      value.Type != JTokenType.Null && (_name == "string" || value.Type != JTokenType.String || value.ToString().Length > 0);
+      value.Type != JTokenType.Null && (_name is "string" or "boolean" || value.Type != JTokenType.String || value.ToString().Length > 0);
 
    /// <summary><paramref name="value"/> as a value of this type, or null when it isn't one.</summary>
    public JToken? Convert(JToken value) =>
@@ -36,7 +39,7 @@ sealed class ToolArgumentType(string? name)
    static int? Integer(JToken value) =>
       value.Type switch
       {
-         JTokenType.Integer or JTokenType.Float => Integer(value.Value<double>()),
+         JTokenType.Integer or JTokenType.Float => Integer(double.Parse(((JValue)value).ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture)),
          JTokenType.String                      => int.TryParse(value.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var integer) ? integer : null,
          _                                      => null
       };

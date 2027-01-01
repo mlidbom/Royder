@@ -92,6 +92,7 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
          return Rpc.ToolResult(call.Id, $"Ready: {path}");
       }
       var paths = FileArguments.Of(call.Arguments);
+      if(call.Arguments["solutionName"] is JContainer) return await RefusedUnrouted("The solution to call is named by one string.").caf();
       var selector = (string?)call.Arguments["solutionName"];
       var (chosen, refusal) = routing.Choose(selector, paths);
       if(chosen is { DesktopRiders: { } desktopRiders })
@@ -261,7 +262,7 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
       JObject answer;
       try { answer = await answering().caf(); }
       catch(Exception ex) when(!call.Cancel.IsCancellationRequested) { answer = Rpc.ToolResult(call.Id, ex.GetBaseException().Message, true); }
-      return ((string?)call.Arguments["format"]).EqualsOrdinalIgnoreCase("json") ? answer : outcomes.AddedTo(answer, workTree);
+      return call.AsksForJson ? answer : outcomes.AddedTo(answer, workTree);
    }
 
    /// <summary>

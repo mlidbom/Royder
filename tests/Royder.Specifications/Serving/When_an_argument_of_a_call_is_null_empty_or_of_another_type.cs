@@ -40,6 +40,16 @@ public class When_an_argument_of_a_call_is_null_empty_or_of_another_type(TheSand
    [XF] public void a_list_where_the_tool_takes_a_string_is_refused() =>
       sandbox.McpServer.Refusal("search_symbol", new { query = "Circle", kinds = ListOfKinds }).Must().Be("search_symbol: 'kinds' must be a string, not [\"type\",\"method\"].");
 
+   [XF] public void an_item_of_another_type_is_refused_by_its_place_in_the_list() =>
+      sandbox.McpServer.Refusal("find_usages", new { symbols = new object?[] { new { symbolName = "Shapes.Circle" }, null } }).Must().Be("find_usages: 'symbols[1]' must be an object, not null.");
+
+   [XF] public void a_number_too_large_for_any_line_is_refused_by_its_name() =>
+      sandbox.McpServer.Refusal("find_usages", new { filePath = Circle, line = UInt128.MaxValue, column = 8 }).Must().StartWith("find_usages: 'line' must be a whole number, not 3402823669");
+
+   /// <summary>Taken as not given, it would have the tool make its edit.</summary>
+   [XF] public void an_empty_dryRun_is_refused() =>
+      sandbox.McpServer.Refusal("rename_symbol", new { symbolName = "Shapes.Circle", newName = "Disk", dryRun = "" }).Must().Be("rename_symbol: 'dryRun' must be true or false, not \"\".");
+
    [XF] public void a_string_that_says_a_number_or_a_boolean_is_taken_as_one() =>
       Answer("find_usages", new { filePath = Circle, line = "4", column = "21", excludeTests = "true" }).Must().Contain("class Circle — ");
 

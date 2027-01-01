@@ -174,7 +174,9 @@ public sealed class InspectCodeTool : IMcpAsyncTool, IMcpExpandableTool
          return scopeLabel + CannotInspect(arguments, "Rider reloaded projects meanwhile.");
 
       if(!finished && issues.IsEmpty && scope.InspectedCount == 0)
-         return scopeLabel + CannotInspect(arguments, "the deadline came first.");
+         return scopeLabel + (whyLocal == null
+                                 ? "WARNING: The inspection ran out of time. It had found no issue yet, and can't say which files it got to. Call again, or narrow the scope."
+                                 : CannotInspect(arguments, "the deadline came first."));
 
       var answer = Answer(issues.ToList(), scope, whyLocal == null ? null : scope.InspectedCount, finished,
                           minSeverity, maxResults, stopwatch.Elapsed, whyLocal);

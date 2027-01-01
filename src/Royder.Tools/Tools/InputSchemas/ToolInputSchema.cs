@@ -64,13 +64,22 @@ public sealed class ToolInputSchema(string tool, JObject? schema)
          case null:         return (given, _refusals.Mistyped(path, type, given));
          case JObject item: return ReadObject(item, schema, $"{path}.");
          case JArray items:
-            var read = items.Select((item, index) => ReadItem(item, schema["items"], $"{path}[{index}].")).ToList();
+            var read = items.Select((item, index) => ReadItem(item, schema["items"], $"{path}[{index}]")).ToList();
             return (new JArray(read.Select(it => it.Item)), read.Select(it => it.Error).FirstOrDefault(it => it != null));
          case {} value: return (value, null);
       }
    }
 
-   (JToken Item, string? Error) ReadItem(JToken given, JToken? schema, string path) => given is JObject arguments ? ReadObject(arguments, schema, path) : (given, null);
+   (JToken Item, string? Error) ReadItem(JToken given, JToken? schema, string path)
+   {
+      if(schema == null) return (given, null);
+      var type = TypeIn(schema);
+      // A batch of symbols takes a name for the object that holds it (ToolBatch).
+      var standsForAnObject = type.IsAnObject && given.Type == JTokenType.String;
+      if(standsForAnObject) return (given, null);
+      if(!type.IsGiven(given) || type.Convert(given) is not {} item) return (given, _refusals.Mistyped(path, type, given));
+      return item is JObject arguments ? ReadObject(arguments, schema, $"{path}.") : (item, null);
+   }
 
    static List<string> UnknownIn(JObject given, JObject taken) =>
       [.. given.Properties().Where(it => taken[it.Name] == null && it.Value.Type != JTokenType.Null).Select(it => it.Name)];

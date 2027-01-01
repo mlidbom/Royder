@@ -59,7 +59,7 @@ public sealed class SymbolName
       for(var previous = ""; previous != bare;)
       {
          previous = bare;
-         bare = Decorations.Replace(bare, "");
+         bare = Decorations.Replace(bare, "").Trim();
       }
 
       var parts = PartsOf(bare);

@@ -10,8 +10,8 @@ namespace Royder.Tools.Json;
 ///   read it, and free to change.
 /// </summary>
 /// <remarks>
-///   A server without the JSON form ignores the argument and answers text, so a reader tells an outdated server by the
-///   answer's first character. Keep it so: tools ignore arguments they don't know.
+///   A reader tells a server without the JSON form by its answer: a refusal of the argument, with <c>isError</c>, or text
+///   from a build from before 2027-01-01, whose tools ignored an argument that they didn't have.
 /// </remarks>
 public static class JsonFormat
 {

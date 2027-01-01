@@ -59,6 +59,7 @@ Edit tools (`fix_usings`, `format_file`, `rename_symbol`, `generate_members`, `a
 
 ### Failures
 
+- A call with an argument that its tool doesn't have is refused, as an error that names the argument and what the tool takes.
 - A type or member ReSharper cannot read is skipped, and the result ends with `skipped N elements ReSharper failed to read (...)`.
 - In a batch, a failing item reports one error line under its header; the other items still answer.
 - A crash is reported as one line (`ReSharper failed on <tool>: <ExceptionType>: <message>`). The stack trace goes to the Rider log.

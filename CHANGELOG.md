@@ -44,6 +44,10 @@ plugin is a fork of.
 
 ### Changed
 
+- A call with an argument that its tool doesn't have is refused, as an error that names the argument and what the tool
+  takes, in an item of `symbols` or `renames` too, by the standalone primary's own tools as well. A call that names no
+  open solution is refused for both. Until now the argument was ignored without a word.
+
 - The plugin's name is Royder. It was .NET Analysis&Refactoring MCP. Its id is the same, so Rider updates it as before.
   The environment variable for its port is `ROYDER_PORT`. The old one, `DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT`, still
   works while `ROYDER_PORT` isn't set. If you have hidden its widget in the status bar, hide it once more: Rider
@@ -105,6 +109,9 @@ plugin is a fork of.
   and that `get_diagnostics`, or `inspect_code` with `changedSince`, reports those. It called itself a compile check.
 
 ### Fixed
+
+- `format_file`, `fix_usings`, `generate_members` and `apply_quick_fix` refuse `dryRun`, which they don't have. Called with
+  `dryRun: true`, they made the edit, and Rider wrote it to disk up to 4 seconds after the answer.
 
 - When a checkout's solution file is renamed or deleted while a Rider has it open, the standalone primary says so, and what
   to do to reach the checkout's other solution. It said to pass the solution whose file was gone.

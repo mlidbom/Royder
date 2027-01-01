@@ -23,7 +23,11 @@ static class ToolList
       return [ListSolutions, ..tools];
    }
 
-   static ToolDefinition ListSolutions =>
+   /// <summary>The definition of the tool named <paramref name="tool"/>, as <see cref="Of"/> lists it, or null.</summary>
+   public static ToolDefinition Find(OpenSolutions solutions, string tool) => Of(solutions).FirstOrDefault(it => it.Name == tool);
+
+   /// <summary>The one tool that the server answers itself, whatever solutions are open.</summary>
+   public static ToolDefinition ListSolutions =>
       new()
       {
          Name = "list_solutions",
@@ -34,7 +38,7 @@ static class ToolList
       };
 
    /// <summary><paramref name="tool"/>, with the parameter <c>solutionName</c> added to its schema.</summary>
-   static ToolDefinition WithSolutionName(ToolDefinition tool)
+   public static ToolDefinition WithSolutionName(ToolDefinition tool)
    {
       // A copy: a peer's schema is the registration's, which other requests read at the same time.
       var schema = (JObject)JsonOf.Value(tool.InputSchema).DeepClone();

@@ -70,8 +70,22 @@ public class ToolDefinition
    [JsonProperty("_meta", NullValueHandling = NullValueHandling.Ignore)]
    public object Meta { get; set; }
 
+   /// <summary>The definition of <paramref name="tool"/>, as its solution serves it.</summary>
+   public static ToolDefinition Of(IMcpTool tool) =>
+      new()
+      {
+         Name = tool.Name,
+         Description = tool.Description,
+         Annotations = tool.Annotations,
+         InputSchema = JsonOf.Value(tool.InputSchema),
+         Meta = MetaOf(tool)
+      };
+
+   /// <summary>Why a call with <paramref name="arguments"/> is refused (<see cref="ToolInputSchema.GetValidationError(JObject)"/>), or null.</summary>
+   public string GetValidationError(JObject arguments) => new ToolInputSchema(Name, JsonOf.Value(InputSchema) as JObject).GetValidationError(arguments);
+
    /// <summary>The <c>_meta</c> of <paramref name="tool"/>: none, unless Claude Code is to load it up front, or it edits files.</summary>
-   public static JObject MetaOf(IMcpTool tool)
+   static JObject MetaOf(IMcpTool tool)
    {
       var meta = new JObject();
       if(tool is IMcpAlwaysLoadedTool) meta["anthropic/alwaysLoad"] = true;

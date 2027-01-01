@@ -9,7 +9,7 @@
     <PackageReference Include="Compze.Threading" Version="0.33.0" />
     <PackageReference Include="Compze.SystemBX" Version="0.8.0-beta" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-    <Compile Include="../Royder.Tools/Serving/Routing/*.cs;../Royder.Tools/Tools/FileArguments.cs;../Royder.Tools/Tools/EditCall.cs;../Royder.Tools/Tools/CallersDeadline.cs;../Royder.Tools/McpInstructions.cs" Link="Routing/%(Filename)%(Extension)" />
+    <Compile Include="../Royder.Tools/Serving/Routing/*.cs;../Royder.Tools/Tools/FileArguments.cs;../Royder.Tools/Tools/ToolInputSchema.cs;../Royder.Tools/Tools/EditCall.cs;../Royder.Tools/Tools/CallersDeadline.cs;../Royder.Tools/McpInstructions.cs" Link="Routing/%(Filename)%(Extension)" />
     <!-- The private Rider's launcher compiles these with Add-Type. Of its code, the primary uses FileReplacement.cs. -->
     <Compile Remove="Hosting/Launcher/WindowsJob.cs;Hosting/Launcher/ConnectedRiderRequest.cs;Hosting/Launcher/TcpTable.cs" />
   </ItemGroup>

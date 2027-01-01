@@ -67,5 +67,5 @@ sealed class ModuleReferences(ISolution solution)
 
    /// <summary>The call's items: those of its batch, or the call itself.</summary>
    static IEnumerable<JObject> ItemsOf(JObject arguments) =>
-      arguments["renames"] is JArray renames ? renames.OfType<JObject>() : arguments["symbols"] is JArray symbols ? symbols.OfType<JObject>() : [arguments];
+      arguments["renames"] is JArray renames ? renames.OfType<JObject>() : [arguments];
 }

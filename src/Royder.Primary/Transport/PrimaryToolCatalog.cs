@@ -2,6 +2,7 @@ using System.Net.Sockets;
 using Royder;
 using Newtonsoft.Json.Linq;
 using Royder.Primary.Worktrees;
+using Royder.Tools;
 using Compze.Threading.Tasks;
 
 namespace Royder.Primary.Transport;
@@ -18,6 +19,7 @@ sealed class PrimaryToolCatalog(ToolCatalog pinned, OrdinaryRiders ordinary, Man
 {
    public const string Warm = "warm_worktree";
    public const string Close = "close_worktree";
+   public const string ListSolutions = "list_solutions";
    public const string OpenOnDemand = "An absolute filePath or .sln/.slnx solutionName opens its checkout, even with desktop Rider closed.";
    public const string Instructions = McpInstructions.Purpose + " " + OpenOnDemand;
 
@@ -35,10 +37,8 @@ sealed class PrimaryToolCatalog(ToolCatalog pinned, OrdinaryRiders ordinary, Man
       var managed = await ManagedTools(cancel).caf() ?? [];
       var tools = desktop.Concat(managed).Concat(pinned.Tools).OfType<JObject>().DistinctBy(it => (string?)it["name"]);
       // One sequence: JArray(tools, warm, close) inserted warm and close after the first tool, counting tools as one place.
-      var listed = new JArray(tools.Append(
-         ManagementTool(Warm, "Optionally open a trusted checkout ahead of the first analysis call. Pass its absolute solution filename and wait for readiness.")).Append(
-         ManagementTool(Close, "Close the managed Rider project. Answers Closed once its backend and workers exited, or Still closing: call again to wait on. The worktree stays on disk.")));
-      listed.OfType<JObject>().Single(it => (string?)it["name"] == "list_solutions")["description"] =
+      var listed = new JArray(tools.Append(WarmTool).Append(CloseTool));
+      listed.OfType<JObject>().Single(it => (string?)it["name"] == ListSolutions)["description"] =
          "List currently open solutions. " + OpenOnDemand;
       foreach(var tool in listed.OfType<JObject>())
          if(tool.SelectToken("inputSchema.properties.solutionName") is JObject selector)
@@ -52,7 +52,24 @@ sealed class PrimaryToolCatalog(ToolCatalog pinned, OrdinaryRiders ordinary, Man
 
    /// <summary>The definition of <paramref name="tool"/>: the pinned catalog's, or else the one a Rider lists now.</summary>
    public async Task<JObject?> Definition(string tool, CancellationToken cancel) =>
-      pinned.Definition(tool) ?? (await Listed(cancel).caf()).OfType<JObject>().FirstOrDefault(it => (string?)it["name"] == tool);
+      pinned.Definition(tool) ?? await ListedDefinition(tool, cancel).caf();
+
+   /// <summary>
+   ///   Why a call of <paramref name="tool"/> that reaches no Rider is refused for its <paramref name="arguments"/>, if the
+   ///   tool doesn't have them all: as a Rider lists the tool now, whose build can take more than the pinned catalog's.
+   /// </summary>
+   public async Task<string?> GetValidationError(string tool, JObject arguments, CancellationToken cancel) =>
+      GetValidationError(tool, await ListedDefinition(tool, cancel).caf(), arguments);
+
+   /// <summary>Why a call of <paramref name="tool"/> is refused for its <paramref name="arguments"/>, if it is one that the primary answers itself. The Riders check those of their own.</summary>
+   public string? GetValidationErrorOfOwnTool(string tool, JObject arguments) =>
+      GetValidationError(tool, tool switch { Warm => WarmTool, Close => CloseTool, ListSolutions => pinned.Definition(ListSolutions), _ => null }, arguments);
+
+   static string? GetValidationError(string tool, JObject? definition, JObject arguments) =>
+      new ToolInputSchema(tool, definition?["inputSchema"] as JObject).GetValidationError(arguments);
+
+   async Task<JObject?> ListedDefinition(string tool, CancellationToken cancel) =>
+      (await Listed(cancel).caf()).OfType<JObject>().FirstOrDefault(it => (string?)it["name"] == tool);
 
    /// <summary>The private Rider's tools, while it has a managed worktree open: as the first of their backends that answers lists them.</summary>
    async Task<JArray?> ManagedTools(CancellationToken cancel)
@@ -62,6 +79,12 @@ sealed class PrimaryToolCatalog(ToolCatalog pinned, OrdinaryRiders ordinary, Man
          catch(HttpRequestException ex) when(ex.GetBaseException() is SocketException { SocketErrorCode: SocketError.ConnectionRefused }) { } // It closed since.
       return null;
    }
+
+   static JObject WarmTool =>
+      ManagementTool(Warm, "Optionally open a trusted checkout ahead of the first analysis call. Pass its absolute solution filename and wait for readiness.");
+
+   static JObject CloseTool =>
+      ManagementTool(Close, "Close the managed Rider project. Answers Closed once its backend and workers exited, or Still closing: call again to wait on. The worktree stays on disk.");
 
    static JObject ManagementTool(string name, string description) => new()
    {

@@ -58,6 +58,7 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
 
    async Task<JObject> Call(ReceivedToolCall call)
    {
+      if(catalog.GetValidationErrorOfOwnTool(call.Tool, call.Arguments) is {} invalid) return Rpc.ToolResult(call.Id, invalid, true);
       var managementPath = call.Tool is PrimaryToolCatalog.Close or PrimaryToolCatalog.Warm ? AbsoluteSolution((string?)call.Arguments["solutionPath"]) : null;
       var managementTarget = managementPath == null ? null : worktrees.Registration(managementPath);
       var desktop = await ordinary.Solutions(call.Cancel).caf();
@@ -65,7 +66,7 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
          pinned.Tools.Count - 1, desktopRiders: null));
       var all = desktop.Concat(managed).DistinctBy(it => it.FilePath, StringComparer.OrdinalIgnoreCase).ToList();
       var routing = new SolutionRouting<ServingSolution>(all);
-      if(call.Tool == "list_solutions")
+      if(call.Tool == PrimaryToolCatalog.ListSolutions)
       {
          var listed = routing.Listed();
          listed["hint"] = PrimaryToolCatalog.OpenOnDemand;
@@ -102,13 +103,17 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
       if(!await catalog.Provides(call.Tool, call.Cancel).caf())
          return Rpc.ToolResult(call.Id, $"No tools build Royder serves provides '{call.Tool}'.", true);
       var explicitPath = AbsoluteSolution(selector);
-      if(chosen == null && selector != null && explicitPath == null) return Rpc.ToolResult(call.Id, $"{refusal} {PrimaryToolCatalog.OpenOnDemand}", true);
+      if(chosen == null && selector != null && explicitPath == null) return await RefusedUnrouted($"{refusal} {PrimaryToolCatalog.OpenOnDemand}").caf();
       var absolutePaths = paths.Where(Path.IsPathFullyQualified).Select(Path.GetFullPath).ToArray();
       var anchor = chosen?.FilePath ?? explicitPath ?? absolutePaths.FirstOrDefault();
       var registration = anchor == null ? null : worktrees.Registration(anchor);
-      if(registration == null) return Rpc.ToolResult(call.Id, anchor == null ? $"{refusal} {PrimaryToolCatalog.OpenOnDemand}" :
-         chosen == null ? $"{refusal} {NotOpenable(anchor)}" : "The managed worktree is no longer registered.", true);
+      if(registration == null) return await RefusedUnrouted(anchor == null ? $"{refusal} {PrimaryToolCatalog.OpenOnDemand}" :
+         chosen == null ? $"{refusal} {NotOpenable(anchor)}" : "The managed worktree is no longer registered.").caf();
       return await WithLateEditOutcomes(call, registration.Root, () => InThePrivateRider(registration)).caf();
+
+      // A misspelled filePath names no solution, and the refusal alone would only ask for one.
+      async Task<JObject> RefusedUnrouted(string why) =>
+         Rpc.ToolResult(call.Id, await catalog.GetValidationError(call.Tool, call.Arguments, call.Cancel).caf() is {} unknown ? $"{unknown}\n{why}" : why, true);
 
       async Task<JObject> InThePrivateRider(RegisteredWorktree worktree)
       {

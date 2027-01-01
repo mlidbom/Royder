@@ -15,7 +15,7 @@ public class When_previewing_a_batch_of_renames(TheSandboxWithTheFixtureSolution
       var original = File.ReadAllText(file);
       object[] renames =
       [
-         new { symbolName = "Shapes.Palette", newName = "Paintbox", dryRun = false },
+         new { symbolName = "Shapes.Palette", newName = "Paintbox" },
          new { symbolName = "Shapes.Palette.Count", newName = "ColorCount" }
       ];
       var answer = _sandbox.McpServer.CallTool("rename_symbol", new { renames, dryRun = true });

@@ -7,10 +7,6 @@
         "IJ_MCP_LAUNCH_ORIGIN": "${IJ_MCP_LAUNCH_ORIGIN:-}"
       }
     },
-    "dotnet-analysis-and-refactoring": {
-      "type": "http",
-      "url": "http://127.0.0.1:23751/"
-    },
     "sherlock": {
       "type": "stdio",
       "command": "${USERPROFILE}/AppData/Local/Cloyt/bin/cloyt-mcp-launcher.exe",

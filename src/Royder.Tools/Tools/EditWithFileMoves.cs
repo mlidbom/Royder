@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using DotNetAnalysisAndRefactoringMcp.Disk;
+using Royder.Disk;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   An edit whose answer depends on which files moved after the save. Each item in a batch owns its moves.

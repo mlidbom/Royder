@@ -3,11 +3,11 @@ using System.Text.Json.Nodes;
 using Compze.SystemBX;
 using Compze.Must;
 using Compze.xUnitBDD;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment.Riders;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.UnfinishedEdits;
+namespace Royder.Specifications.UnfinishedEdits;
 
 /// <summary>
 ///   A rename of <c>Kettle</c>, whose caller's deadline is 12 seconds, while ReSharper's module references take 20 to

@@ -1,8 +1,8 @@
 using System.Text.RegularExpressions;
 using Compze.SystemBX;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Processes;
+using Royder.DevelopmentEnvironment.Processes;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Warnings;
+namespace Royder.DevelopmentEnvironment.Warnings;
 
 /// <summary>
 ///   The warnings in every sproj of the repository's solution once a build of it has ended, whether that build compiled

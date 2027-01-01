@@ -3,7 +3,7 @@ using System.Linq;
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.Tree;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   Where a declaration is, as an editor's go-to-declaration puts the caret: its file, and the line and column of
@@ -60,7 +60,7 @@ public sealed class DeclarationSite
          return null;
 
       var (line, column) = PsiHelpers.GetLineColumn(range.StartOffset);
-      return new DeclarationSite(sourceFile.GetLocation().FullPath, DotNetAnalysisAndRefactoringMcp.GeneratedFile.Of(sourceFile), line, column);
+      return new DeclarationSite(sourceFile.GetLocation().FullPath, Royder.GeneratedFile.Of(sourceFile), line, column);
    }
 
    /// <summary>

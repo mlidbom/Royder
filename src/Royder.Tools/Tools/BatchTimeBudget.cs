@@ -2,9 +2,9 @@
 using System;
 using System.Globalization;
 using System.Threading.Tasks;
-using DotNetAnalysisAndRefactoringMcp.ToolCallRecords;
+using Royder.ToolCallRecords;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   How long a batch of edits, such as <see cref="RenameSymbolTool"/>'s <c>renames</c>, may go on starting edits, so that its

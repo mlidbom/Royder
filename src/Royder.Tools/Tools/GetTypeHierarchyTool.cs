@@ -1,9 +1,9 @@
-using DotNetAnalysisAndRefactoringMcp.TypeHierarchies;
 using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Psi;
 using Newtonsoft.Json.Linq;
+using Royder.TypeHierarchies;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 public class GetTypeHierarchyTool : IMcpTool
 {

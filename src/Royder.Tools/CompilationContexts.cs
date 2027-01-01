@@ -2,7 +2,7 @@
 using System;
 using JetBrains.ReSharper.Psi;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   The ambient <see cref="CompilationContextCookie"/> ReSharper's analysis expects the IDE to have set.

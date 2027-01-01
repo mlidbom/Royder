@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using DotNetAnalysisAndRefactoringMcp.Tools.Json;
 using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.Caches;
 using Newtonsoft.Json.Linq;
+using Royder.Tools.Json;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 public class BrowseNamespaceTool : IMcpTool
 {

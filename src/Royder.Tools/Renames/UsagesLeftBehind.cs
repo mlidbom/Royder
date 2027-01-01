@@ -7,7 +7,7 @@ using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.Tree;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames;
+namespace Royder.Renames;
 
 /// <summary>
 ///   References in code with the old sname that Rider cannot resolve. These may belong to the renamed

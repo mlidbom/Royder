@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.CallTrees;
+namespace Royder.CallTrees;
 
 /// <summary>
 ///   The calls a call tree left out, being outside its <see cref="CallScope"/>: those into compiled code counted by

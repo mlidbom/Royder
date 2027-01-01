@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.JsonForm;
+namespace Royder.Specifications.JsonForm;
 
 /// <summary>get_call_hierarchy's outgoing tree with format: "json", from the property Sketch.Caption, whose getter makes a Palette and mixes two of its colors.</summary>
 public class When_asking_for_an_outgoing_call_tree_in_the_JSON_form(TheSandboxWithTheFixtureSolution sandbox)

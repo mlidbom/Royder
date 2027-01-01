@@ -7,7 +7,6 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using DotNetAnalysisAndRefactoringMcp.Disk.Restores;
 using JetBrains.Application.Components;
 using JetBrains.Application.Threading.Tasks;
 using JetBrains.Lifetimes;
@@ -15,8 +14,9 @@ using JetBrains.ProjectModel;
 using JetBrains.ProjectModel.ProjectsHost;
 using JetBrains.ProjectModel.ProjectsHost.SolutionHost;
 using Newtonsoft.Json.Linq;
+using Royder.Disk.Restores;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   Rider's Reload Project, for projects whose model in Rider is stale, and a wait until the reload is done: Rider has

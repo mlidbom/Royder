@@ -4,7 +4,7 @@ using System.IO;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Serving.Routing;
+namespace Royder.Serving.Routing;
 
 /// <summary>
 ///   The solution a repository names as the one for its files, in a <see cref="FileName"/> at the root of its work tree:

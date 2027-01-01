@@ -1,7 +1,7 @@
 using System.IO.MemoryMappedFiles;
 using System.Text;
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.FailuresAfterAnEdit;
+namespace Royder.Specifications.FailuresAfterAnEdit;
 
 /// <summary>
 ///   A base and override in different files. Windows won't let Rider truncate the base's file

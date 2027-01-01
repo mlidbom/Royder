@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation.IncomingCallTree;
+namespace Royder.Specifications.Navigation.IncomingCallTree;
 
 /// <summary>
 ///   DetailedSketch.Describe overrides Sketch.Describe, which Sketch.Draw calls on itself, and calls it through

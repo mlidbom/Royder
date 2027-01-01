@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 /// <summary>
 ///   A rename of <c>Shapes.Drawing.Renaming.Thermometer.Freezing</c>, which tuples passed to a generic method read, whose

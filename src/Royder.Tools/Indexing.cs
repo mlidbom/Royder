@@ -4,7 +4,7 @@ using JetBrains.Lifetimes;
 using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Psi.Caches;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   ReSharper's indexing of a solution: the updating of its caches, all of them once the solution opens, and a changed

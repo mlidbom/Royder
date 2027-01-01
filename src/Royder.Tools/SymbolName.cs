@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   A symbol as an agent writes it: <c>Type</c>, <c>Type.Member</c>, <c>Ns.Type.Member</c>, optionally with

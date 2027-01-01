@@ -7,7 +7,7 @@ using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.CSharp.Tree;
 using JetBrains.ReSharper.Psi.Tree;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames;
+namespace Royder.Renames;
 
 /// <summary>
 ///   The <see cref="ImplicitlyNamedTupleElement"/>s whose implicit name is the old name of what a rename renames, found

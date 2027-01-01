@@ -3,11 +3,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using DotNetAnalysisAndRefactoringMcp.Disk;
 using JetBrains.ProjectModel;
 using Newtonsoft.Json.Linq;
+using Royder.Disk;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   A tool's <c>changedSince</c> argument, a git ref, and its shorthand <c>changed: true</c> for <c>HEAD</c>: every

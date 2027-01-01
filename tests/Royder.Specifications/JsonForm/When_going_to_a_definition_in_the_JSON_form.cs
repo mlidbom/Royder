@@ -5,7 +5,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.JsonForm;
+namespace Royder.Specifications.JsonForm;
 
 /// <summary>
 ///   go_to_definition with format: "json", which the .NET Terminal Symbol Linker reads instead of the text: one shape

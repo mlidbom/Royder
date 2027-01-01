@@ -1,4 +1,4 @@
-package dev.magnus.dotnetanalysisandrefactoringmcp
+package dev.magnus.royder
 
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.ui.popup.JBPopupFactory

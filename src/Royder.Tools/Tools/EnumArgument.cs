@@ -2,7 +2,7 @@
 using System;
 using System.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   An argument whose value is one of a few words the tool lists, as a JSON schema's <c>enum</c> does, such as

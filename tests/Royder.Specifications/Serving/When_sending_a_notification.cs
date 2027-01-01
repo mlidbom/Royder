@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving;
+namespace Royder.Specifications.Serving;
 
 /// <summary>A JSON-RPC request without an id, such as <c>notifications/initialized</c>, which a client sends after connecting.</summary>
 public class When_sending_a_notification(TheSandboxWithTheFixtureSolution sandbox)

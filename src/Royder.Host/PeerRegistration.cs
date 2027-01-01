@@ -1,6 +1,6 @@
 using Newtonsoft.Json.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   A solution of another Rider, a peer, registered with this one's MCP server, the primary: the primary forwards the

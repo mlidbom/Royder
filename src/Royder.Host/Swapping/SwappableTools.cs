@@ -4,14 +4,14 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using DotNetAnalysisAndRefactoringMcp.Threading;
 using JetBrains.Application;
 using JetBrains.Application.Parts;
 using JetBrains.Lifetimes;
 using JetBrains.Util;
 using Newtonsoft.Json.Linq;
+using Royder.Threading;
 
-namespace DotNetAnalysisAndRefactoringMcp.Swapping;
+namespace Royder.Swapping;
 
 /// <summary>
 ///   The tools build the host serves calls with: the newest one built against this host, which it looks for at every

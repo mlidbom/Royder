@@ -10,7 +10,7 @@ using JetBrains.ReSharper.Psi.Impl;
 using JetBrains.ReSharper.Psi.Search;
 using JetBrains.ReSharper.Psi.Tree;
 
-namespace DotNetAnalysisAndRefactoringMcp.CallTrees;
+namespace Royder.CallTrees;
 
 /// <summary>
 ///   What a call runs, which a <see cref="OutgoingCallTreeNode"/> shows: a method, a constructor, an operator or a local

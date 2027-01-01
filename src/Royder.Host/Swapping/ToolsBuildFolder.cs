@@ -3,9 +3,9 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
-using DotNetAnalysisAndRefactoringMcp.Tools;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.Swapping;
+namespace Royder.Swapping;
 
 /// <summary>
 ///   A folder of tools builds, one subfolder each, named so that the newest sorts last: the tools assembly with its

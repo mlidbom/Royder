@@ -11,7 +11,7 @@ using JetBrains.ReSharper.Psi.DataContext;
 using JetBrains.ReSharper.Psi.Resolve;
 using JetBrains.ReSharper.Refactorings.RenameTupleComponent;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames;
+namespace Royder.Renames;
 
 /// <summary>
 ///   Rider's rename of a named tuple element, such as <c>Name</c> in <c>(bool Found, string? Name)</c>, run with no

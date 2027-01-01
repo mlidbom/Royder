@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using JetBrains.ProjectModel;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames.Batches;
+namespace Royder.Renames.Batches;
 
 /// <summary>All targets resolved at the start of a batch, following edits in the documents and moves on disk.</summary>
 sealed class BatchRenameTargets

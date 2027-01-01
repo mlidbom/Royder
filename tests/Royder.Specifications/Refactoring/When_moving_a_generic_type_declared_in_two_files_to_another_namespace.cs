@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 /// <summary>
 ///   <c>Shelf&lt;TItem&gt;</c>, a generic type declared in two parts, <c>Shelf.cs</c> and <c>Shelf.Slot.cs</c>, and used in

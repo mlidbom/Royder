@@ -13,7 +13,7 @@ using JetBrains.ReSharper.Psi.DataContext;
 using JetBrains.ReSharper.Psi.Tree;
 using JetBrains.ReSharper.Refactorings.RenameNamespace;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames;
+namespace Royder.Renames;
 
 /// <summary>
 ///   Rider's Rename Namespace, run with no dialog: ReSharper's <see cref="RenameNamespaceWorkflow"/>, which renames a

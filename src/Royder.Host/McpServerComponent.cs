@@ -5,12 +5,12 @@ using System.Threading;
 using JetBrains.Application.Parts;
 using JetBrains.Lifetimes;
 using JetBrains.ProjectModel;
-using DotNetAnalysisAndRefactoringMcp.Disk;
-using DotNetAnalysisAndRefactoringMcp.Swapping;
-using DotNetAnalysisAndRefactoringMcp.Threading;
-using DotNetAnalysisAndRefactoringMcp.Tools;
+using Royder.Disk;
+using Royder.Swapping;
+using Royder.Threading;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   An open solution, registered with the MCP server: it holds what of the solution outlives a tools build, the file

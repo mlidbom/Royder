@@ -4,7 +4,7 @@ using System.Text;
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.Impl;
 
-namespace DotNetAnalysisAndRefactoringMcp.TypeHierarchies;
+namespace Royder.TypeHierarchies;
 
 /// <summary>
 ///   A type's <see cref="Supertypes"/> or <see cref="Subtypes"/>, to a depth: what <c>get_type_hierarchy</c> answers, as

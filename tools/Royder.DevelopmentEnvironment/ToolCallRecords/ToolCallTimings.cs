@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.ToolCallRecords;
+namespace Royder.DevelopmentEnvironment.ToolCallRecords;
 
 /// <summary>
 ///   How long tool calls took, per tool, from their <see cref="ToolCallRecord"/>s: how many there were, how many

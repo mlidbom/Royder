@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+namespace Royder.DevelopmentEnvironment.Riders;
 
 /// <summary>
 ///   Who holds the <see cref="SandboxTurn"/>: what for, which process, since when, and, for a holder that lets go by a

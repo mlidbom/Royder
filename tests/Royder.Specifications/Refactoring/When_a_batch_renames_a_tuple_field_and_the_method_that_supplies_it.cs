@@ -2,7 +2,7 @@ using Compze.Must;
 using Compze.SystemBX;
 using Compze.xUnitBDD;
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 public class When_a_batch_renames_a_tuple_field_and_the_method_that_supplies_it(TheSandboxWithTheFixtureSolution sandbox)
 {

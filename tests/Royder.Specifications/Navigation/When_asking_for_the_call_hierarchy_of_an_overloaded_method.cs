@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation;
+namespace Royder.Specifications.Navigation;
 
 /// <summary>
 ///   Palette.Mix has two overloads: the three-color one calls the two-color one, which calls Mixer.Of. Overloads share a

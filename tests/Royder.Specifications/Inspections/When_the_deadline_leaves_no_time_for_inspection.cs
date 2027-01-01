@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Inspections;
+namespace Royder.Specifications.Inspections;
 
 public class When_the_deadline_leaves_no_time_for_inspection(TheSandboxWithTheFixtureSolution sandbox)
 {

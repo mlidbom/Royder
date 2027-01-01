@@ -3,7 +3,7 @@ using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.Pointers;
 using Newtonsoft.Json.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames.Batches.TargetTracking;
+namespace Royder.Renames.Batches.TargetTracking;
 
 /// <summary>
 ///   Finds a target again by ReSharper's pointer to it, which finds a symbol by what identifies it, such as its name

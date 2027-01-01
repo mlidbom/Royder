@@ -12,7 +12,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 SHELL = REPOSITORY / "src/Royder.Host/McpShellComponent.cs"
-SERVING = "DotNetAnalysisAndRefactoringMcp.Serving"
+SERVING = "Royder.Serving"
 PORTS = {"rider": 23751, "headless": 23900}
 LOCAL_HTTP = build_opener(ProxyHandler({}))
 
@@ -25,7 +25,7 @@ def position(line_fragment, caret_after):
 
 
 def cases():
-    method = dict(symbolName="DotNetAnalysisAndRefactoringMcp.McpShellComponent.WatchdogPing", kind="method")
+    method = dict(symbolName="Royder.McpShellComponent.WatchdogPing", kind="method")
     base = dict(symbolName=f"{SERVING}.OpenSolution", kind="type")
     derived = dict(symbolName=f"{SERVING}.LocalSolution", kind="type")
     file = dict(filePath=str(SHELL))

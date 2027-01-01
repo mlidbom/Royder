@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using DotNetAnalysisAndRefactoringMcp.Disk;
+using Royder.Disk;
 using JetBrains.Application;
 using JetBrains.Application.Changes;
 using JetBrains.Application.Threading;
@@ -18,7 +18,7 @@ using JetBrains.ReSharper.Feature.Services.QuickFixes;
 using JetBrains.ReSharper.Psi;
 using Newtonsoft.Json.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 /// Applies ReSharper inspection quick-fixes across a whole file headlessly, by inspection id —

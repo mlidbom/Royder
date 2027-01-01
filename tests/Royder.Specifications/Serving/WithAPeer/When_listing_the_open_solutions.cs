@@ -5,7 +5,7 @@ using Xunit;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving.WithAPeer;
+namespace Royder.Specifications.Serving.WithAPeer;
 
 [Collection(nameof(WithThePeerRider))]
 public class When_listing_the_open_solutions(TheSandboxWithTheFixtureSolution sandbox, ThePeerRider peer)

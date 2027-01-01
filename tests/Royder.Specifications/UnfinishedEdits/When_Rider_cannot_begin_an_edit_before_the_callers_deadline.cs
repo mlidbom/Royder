@@ -3,11 +3,11 @@ using System.Text.Json.Nodes;
 using Compze.SystemBX;
 using Compze.Must;
 using Compze.xUnitBDD;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment.Riders;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.UnfinishedEdits;
+namespace Royder.Specifications.UnfinishedEdits;
 
 /// <summary>
 ///   A rename of <c>Kettle.Boil</c>, whose caller's deadline is 4 seconds, while a dry run holds Rider's main thread for 8: an

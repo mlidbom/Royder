@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 /// <summary>
 ///   <c>Exhibit</c>, in <c>Shapes.Web</c>, which references ASP.NET Core, and used in <c>Gallery.cs</c>, renamed for real

@@ -10,7 +10,7 @@ using JetBrains.ReSharper.Psi.Transactions;
 using JetBrains.Util;
 using Newtonsoft.Json.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 /// Implements IMcpSelfTransactingWriteTool because cleanup/style modes use CodeCleanupRunner

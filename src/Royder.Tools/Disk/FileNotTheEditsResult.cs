@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   A file an edit changed that, once Rider had saved it, held other text than the edit gave Rider's copy: Rider's

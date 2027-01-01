@@ -1,10 +1,10 @@
 using System.Text.Json.Nodes;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Plugin;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Processes;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment;
+using Royder.DevelopmentEnvironment.Plugin;
+using Royder.DevelopmentEnvironment.Processes;
+using Royder.DevelopmentEnvironment.Riders;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentTools;
+namespace Royder.DevelopmentTools;
 
 /// <summary>
 ///   The command line of the plugin's development tools: the <see cref="SandboxRider"/> that builds are tested in, and

@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Inspections;
+namespace Royder.Specifications.Inspections;
 
 /// <summary>A position is checked against the file, and the answer says what's out of range (2026-11-15).</summary>
 public class When_asking_for_the_diagnostics_at_a_position_outside_the_file(TheSandboxWithTheFixtureSolution sandbox)

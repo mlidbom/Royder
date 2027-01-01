@@ -5,7 +5,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 /// <summary>
 ///   <c>OpenedProcess</c>, a partial class with <c>[LibraryImport]</c> methods, whose bodies .NET's LibraryImport source

@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
-using DotNetAnalysisAndRefactoringMcp.Protocol;
-using DotNetAnalysisAndRefactoringMcp.Tools;
 using JetBrains.Util;
 using JetBrains.Util.Logging;
 using Newtonsoft.Json.Linq;
+using Royder.Protocol;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.Serving;
+namespace Royder.Serving;
 
 /// <summary>A solution open in a peer, another Rider, which registered it with this one: its calls are forwarded to the peer.</summary>
 sealed class PeerSolution(IMcpServer server, PeerRegistration peer) : OpenSolution(peer.SolutionName, peer.SolutionPath)

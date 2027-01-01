@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation.OutgoingCallTree;
+namespace Royder.Specifications.Navigation.OutgoingCallTree;
 
 /// <summary>DetailedSketch.Describe calls base.Describe(), which runs Sketch.Describe itself, never an override of it.</summary>
 public class When_a_method_calls_the_member_it_overrides_through_base(TheSandboxWithTheFixtureSolution sandbox)

@@ -2,13 +2,13 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using DotNetAnalysisAndRefactoringMcp.Disk;
-using DotNetAnalysisAndRefactoringMcp.Tools;
 using JetBrains.Lifetimes;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Royder.Disk;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames.Batches;
+namespace Royder.Renames.Batches;
 
 /// <summary>
 ///   A batch item's refactoring and its save. Whether the save verified the files on disk, which ToolCall tells it,

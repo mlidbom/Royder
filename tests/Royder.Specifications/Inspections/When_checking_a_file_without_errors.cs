@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Inspections;
+namespace Royder.Specifications.Inspections;
 
 public class When_checking_a_file_without_errors(TheSandboxWithTheFixtureSolution sandbox)
 {

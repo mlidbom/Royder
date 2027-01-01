@@ -5,14 +5,14 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using DotNetAnalysisAndRefactoringMcp.Disk;
-using DotNetAnalysisAndRefactoringMcp.Disk.Restores;
-using DotNetAnalysisAndRefactoringMcp.ToolCallRecords;
 using JetBrains.Lifetimes;
 using JetBrains.ProjectModel.ProjectsHost;
 using Newtonsoft.Json.Linq;
+using Royder.Disk;
+using Royder.Disk.Restores;
+using Royder.ToolCallRecords;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   What a refactoring's call waits for before its work begins on Rider's main thread, where nothing stops it once it has

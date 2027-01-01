@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation;
+namespace Royder.Specifications.Navigation;
 
 /// <summary>
 ///   Palette.Mix has two overloads. Overloads share a qualified name, so until 2026-11-24 a name described whichever

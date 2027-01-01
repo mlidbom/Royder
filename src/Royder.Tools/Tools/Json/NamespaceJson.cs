@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools.Json;
+namespace Royder.Tools.Json;
 
 /// <summary>A namespace <c>browse_namespace</c> was asked for, in the <see cref="JsonFormat">JSON form</see>.</summary>
 public sealed class NamespaceJson

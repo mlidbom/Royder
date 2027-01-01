@@ -1,7 +1,7 @@
 using Compze.Must;
 using Compze.xUnitBDD;
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 /// <summary>
 ///   Shapes.csproj holds <c>Examples/LeafletExample.cs</c> as a None item, and Shapes.Web.csproj compiles it through a

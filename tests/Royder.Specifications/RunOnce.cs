@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.Specifications;
+namespace Royder.Specifications;
 
 /// <summary>
 ///   The setup a specification class shares among its specifications, run once, by the first of them: xUnit makes an

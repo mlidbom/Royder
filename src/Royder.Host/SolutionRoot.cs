@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using JetBrains.ProjectModel;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   Where relative paths start: the solution's directory, and the work tree above it.

@@ -7,10 +7,10 @@ using JetBrains.Application;
 using JetBrains.ProjectModel;
 using JetBrains.Util;
 using Newtonsoft.Json.Linq;
-using DotNetAnalysisAndRefactoringMcp.Disk;
-using DotNetAnalysisAndRefactoringMcp.FileErrors;
+using Royder.Disk;
+using Royder.FileErrors;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 public class GetFileErrorsTool : IMcpTool, IMcpExpandableTool
 {

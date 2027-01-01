@@ -1,8 +1,8 @@
 using Compze.SystemBX;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Plugin;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment.Plugin;
+using Royder.DevelopmentEnvironment.Riders;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentTools;
+namespace Royder.DevelopmentTools;
 
 /// <summary>
 ///   The <c>sandbox start</c> command: starts the sandbox Rider within this checkout's <see cref="SandboxExperiment"/>,

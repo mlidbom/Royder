@@ -1,6 +1,6 @@
 using Compze.SystemBX;
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Inspections;
+namespace Royder.Specifications.Inspections;
 
 /// <summary>Wait for solution-wide results in the sandbox, both on opening the fixture and after reloads.</summary>
 static class SolutionWideInspection

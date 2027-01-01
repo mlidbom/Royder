@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation.TypeHierarchy;
+namespace Royder.Specifications.Navigation.TypeHierarchy;
 
 public class When_asking_for_the_subtypes_of_a_class_that_has_none(TheSandboxWithTheFixtureSolution sandbox)
 {

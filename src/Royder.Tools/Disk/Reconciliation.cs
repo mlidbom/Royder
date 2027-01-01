@@ -12,7 +12,7 @@ using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Psi;
 using JetBrains.Util;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   Rider's copy of documents brought back in line with their files on disk, through Rider's own

@@ -11,7 +11,7 @@ using JetBrains.ProjectModel.Properties;
 using JetBrains.ReSharper.Feature.Services.Protocol;
 using JetBrains.Rider.Model;
 
-namespace DotNetAnalysisAndRefactoringMcp.Serving;
+namespace Royder.Serving;
 
 /// <summary>Reports when Rider's Roslyn worker has synchronized its project model and ReSharper has applied
 /// its source-generator results, including a result with no generated documents.</summary>

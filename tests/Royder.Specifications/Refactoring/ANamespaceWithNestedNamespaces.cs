@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 /// <summary>
 ///   A namespace of its own, <c>Shapes.Drawing.</c><see cref="Name"/>, which a specification writes into the fixture

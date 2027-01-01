@@ -11,7 +11,7 @@ using JetBrains.ReSharper.Psi.Tree;
 using JetBrains.ReSharper.Refactorings.Rename;
 using JetBrains.ReSharper.Resources.Shell;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames;
+namespace Royder.Renames;
 
 /// <summary>
 ///   References in later clauses resolve to query parameters and anonymous type properties.

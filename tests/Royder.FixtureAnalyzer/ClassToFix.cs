@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 
-namespace DotNetAnalysisAndRefactoringMcp.FixtureAnalyzer;
+namespace Royder.FixtureAnalyzer;
 
 /// <summary>
 ///   The class a diagnostic of the fixture analyzer reports, as its quick-fix reads it from the diagnostic: its name and

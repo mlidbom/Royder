@@ -5,7 +5,7 @@ using Xunit;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving.WithAPeer;
+namespace Royder.Specifications.Serving.WithAPeer;
 
 [Collection(nameof(WithThePeerRider))]
 public class When_a_call_names_the_peers_solution_by_its_path_segment(TheSandboxWithTheFixtureSolution sandbox, ThePeerRider peer)

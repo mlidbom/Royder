@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.CallTrees;
+namespace Royder.CallTrees;
 
 /// <summary>How a <see cref="OutgoingCallTreeNode"/> is reached from the node above it.</summary>
 public enum HowReached

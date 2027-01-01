@@ -13,7 +13,7 @@ using JetBrains.ProjectModel;
 using JetBrains.Util;
 using JetBrains.Util.Logging;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   The documents of a solution whose text differs from their files on disk until Rider saves them, such as those an

@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation;
+namespace Royder.Specifications.Navigation;
 
 /// <summary>
 ///   The members of ShapeExtensions' C# 14 extension block: Shapes.Drawing.Growing.Enlargements calls Grown and reads

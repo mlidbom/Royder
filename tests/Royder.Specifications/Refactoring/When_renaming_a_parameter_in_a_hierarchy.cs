@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 /// <summary>Each method of <c>ParameterRenames.IPixelMap</c> has a rename of its own.
 /// The two implementations use different parameter snames.</summary>

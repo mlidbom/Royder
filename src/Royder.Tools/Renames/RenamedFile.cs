@@ -3,7 +3,7 @@ using System;
 using System.IO;
 using JetBrains.Util;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames;
+namespace Royder.Renames;
 
 /// <summary>
 ///   A file that a rename renamed, as Rider's Rename renames a type's file named after it: its full path before, and

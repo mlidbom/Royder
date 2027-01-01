@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using Compze.SystemBX;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment.Riders;
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving;
+namespace Royder.Specifications.Serving;
 
 /// <summary>
 ///   The second sandbox Rider, the first one's peer, with a solution open: its MCP server registers the solution with

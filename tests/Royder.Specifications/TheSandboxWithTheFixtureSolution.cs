@@ -2,12 +2,12 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using Compze.SystemBX;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Plugin;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.ToolCallRecords;
+using Royder.DevelopmentEnvironment;
+using Royder.DevelopmentEnvironment.Plugin;
+using Royder.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment.ToolCallRecords;
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications;
+namespace Royder.Specifications;
 
 /// <summary>
 ///   The sandbox Rider running this working tree's build of the plugin, with a fresh copy of the fixture solution

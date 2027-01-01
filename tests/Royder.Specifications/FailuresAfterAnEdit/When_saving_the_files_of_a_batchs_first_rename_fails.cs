@@ -1,11 +1,11 @@
 using System.Text.Json.Nodes;
 using Compze.Must;
 using Compze.xUnitBDD;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment.Riders;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.FailuresAfterAnEdit;
+namespace Royder.Specifications.FailuresAfterAnEdit;
 
 /// <summary>
 ///   A batch that renames <c>Toaster.Toast</c> and then <c>Toaster.Pop</c>, whose call's save of the first rename's files

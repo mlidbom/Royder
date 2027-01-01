@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving;
+namespace Royder.Specifications.Serving;
 
 public class When_listing_the_open_solutions(TheSandboxWithTheFixtureSolution sandbox)
 {

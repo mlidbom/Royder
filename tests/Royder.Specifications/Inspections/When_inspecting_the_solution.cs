@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Inspections;
+namespace Royder.Specifications.Inspections;
 
 /// <summary>The whole-solution sweep that took jb inspectcode before inspect_code (2026-11-15).</summary>
 /// <remarks>It inspects once, for every fact: in the fixture with Compze, each inspection takes seconds (2026-12-03).</remarks>

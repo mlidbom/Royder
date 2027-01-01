@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+namespace Royder.DevelopmentEnvironment.Riders;
 
 /// <summary>
 ///   One waiter's patience as it watches its place in line and the holder of <see cref="SandboxTurn"/>.

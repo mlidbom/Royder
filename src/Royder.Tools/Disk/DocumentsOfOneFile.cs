@@ -8,7 +8,7 @@ using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Resources.Shell;
 using JetBrains.Util;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   Rider's backend keeps a document of a file for each sproj item at its path, and its

@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Processes;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment.Processes;
+using Royder.DevelopmentEnvironment.Riders;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Plugin;
+namespace Royder.DevelopmentEnvironment.Plugin;
 
 /// <summary>
 ///   The plugin as built from this repository's working tree. The host, which Rider loads when it starts: its assembly

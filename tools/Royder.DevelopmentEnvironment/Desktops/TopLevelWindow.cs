@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using Vanara.PInvoke;
 using static Vanara.PInvoke.User32;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Desktops;
+namespace Royder.DevelopmentEnvironment.Desktops;
 
 /// <summary>A window on a desktop that no other window owns, such as a Rider frame or a dialog of its own.</summary>
 /// <remarks>

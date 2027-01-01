@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using DotNetAnalysisAndRefactoringMcp.Disk;
 using JetBrains.DocumentModel;
 using JetBrains.Lifetimes;
 using JetBrains.ProjectModel;
@@ -14,8 +13,9 @@ using JetBrains.ReSharper.Psi;
 using JetBrains.TextControl;
 using JetBrains.Util.dataStructures.TypedIntrinsics;
 using Newtonsoft.Json.Linq;
+using Royder.Disk;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   Analyzes quick-fixes in the background and executes the selected bulb action on the main thread.

@@ -14,13 +14,13 @@ static class ATool
    };
 
    /// <summary>
-   ///   A tool that edits files, as its definition's <c>_meta</c> says (<see cref="DotNetAnalysisAndRefactoringMcp.Tools.EditCall.EditsFilesKey"/>),
+   ///   A tool that edits files, as its definition's <c>_meta</c> says (<see cref="Royder.Tools.EditCall.EditsFilesKey"/>),
    ///   such as <c>rename_symbol</c>.
    /// </summary>
    public static JObject ThatEditsFiles(string name)
    {
       var tool = WithASolutionSelector(name, $"As the pinned catalog defines {name}.");
-      tool["_meta"] = new JObject { [DotNetAnalysisAndRefactoringMcp.Tools.EditCall.EditsFilesKey] = true };
+      tool["_meta"] = new JObject { [Royder.Tools.EditCall.EditsFilesKey] = true };
       return tool;
    }
 

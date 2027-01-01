@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.CallTrees;
+namespace Royder.CallTrees;
 
 /// <summary>
 ///   What <c>get_call_hierarchy</c> answers with: an <see cref="OutgoingCallTree"/>, of the calls a member makes, or

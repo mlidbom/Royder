@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using DotNetAnalysisAndRefactoringMcp.Disk;
 using JetBrains.DocumentManagers.Transactions;
 using JetBrains.DocumentModel;
 using JetBrains.DocumentModel.Transactions;
@@ -10,8 +9,9 @@ using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.Transactions;
 using JetBrains.ReSharper.Resources.Shell;
+using Royder.Disk;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   The PSI transaction an edit tool's refactoring runs in, as a <see cref="System.Transactions.TransactionScope"/> runs:

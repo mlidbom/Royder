@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 /// <summary>Callers on unknown types alongside calls to the renamed method, its overload and another type's method.</summary>
 public class When_a_rename_leaves_unresolved_usages_in_code(TheSandboxWithTheFixtureSolution sandbox)

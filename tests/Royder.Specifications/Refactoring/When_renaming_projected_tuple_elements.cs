@@ -2,7 +2,7 @@ using Compze.Must;
 using Compze.SystemBX;
 using Compze.xUnitBDD;
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 public class When_renaming_projected_tuple_elements(TheSandboxWithTheFixtureSolution sandbox)
 {

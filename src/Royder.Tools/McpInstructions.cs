@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   The <c>instructions</c> of the MCP handshake: what Royder is for, which clients show the agent at a session's

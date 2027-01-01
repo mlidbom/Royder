@@ -1,7 +1,7 @@
 using JetBrains.Application.BuildScript.Application.Zones;
 using JetBrains.ReSharper.Feature.Services.Daemon;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   The ReSharper zone the host's components need: they're created only in a backend that runs ReSharper's

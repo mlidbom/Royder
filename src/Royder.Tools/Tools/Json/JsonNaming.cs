@@ -2,7 +2,7 @@
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.CSharp.Impl;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools.Json;
+namespace Royder.Tools.Json;
 
 /// <summary>
 ///   How the <see cref="JsonFormat">JSON form</see> names a symbol: its kind, as one of a fixed set of words, the C#

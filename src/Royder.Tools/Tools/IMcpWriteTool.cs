@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 /// Marker interface for tools that modify the PSI tree and require a write lock.

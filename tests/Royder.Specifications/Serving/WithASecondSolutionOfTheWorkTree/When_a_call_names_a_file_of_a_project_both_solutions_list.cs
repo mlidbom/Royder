@@ -5,7 +5,7 @@ using Xunit;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving.WithASecondSolutionOfTheWorkTree;
+namespace Royder.Specifications.Serving.WithASecondSolutionOfTheWorkTree;
 
 /// <summary>find_usages of <c>Shapes.Circle</c>, at its declaration: the fixture solution lists Shapes.Drawing, which uses it, and Outlines.slnx doesn't.</summary>
 [Collection(nameof(WithTheOutlinesSolutionInThePeer))]

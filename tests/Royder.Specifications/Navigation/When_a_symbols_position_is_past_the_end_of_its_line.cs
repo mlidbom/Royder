@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation;
+namespace Royder.Specifications.Navigation;
 
 /// <summary>
 ///   An agent's line numbers can be out of date. On 2026-11-24 get_symbol_source at a column past the end of a doc

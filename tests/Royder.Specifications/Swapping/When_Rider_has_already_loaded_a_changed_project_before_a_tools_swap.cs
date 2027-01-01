@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Swapping;
+namespace Royder.Specifications.Swapping;
 
 /// <summary>
 ///   Rider took in the changes with the previous tools build. Hold all rescan answers past a read's

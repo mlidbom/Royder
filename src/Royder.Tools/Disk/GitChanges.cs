@@ -5,7 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   Files git reports as changed in a working tree: modified since a ref (committed or not) plus untracked ones.

@@ -2,10 +2,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using DotNetAnalysisAndRefactoringMcp.Tools;
 using JetBrains.ReSharper.Psi;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames;
+namespace Royder.Renames;
 
 /// <summary>
 ///   What a rename reported and changed, and <c>rename_symbol</c>'s answer from it: whether it was renamed, previewed or

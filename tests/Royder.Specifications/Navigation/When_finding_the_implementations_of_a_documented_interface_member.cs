@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation;
+namespace Royder.Specifications.Navigation;
 
 /// <summary>
 ///   ILabeled.Label has a doc comment. Badge implements it under an inheritdoc, Sticker under a summary of its own. Until

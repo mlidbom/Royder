@@ -6,7 +6,7 @@ using JetBrains.ReSharper.Psi;
 using JetBrains.Util;
 using JetBrains.Util.Logging;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   Elements a solution- or file-wide walk stepped over because ReSharper threw while reading them.

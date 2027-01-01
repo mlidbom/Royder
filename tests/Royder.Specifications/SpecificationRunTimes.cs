@@ -1,8 +1,8 @@
 using System.Diagnostics;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment.Riders;
 using static System.FormattableString;
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications;
+namespace Royder.Specifications;
 
 /// <summary>
 ///   How long a run of the specifications took, step by step, from waiting for the sandbox turn to stopping the sandbox

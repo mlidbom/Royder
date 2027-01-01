@@ -8,7 +8,7 @@ using JetBrains.ReSharper.Psi.ExtensionsAPI.Resolve.Managed;
 using JetBrains.ReSharper.Psi.Resolve;
 using JetBrains.ReSharper.Psi.Tree;
 
-namespace DotNetAnalysisAndRefactoringMcp.CallTrees;
+namespace Royder.CallTrees;
 
 /// <summary>
 ///   The calls written in a <see cref="Callee"/>'s code, in the order their names are written, each callee once: through a name,

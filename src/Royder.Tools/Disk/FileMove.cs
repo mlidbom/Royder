@@ -1,7 +1,7 @@
 #nullable enable
 using System.IO;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>A file an edit moves on disk, once Rider has saved the edit: from where, to where.</summary>
 public sealed class FileMove(string from, string to)

@@ -3,7 +3,7 @@ using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace DotNetAnalysisAndRefactoringMcp.FixtureAnalyzer;
+namespace Royder.FixtureAnalyzer;
 
 /// <summary>
 ///   Reports a class whose name begins with <c>Lonely</c>, which the quick-fix <c>AddTheCompanionClass</c> fixes by adding a

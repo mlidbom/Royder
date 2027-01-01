@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   The way into a build of the tools assembly: the host creates the type <see cref="McpToolsEntryPoint.TypeName"/> names when it loads the build,
@@ -31,7 +31,7 @@ public interface IMcpToolsEntryPoint
 public static class McpToolsEntryPoint
 {
    /// <summary>The type in the tools assembly that implements <see cref="IMcpToolsEntryPoint"/>.</summary>
-   public const string TypeName = "DotNetAnalysisAndRefactoringMcp.Tools.ToolsEntryPoint";
+   public const string TypeName = "Royder.Tools.ToolsEntryPoint";
 
    /// <summary>The tools assembly's file name, in every build folder.</summary>
    public const string AssemblyFileName = "Royder.Tools.dll";

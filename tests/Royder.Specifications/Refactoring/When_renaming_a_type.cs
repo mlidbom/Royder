@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 /// <summary>
 ///   <c>Bundle</c>, declared in <c>Bundle.cs</c> and used in <c>Packing.cs</c>, renamed for real to <c>Parcel</c>. Until

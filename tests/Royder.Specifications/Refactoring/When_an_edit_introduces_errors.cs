@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 using Compze.Must;
 using Compze.xUnitBDD;
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 public class When_an_edit_introduces_errors(TheSandboxWithTheFixtureSolution sandbox)
 {

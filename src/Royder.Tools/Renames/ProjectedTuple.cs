@@ -13,7 +13,7 @@ using JetBrains.ReSharper.Refactorings.CSharp.ChangeType;
 using JetBrains.ReSharper.Refactorings.RenameTupleComponent;
 using JetBrains.ReSharper.Resources.Shell;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames;
+namespace Royder.Renames;
 
 /// <summary>
 ///   A LINQ selector supplying a tuple. For an inferred sequence, start at the literal so that

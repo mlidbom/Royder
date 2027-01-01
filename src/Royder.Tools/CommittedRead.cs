@@ -6,7 +6,7 @@ using JetBrains.Lifetimes;
 using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Psi;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>Interruptible reads on Rider's JetPool after it commits outstanding changes to its documents.</summary>
 sealed class CommittedRead(ISolution solution, Lifetime lifetime)

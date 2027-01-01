@@ -5,7 +5,7 @@ using JetBrains.ReSharper.Feature.Services.Refactorings;
 using JetBrains.ReSharper.Feature.Services.Refactorings.Conflicts;
 using JetBrains.ReSharper.Psi;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames;
+namespace Royder.Renames;
 
 /// <summary>
 ///   The conflicts ReSharper reported for a rename, such as a usage it can't update correctly: each on a line of its

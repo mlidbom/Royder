@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using DotNetAnalysisAndRefactoringMcp.Threading;
 using JetBrains.Application;
 using JetBrains.Application.Threading;
 using JetBrains.DocumentManagers.impl;
@@ -16,8 +15,9 @@ using JetBrains.ProjectModel.ProjectsHost;
 using JetBrains.ReSharper.Psi;
 using JetBrains.Util;
 using JetBrains.Util.Logging;
+using Royder.Threading;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   Brings Rider's copy of files in line with disk before a tool reads them.

@@ -1,7 +1,7 @@
 using System.Globalization;
 using Compze.Threading.Interprocess;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+namespace Royder.DevelopmentEnvironment.Riders;
 
 /// <summary>
 ///   One place in the queue for <see cref="SandboxTurn"/>. A waiter keeps its numbered file open until it takes

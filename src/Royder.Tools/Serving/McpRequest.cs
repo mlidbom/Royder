@@ -1,11 +1,11 @@
 using System.Diagnostics;
-using DotNetAnalysisAndRefactoringMcp.Protocol;
-using DotNetAnalysisAndRefactoringMcp.Tools;
 using JetBrains.Util;
 using JetBrains.Util.Logging;
 using Newtonsoft.Json.Linq;
+using Royder.Protocol;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.Serving;
+namespace Royder.Serving;
 
 /// <summary>
 ///   One JSON-RPC request to this Rider's MCP server, and its answer: the MCP methods a client calls

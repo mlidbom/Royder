@@ -1,10 +1,10 @@
 using Compze.Must;
 using Compze.xUnitBDD;
-using static DotNetAnalysisAndRefactoringMcp.Specifications.TheFixtureSourceGenerator;
+using static Royder.Specifications.TheFixtureSourceGenerator;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation.IncomingCallTree;
+namespace Royder.Specifications.Navigation.IncomingCallTree;
 
 /// <summary>
 ///   get_call_hierarchy's incoming tree of Shapes.Ruler.Doubled, which <see cref="TheFixtureSourceGenerator"/> writes:

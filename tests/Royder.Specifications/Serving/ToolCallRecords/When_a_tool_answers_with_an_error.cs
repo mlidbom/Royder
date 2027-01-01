@@ -1,10 +1,10 @@
 using Compze.Must;
 using Compze.xUnitBDD;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.ToolCallRecords;
+using Royder.DevelopmentEnvironment.ToolCallRecords;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving.ToolCallRecords;
+namespace Royder.Specifications.Serving.ToolCallRecords;
 
 /// <summary>find_usages of a symbol the fixture solution doesn't have, which it answers with an error.</summary>
 public class When_a_tool_answers_with_an_error(TheSandboxWithTheFixtureSolution sandbox)

@@ -9,7 +9,7 @@ using JetBrains.ProjectModel.ProjectsHost.SolutionHost;
 using JetBrains.Util;
 using JetBrains.Util.Logging;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk.Restores;
+namespace Royder.Disk.Restores;
 
 /// <summary>
 ///   Rider's comparison of an MSBuild file on disk with the content it has taken in. After a load or

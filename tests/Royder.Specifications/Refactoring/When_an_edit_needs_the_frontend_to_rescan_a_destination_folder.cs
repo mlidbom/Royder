@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 public class When_an_edit_needs_the_frontend_to_rescan_a_destination_folder(TheSandboxWithTheFixtureSolution sandbox)
 {

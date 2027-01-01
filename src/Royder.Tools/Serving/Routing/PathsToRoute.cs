@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Serving.Routing;
+namespace Royder.Serving.Routing;
 
 /// <summary>
 ///   The absolute files and folders a call names, to choose the solution it goes to by how well each fits them

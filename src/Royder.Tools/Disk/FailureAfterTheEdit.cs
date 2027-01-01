@@ -1,9 +1,9 @@
 #nullable enable
 using System.Collections.Generic;
 using System.Linq;
-using DotNetAnalysisAndRefactoringMcp.Tools;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   A failure in the call's save of an edit's files, or in moving them, which comes once Rider has applied the edit: the

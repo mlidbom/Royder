@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using JetBrains.ProjectModel;
 using JetBrains.ProjectModel.ProjectsHost.SolutionHost;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk.Restores;
+namespace Royder.Disk.Restores;
 
 /// <summary>
 ///   The inputs of all loaded sprojs, with one entry per path even for a props file shared by every sproj.

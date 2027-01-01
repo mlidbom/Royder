@@ -1,6 +1,6 @@
 using System;
 
-namespace DotNetAnalysisAndRefactoringMcp.Threading;
+namespace Royder.Threading;
 
 /// <summary>
 ///   A mutual-exclusion critical section: code that runs on one thread at a time. Shared state is an

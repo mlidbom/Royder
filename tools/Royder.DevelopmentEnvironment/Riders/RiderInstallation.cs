@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+namespace Royder.DevelopmentEnvironment.Riders;
 
 /// <summary>
 ///   The Rider installed on this machine, which both the <see cref="SandboxRider"/> and the <see cref="EverydayRider"/>

@@ -1,5 +1,5 @@
 #nullable enable
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   The crefs in doc comments that ReSharper reports as unresolved and the compiler resolves, as far as they are known:

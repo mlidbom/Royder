@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Inspections;
+namespace Royder.Specifications.Inspections;
 
 /// <summary>
 ///   <c>RopeKnots.cs</c>, a new file whose one finding is a cref to a member of its class's extension block, which

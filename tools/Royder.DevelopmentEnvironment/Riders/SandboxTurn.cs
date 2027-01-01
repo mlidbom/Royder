@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Vanara.PInvoke;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+namespace Royder.DevelopmentEnvironment.Riders;
 
 /// <summary>
 ///   A turn at running sandbox Riders on this machine: one process holds it at a time, and every other process that

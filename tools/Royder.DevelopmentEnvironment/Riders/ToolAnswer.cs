@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+namespace Royder.DevelopmentEnvironment.Riders;
 
 /// <summary>
 ///   A tool's whole answer, as <see cref="SandboxMcpServer.CallWithMeta"/> returns it: its text, whether it is an error,

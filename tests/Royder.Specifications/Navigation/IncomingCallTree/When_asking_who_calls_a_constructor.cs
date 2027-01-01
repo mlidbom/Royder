@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation.IncomingCallTree;
+namespace Royder.Specifications.Navigation.IncomingCallTree;
 
 /// <summary>
 ///   Sketch's constructor: Sketch.Draw calls it with <c>new</c>, DetailedSketch's primary constructor through its base

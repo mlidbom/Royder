@@ -1,11 +1,11 @@
 using System.Text.Json.Nodes;
 using Compze.Must;
 using Compze.xUnitBDD;
-using static DotNetAnalysisAndRefactoringMcp.Specifications.TheFixtureSourceGenerator;
+using static Royder.Specifications.TheFixtureSourceGenerator;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.JsonForm;
+namespace Royder.Specifications.JsonForm;
 
 /// <summary>
 ///   get_call_hierarchy's incoming tree with format: "json", from Shapes.Ruler.Doubled, which

@@ -2,7 +2,7 @@
 using System;
 using System.IO;
 
-namespace DotNetAnalysisAndRefactoringMcp.Serving.Routing;
+namespace Royder.Serving.Routing;
 
 /// <summary>
 ///   Paths as routing compares them: whatever their slashes, and in any case on Windows. And the files it reads, read

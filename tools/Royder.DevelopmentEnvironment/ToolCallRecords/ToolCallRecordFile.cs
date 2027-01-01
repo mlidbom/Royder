@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.ToolCallRecords;
+namespace Royder.DevelopmentEnvironment.ToolCallRecords;
 
 /// <summary>
 ///   The file of <see cref="ToolCallRecord"/>s that every Rider process of one Royder appends to, one JSON line per

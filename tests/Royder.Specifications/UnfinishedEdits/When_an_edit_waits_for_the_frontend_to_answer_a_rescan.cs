@@ -2,11 +2,11 @@ using System.Text.Json.Nodes;
 using Compze.Must;
 using Compze.SystemBX;
 using Compze.xUnitBDD;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment.Riders;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.UnfinishedEdits;
+namespace Royder.Specifications.UnfinishedEdits;
 
 /// <summary>
 ///   Each request times out after five seconds. The edit must begin in ten. A reply after six seconds arrives

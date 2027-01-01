@@ -8,7 +8,7 @@ using JetBrains.ProjectModel.NuGet.Common;
 using JetBrains.ProjectModel.NuGet.FileTracking;
 using JetBrains.ProjectModel.ProjectsHost;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk.Restores;
+namespace Royder.Disk.Restores;
 
 /// <summary>
 ///   A loaded sproj's MSBuild files and NuGet restore outputs. Rider supplies the same output folder and

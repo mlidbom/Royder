@@ -5,7 +5,7 @@ using System.Linq;
 using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Psi;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames;
+namespace Royder.Renames;
 
 /// <summary>Where the old sname of a rename occurs, narrowed first by the word index and then by whole word.</summary>
 /// <remarks>

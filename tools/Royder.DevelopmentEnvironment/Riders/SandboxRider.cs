@@ -2,11 +2,11 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using Compze.SystemBX;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Plugin;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.ToolCallRecords;
 using Hesks;
+using Royder.DevelopmentEnvironment.Plugin;
+using Royder.DevelopmentEnvironment.ToolCallRecords;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+namespace Royder.DevelopmentEnvironment.Riders;
 
 /// <summary>
 ///   A second Rider, with settings, caches, plugins and logs of its own and the plugin's MCP server on a port of its

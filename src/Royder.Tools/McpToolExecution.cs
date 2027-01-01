@@ -1,19 +1,19 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using DotNetAnalysisAndRefactoringMcp.Disk;
-using DotNetAnalysisAndRefactoringMcp.FileErrors;
-using DotNetAnalysisAndRefactoringMcp.Threading;
-using DotNetAnalysisAndRefactoringMcp.ToolCallRecords;
-using DotNetAnalysisAndRefactoringMcp.Tools;
 using JetBrains.Application;
 using JetBrains.Application.Threading;
 using JetBrains.Lifetimes;
 using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.Transactions;
+using Royder.Disk;
+using Royder.FileErrors;
+using Royder.Threading;
+using Royder.ToolCallRecords;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   One tool call's execution: interruptible PSI reads, and work on Rider's main thread against committed documents,

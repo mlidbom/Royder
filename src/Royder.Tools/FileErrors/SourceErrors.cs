@@ -12,7 +12,7 @@ using JetBrains.ReSharper.Psi.Tree;
 using JetBrains.ReSharper.Psi.Util;
 using JetBrains.Util;
 
-namespace DotNetAnalysisAndRefactoringMcp.FileErrors;
+namespace Royder.FileErrors;
 
 /// <summary>Syntax, resolve and access errors shared by edits and <c>get_file_errors</c>.</summary>
 static class SourceErrors

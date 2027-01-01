@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving;
+namespace Royder.Specifications.Serving;
 
 /// <summary>
 ///   Claude Code defers an MCP server's tools until the agent searches for them, unless a tool's <c>_meta</c> says

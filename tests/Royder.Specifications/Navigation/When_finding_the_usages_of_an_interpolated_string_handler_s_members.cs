@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation;
+namespace Royder.Specifications.Navigation;
 
 /// <summary>
 ///   Shapes.LegendText is an interpolated string handler, and the <c>$"…"</c> in Shapes.Drawing.CircleLegend.For is

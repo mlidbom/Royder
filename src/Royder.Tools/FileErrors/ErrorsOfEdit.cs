@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using DotNetAnalysisAndRefactoringMcp.Disk;
 using JetBrains.DocumentManagers;
 using JetBrains.DocumentManagers.Transactions;
 using JetBrains.DocumentModel;
@@ -11,8 +10,9 @@ using JetBrains.Lifetimes;
 using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.Tree;
+using Royder.Disk;
 
-namespace DotNetAnalysisAndRefactoringMcp.FileErrors;
+namespace Royder.FileErrors;
 
 /// <summary>
 ///   New errors and cref warnings in the documents an edit changed. Listen only during its main-thread work.

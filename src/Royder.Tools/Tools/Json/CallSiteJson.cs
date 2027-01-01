@@ -1,8 +1,8 @@
 #nullable enable
-using DotNetAnalysisAndRefactoringMcp.CallTrees;
 using Newtonsoft.Json;
+using Royder.CallTrees;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools.Json;
+namespace Royder.Tools.Json;
 
 /// <summary>A call with which a caller in <c>get_call_hierarchy</c>'s incoming tree calls the node above, in the <see cref="JsonFormat">JSON form</see>.</summary>
 public sealed class CallSiteJson(string? file, GeneratedFile? generatedFile, int line, int column, string code, string? through, bool? asDelegate)

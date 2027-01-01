@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Reflection;
 
-namespace DotNetAnalysisAndRefactoringMcp.Swapping;
+namespace Royder.Swapping;
 
 /// <summary>
 ///   A collectible <c>AssemblyLoadContext</c>: assemblies loaded into it are freed once it is unloaded and nothing

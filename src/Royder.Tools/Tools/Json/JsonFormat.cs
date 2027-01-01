@@ -2,7 +2,7 @@
 using System;
 using Newtonsoft.Json.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools.Json;
+namespace Royder.Tools.Json;
 
 /// <summary>
 ///   The JSON form of a tool's answer, which a call asks for with <c>format: "json"</c>: one JSON object, a contract

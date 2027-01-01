@@ -7,7 +7,7 @@
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
     <LangVersion>14</LangVersion>
-    <RootNamespace>DotNetAnalysisAndRefactoringMcp</RootNamespace>
+    <RootNamespace>Royder</RootNamespace>
     <AssemblyName>Royder.Tools</AssemblyName>
     <!--
       MSB3277 for System.Threading.Tasks.Extensions: the ReSharper SDK 2026.3.0 pins its package at exactly 4.5.4

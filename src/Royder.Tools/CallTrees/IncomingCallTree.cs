@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using DotNetAnalysisAndRefactoringMcp.Tools.Json;
+using Royder.Tools.Json;
 
-namespace DotNetAnalysisAndRefactoringMcp.CallTrees;
+namespace Royder.CallTrees;
 
 /// <summary>
 ///   The code that calls a member, and the code that calls that, to a depth: what <c>get_call_hierarchy</c> answers for

@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Compze.SystemBX;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+namespace Royder.DevelopmentEnvironment.Riders;
 
 /// <summary>The lines of an open event stream, read as they come, until it is disposed of, which closes the stream.</summary>
 public sealed class ServerEvents : IDisposable

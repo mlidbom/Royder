@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 /// <summary>
 ///   <c>Size</c> in <c>SizeLookup.Measure</c>'s return type, <c>(int Size, bool Exact)</c>, renamed to <c>Length</c> at

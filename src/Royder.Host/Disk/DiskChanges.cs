@@ -3,11 +3,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using DotNetAnalysisAndRefactoringMcp.Threading;
 using JetBrains.Util;
 using JetBrains.Util.Logging;
+using Royder.Threading;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   Source files that changed on disk since they were last taken, collected by watching directories.

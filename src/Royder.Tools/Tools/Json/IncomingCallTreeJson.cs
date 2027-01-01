@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools.Json;
+namespace Royder.Tools.Json;
 
 /// <summary>
 ///   <c>get_call_hierarchy</c>'s incoming tree in the <see cref="JsonFormat">JSON form</see>: a tree for the member asked

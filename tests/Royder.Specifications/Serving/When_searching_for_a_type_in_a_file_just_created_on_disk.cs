@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving;
+namespace Royder.Specifications.Serving;
 
 /// <summary>
 ///   A call that reaches a new file's types by name, not by the file: the file is in a project's folder, which an

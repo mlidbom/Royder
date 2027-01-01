@@ -4,14 +4,14 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
-using DotNetAnalysisAndRefactoringMcp.Threading;
-using DotNetAnalysisAndRefactoringMcp.Tools;
 using JetBrains.Util;
 using JetBrains.Util.Logging;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Royder.Threading;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.ToolCallRecords;
+namespace Royder.ToolCallRecords;
 
 /// <summary>
 ///   The record of one <see cref="ToolCall"/>, which <see cref="ToolCallRecordFile"/> keeps, to tell where calls' time

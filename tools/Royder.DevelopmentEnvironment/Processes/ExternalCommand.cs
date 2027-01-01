@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Processes;
+namespace Royder.DevelopmentEnvironment.Processes;
 
 /// <summary>A command line program the tools run to completion, such as <c>dotnet build</c> or Gradle.</summary>
 public static class ExternalCommand

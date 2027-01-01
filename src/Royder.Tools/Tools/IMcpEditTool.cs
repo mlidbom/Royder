@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using DotNetAnalysisAndRefactoringMcp.Disk;
 using Newtonsoft.Json.Linq;
+using Royder.Disk;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 /// Marker for tools that edit source files. They are refused while Rider's copy of a file differs from disk,

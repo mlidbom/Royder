@@ -8,7 +8,7 @@ using JetBrains.ReSharper.Daemon.SolutionAnalysis;
 using JetBrains.ReSharper.Feature.Services.Daemon;
 using JetBrains.ReSharper.Psi;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   What an inspection found in a file, as <c>inspect_code</c> and <c>get_diagnostics</c> list it: where, how severe,

@@ -1,7 +1,7 @@
 #nullable enable
-using DotNetAnalysisAndRefactoringMcp.CallTrees;
+using Royder.CallTrees;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools.Json;
+namespace Royder.Tools.Json;
 
 /// <summary>
 ///   How the <see cref="JsonFormat">JSON form</see> of <c>get_call_hierarchy</c>'s trees words what the nodes of both

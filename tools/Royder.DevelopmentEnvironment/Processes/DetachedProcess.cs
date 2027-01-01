@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Vanara.PInvoke;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Processes;
+namespace Royder.DevelopmentEnvironment.Processes;
 
 /// <summary>
 ///   A program started to outlive the development tools' process that starts it, such as the keeper of a

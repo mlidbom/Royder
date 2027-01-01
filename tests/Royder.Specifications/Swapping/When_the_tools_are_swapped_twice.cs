@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Swapping;
+namespace Royder.Specifications.Swapping;
 
 /// <summary>
 ///   A new tools build deployed while the sandbox runs, twice: each is served from the next call on, with no restart,

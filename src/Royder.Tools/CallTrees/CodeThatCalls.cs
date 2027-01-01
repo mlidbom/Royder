@@ -5,7 +5,7 @@ using System.Linq;
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.Search;
 
-namespace DotNetAnalysisAndRefactoringMcp.CallTrees;
+namespace Royder.CallTrees;
 
 /// <summary>
 ///   The code that calls a <see cref="Callee"/>, by its own name or through a member it overrides or implements, as

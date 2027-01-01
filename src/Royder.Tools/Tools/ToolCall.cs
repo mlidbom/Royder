@@ -4,11 +4,6 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using DotNetAnalysisAndRefactoringMcp.Disk;
-using DotNetAnalysisAndRefactoringMcp.FileErrors;
-using DotNetAnalysisAndRefactoringMcp.Serving;
-using DotNetAnalysisAndRefactoringMcp.ToolCallRecords;
-using DotNetAnalysisAndRefactoringMcp.Tools.Json;
 using JetBrains.Application.Threading;
 using JetBrains.Lifetimes;
 using JetBrains.ProjectModel;
@@ -16,8 +11,13 @@ using JetBrains.ReSharper.Daemon;
 using JetBrains.Util;
 using JetBrains.Util.Logging;
 using Newtonsoft.Json.Linq;
+using Royder.Disk;
+using Royder.FileErrors;
+using Royder.Serving;
+using Royder.ToolCallRecords;
+using Royder.Tools.Json;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   One call of one tool, from the arguments to the answer: the disk sync before it, an edit tool refused on a stale

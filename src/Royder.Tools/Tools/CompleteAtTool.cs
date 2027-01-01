@@ -12,7 +12,7 @@ using JetBrains.TextControl;
 using JetBrains.Util.dataStructures.TypedIntrinsics;
 using Newtonsoft.Json.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 /// Code completion suggestions at a position (LSP textDocument/completion parity).

@@ -8,11 +8,11 @@ using JetBrains.Application.Parts;
 using JetBrains.Lifetimes;
 using JetBrains.Util;
 using Newtonsoft.Json.Linq;
-using DotNetAnalysisAndRefactoringMcp.Swapping;
-using DotNetAnalysisAndRefactoringMcp.Threading;
-using DotNetAnalysisAndRefactoringMcp.Tools;
+using Royder.Swapping;
+using Royder.Threading;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 [ShellComponent(Instantiation.ContainerAsyncAnyThreadSafe)]
 public class McpShellComponent : IDisposable

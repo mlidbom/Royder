@@ -3,9 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using DotNetAnalysisAndRefactoringMcp.Tools.Json;
+using Royder.Tools.Json;
 
-namespace DotNetAnalysisAndRefactoringMcp.CallTrees;
+namespace Royder.CallTrees;
 
 /// <summary>
 ///   The calls a member's code makes, and the calls theirs make, to a depth, within a <see cref="CallScope"/>: what

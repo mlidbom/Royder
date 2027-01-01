@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using DotNetAnalysisAndRefactoringMcp.Disk;
-using DotNetAnalysisAndRefactoringMcp.Threading;
 using JetBrains.Lifetimes;
 using JetBrains.ProjectModel;
+using Royder.Disk;
+using Royder.Threading;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   An open solution, as the host hands it to a tools build for one call: the solution, and what of it outlives the

@@ -1,7 +1,7 @@
-using DotNetAnalysisAndRefactoringMcp.Serving;
 using Newtonsoft.Json;
+using Royder.Serving;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   What the host creates first when it loads a build of the tools: it knows this type by its name,

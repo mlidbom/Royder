@@ -1,14 +1,14 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using DotNetAnalysisAndRefactoringMcp.Disk;
-using DotNetAnalysisAndRefactoringMcp.Renames.Batches.TargetTracking;
-using DotNetAnalysisAndRefactoringMcp.Tools;
 using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Psi;
 using Newtonsoft.Json.Linq;
+using Royder.Disk;
+using Royder.Renames.Batches.TargetTracking;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames.Batches;
+namespace Royder.Renames.Batches;
 
 /// <summary>
 ///   A symbol a <see cref="RenameBatch"/> resolved before its first rename, with the batch item that renames it. Its

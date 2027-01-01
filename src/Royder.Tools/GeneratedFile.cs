@@ -2,7 +2,7 @@
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.SourceGenerators;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   A file a source generator wrote: the generator, and the name it gave the file. The text answers name it where they

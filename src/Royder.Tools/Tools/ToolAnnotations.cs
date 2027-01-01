@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>The effects an MCP client can expect from any call to a tool, including calls without a dry run.</summary>
 /// <remarks>

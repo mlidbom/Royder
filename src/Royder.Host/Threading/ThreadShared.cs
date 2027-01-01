@@ -1,6 +1,6 @@
 using System;
 
-namespace DotNetAnalysisAndRefactoringMcp.Threading;
+namespace Royder.Threading;
 
 /// <summary>Creates <see cref="IThreadShared{TShared}"/>s.</summary>
 public static class ThreadShared

@@ -4,7 +4,7 @@ using System.Linq;
 using JetBrains.ReSharper.Psi;
 using Newtonsoft.Json;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools.Json;
+namespace Royder.Tools.Json;
 
 /// <summary>
 ///   A type's member in the <see cref="JsonFormat">JSON form</see>, as <see cref="MemberListing"/> lists it: declared
@@ -41,10 +41,10 @@ public sealed class MemberJson
       var block = member as ITypeExtension;
       return new MemberJson
              {
-                Access = DotNetAnalysisAndRefactoringMcp.Signature.AccessOf(member),
+                Access = Royder.Signature.AccessOf(member),
                 Kind = JsonNaming.KindOf(member),
                 Name = block == null ? implemented?.MemberName ?? JsonNaming.NameOf(member) : null,
-                Signature = DotNetAnalysisAndRefactoringMcp.Signature.Of(member),
+                Signature = Royder.Signature.Of(member),
                 ExplicitInterface = implemented?.DeclaringType.GetPresentableName(member.PresentationLanguage),
                 Receiver = block == null ? null : ReceiverJson.Of(block),
                 Members = block == null ? null : [.. new MemberListing(block).Members.Select(Of)]

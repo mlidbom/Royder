@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment.Riders;
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications;
+namespace Royder.Specifications;
 
 /// <summary>
 ///   The Shapes.Drawing project's Roslyn analyzer, built from <c>tests/Royder.FixtureAnalyzer</c>,

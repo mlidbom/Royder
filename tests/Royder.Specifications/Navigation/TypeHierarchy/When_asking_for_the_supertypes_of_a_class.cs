@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation.TypeHierarchy;
+namespace Royder.Specifications.Navigation.TypeHierarchy;
 
 /// <summary>StraightSegment derives from Segment, which implements IMeasured.</summary>
 public class When_asking_for_the_supertypes_of_a_class(TheSandboxWithTheFixtureSolution sandbox)

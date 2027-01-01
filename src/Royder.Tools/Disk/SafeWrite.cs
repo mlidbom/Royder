@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   IntelliJ's safe write, by which Rider's frontend writes a file it saves: it copies the file to <c>name~</c> beside

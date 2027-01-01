@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
-using DotNetAnalysisAndRefactoringMcp.Protocol;
-using DotNetAnalysisAndRefactoringMcp.Tools;
 using JetBrains.Util;
 using JetBrains.Util.Logging;
 using Newtonsoft.Json.Linq;
+using Royder.Protocol;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.Serving;
+namespace Royder.Serving;
 
 /// <summary>
 ///   The primary MCP server, as a peer reaches it: the peer registers its solutions there, with their tools, so that

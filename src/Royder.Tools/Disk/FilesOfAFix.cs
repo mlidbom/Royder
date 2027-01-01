@@ -4,7 +4,7 @@ using System.Linq;
 using JetBrains.Lifetimes;
 using JetBrains.ProjectModel;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   What a quick-fix did to the solution's files, by their full paths: the files whose text it changed, those it added

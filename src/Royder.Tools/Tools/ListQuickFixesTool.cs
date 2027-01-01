@@ -10,7 +10,7 @@ using JetBrains.ReSharper.Psi;
 using JetBrains.Util.dataStructures.TypedIntrinsics;
 using Newtonsoft.Json.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 /// Enumerates the ReSharper bulb actions (quick-fixes) available at a specific position in a file.

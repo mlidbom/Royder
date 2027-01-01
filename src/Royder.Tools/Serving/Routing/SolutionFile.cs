@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Serving.Routing;
+namespace Royder.Serving.Routing;
 
 /// <summary>A solution file, a <c>.sln</c> or an <c>.slnx</c>, as routing reads it: the projects it lists.</summary>
 sealed class SolutionFile

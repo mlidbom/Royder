@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using DotNetAnalysisAndRefactoringMcp.Protocol;
-using DotNetAnalysisAndRefactoringMcp.Serving.Routing;
 using Newtonsoft.Json.Linq;
+using Royder.Protocol;
+using Royder.Serving.Routing;
 
-namespace DotNetAnalysisAndRefactoringMcp.Serving;
+namespace Royder.Serving;
 
 /// <summary>
 ///   A solution open in a Rider on this machine, this one's (<see cref="LocalSolution"/>) or a peer's

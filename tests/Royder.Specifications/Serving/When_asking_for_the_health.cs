@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving;
+namespace Royder.Specifications.Serving;
 
 /// <summary><c>GET /health</c>, the readiness check that session hooks and the development tools wait on.</summary>
 public class When_asking_for_the_health(TheSandboxWithTheFixtureSolution sandbox)

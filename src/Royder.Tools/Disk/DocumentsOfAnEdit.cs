@@ -3,7 +3,7 @@ using JetBrains.DocumentModel;
 using JetBrains.Lifetimes;
 using JetBrains.ProjectModel;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   The documents of one edit's solution that its save must know of: those unsaved as the edit begins, whose unsaved

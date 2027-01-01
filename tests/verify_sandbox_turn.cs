@@ -8,8 +8,8 @@
 
 using System.Diagnostics;
 using System.Globalization;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
 using Microsoft.Extensions.Time.Testing;
+using Royder.DevelopmentEnvironment.Riders;
 
 if(args is ["keep"])
 {

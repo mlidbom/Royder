@@ -1,6 +1,6 @@
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Warnings;
+using Royder.DevelopmentEnvironment.Warnings;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentTools;
+namespace Royder.DevelopmentTools;
 
 /// <summary>
 ///   The <c>warnings</c> command, and the check of <c>everyday deploy</c>: the warnings in every sproj of the solution, as

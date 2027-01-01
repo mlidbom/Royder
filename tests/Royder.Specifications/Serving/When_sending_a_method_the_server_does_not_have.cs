@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving;
+namespace Royder.Specifications.Serving;
 
 public class When_sending_a_method_the_server_does_not_have(TheSandboxWithTheFixtureSolution sandbox)
 {

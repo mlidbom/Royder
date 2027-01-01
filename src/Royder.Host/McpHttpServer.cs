@@ -8,11 +8,11 @@ using System.Threading;
 using JetBrains.Util;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using DotNetAnalysisAndRefactoringMcp.Swapping;
-using DotNetAnalysisAndRefactoringMcp.Threading;
-using DotNetAnalysisAndRefactoringMcp.Tools;
+using Royder.Swapping;
+using Royder.Threading;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   This Rider's MCP server: the HTTP listener, the clients' event streams, and the solutions registered with it, this

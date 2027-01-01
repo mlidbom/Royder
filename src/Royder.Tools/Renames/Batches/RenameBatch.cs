@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using DotNetAnalysisAndRefactoringMcp.Disk;
-using DotNetAnalysisAndRefactoringMcp.Tools;
 using JetBrains.ProjectModel;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Royder.Disk;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames.Batches;
+namespace Royder.Renames.Batches;
 
 /// <summary>
 ///   A batch resolves every target in one committed view of the solution. Each rename then goes through the

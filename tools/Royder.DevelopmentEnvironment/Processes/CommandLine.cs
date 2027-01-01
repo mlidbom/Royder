@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Processes;
+namespace Royder.DevelopmentEnvironment.Processes;
 
 /// <summary>
 ///   A Windows command line: the one string that <c>CreateProcess</c> takes for a program and its arguments, which the

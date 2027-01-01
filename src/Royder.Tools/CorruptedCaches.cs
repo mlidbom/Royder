@@ -2,7 +2,7 @@ using JetBrains.Application.PersistentMap;
 using JetBrains.ProjectModel;
 using JetBrains.ProjectModel.Caches;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   Whether Rider's caches of a solution are corrupted: the database its caches are kept in failed, and stores nothing

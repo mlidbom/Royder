@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Inspections;
+namespace Royder.Specifications.Inspections;
 
 public class When_a_derived_type_calls_private_protected_methods_in_a_friend_assembly(TheSandboxWithTheFixtureSolution sandbox)
 {

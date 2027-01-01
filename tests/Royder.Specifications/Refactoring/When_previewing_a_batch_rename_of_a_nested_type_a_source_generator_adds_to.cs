@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 /// <summary>
 ///   A batch, as a dry run, of the rename of <c>Shapes.Swatch.Tint</c>: a type nested in <c>Swatch</c>, declared in

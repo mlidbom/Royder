@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation;
+namespace Royder.Specifications.Navigation;
 
 /// <summary>Rider's Reload Project, for a project whose model in Rider is stale, waited for until it's done.</summary>
 public class When_reloading_a_project(TheSandboxWithTheFixtureSolution sandbox)

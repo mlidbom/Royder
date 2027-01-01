@@ -1,10 +1,10 @@
 using Compze.Must;
 using Compze.xUnitBDD;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment.Riders;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving;
+namespace Royder.Specifications.Serving;
 
 /// <summary>Each tool gets the first call after deleting the stencil's file from the sandbox copy.
 /// The file that uses the stencil belongs to a project referencing the stencil's project.</summary>

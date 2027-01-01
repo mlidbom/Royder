@@ -1,7 +1,7 @@
 using System.Globalization;
 using Compze.SystemBX;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Plugin;
+namespace Royder.DevelopmentEnvironment.Plugin;
 
 /// <summary>
 ///   The plugin as installed in one Rider's plugins folder: <c>DotNetAnalysisAndRefactoringMcp\dotnet</c> for the host,

@@ -3,11 +3,11 @@ using System.Text.Json.Nodes;
 using Compze.Must;
 using Compze.SystemBX;
 using Compze.xUnitBDD;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment.Riders;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Inspections;
+namespace Royder.Specifications.Inspections;
 
 /// <summary>
 ///   An inspection of the whole solution whose caller gives up after 6 seconds, as the standalone primary gives a call

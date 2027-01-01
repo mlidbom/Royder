@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation.TypeHierarchy;
+namespace Royder.Specifications.Navigation.TypeHierarchy;
 
 /// <summary>Outline implements IDisposable.</summary>
 public class When_asking_for_the_supertypes_of_a_class_that_implements_a_compiled_interface(TheSandboxWithTheFixtureSolution sandbox)

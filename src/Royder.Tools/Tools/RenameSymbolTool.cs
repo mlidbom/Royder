@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using DotNetAnalysisAndRefactoringMcp.Renames;
-using DotNetAnalysisAndRefactoringMcp.Renames.Batches;
 using JetBrains.Lifetimes;
 using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Feature.Services.Refactorings.Specific.Rename;
 using JetBrains.ReSharper.Psi;
 using Newtonsoft.Json.Linq;
+using Royder.Renames;
+using Royder.Renames.Batches;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   <c>rename_symbol</c>: a safe, semantic, solution-wide rename. It runs as Rider runs its Rename

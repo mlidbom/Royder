@@ -1,10 +1,10 @@
 using Compze.Must;
 using Compze.xUnitBDD;
-using static DotNetAnalysisAndRefactoringMcp.Specifications.TheFixtureSourceGenerator;
+using static Royder.Specifications.TheFixtureSourceGenerator;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation.GeneratedCode;
+namespace Royder.Specifications.Navigation.GeneratedCode;
 
 /// <summary>
 ///   find_usages of Shapes.Ruler.Doubled, which <see cref="TheFixtureSourceGenerator"/> writes, and which Swatch.Describe

@@ -4,8 +4,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
-using DotNetAnalysisAndRefactoringMcp.Threading;
-using DotNetAnalysisAndRefactoringMcp.Tools;
 using JetBrains.Application.Components;
 using JetBrains.Application.Threading.Tasks;
 using JetBrains.Lifetimes;
@@ -15,8 +13,10 @@ using JetBrains.ProjectModel.ProjectsHost;
 using JetBrains.ProjectModel.ProjectsHost.SolutionHost;
 using JetBrains.Util;
 using JetBrains.Util.Logging;
+using Royder.Threading;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk.Restores;
+namespace Royder.Disk.Restores;
 
 /// <summary>
 ///   Brings Rider's references up to date before a tool uses them. A caller may see a transitive reference

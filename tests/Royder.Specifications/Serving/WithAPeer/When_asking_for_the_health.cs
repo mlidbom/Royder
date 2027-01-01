@@ -6,7 +6,7 @@ using Xunit;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving.WithAPeer;
+namespace Royder.Specifications.Serving.WithAPeer;
 
 /// <summary><c>GET /health</c> on the first sandbox's server, which asks the peer how its solution is.</summary>
 [Collection(nameof(WithThePeerRider))]

@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.JsonForm;
+namespace Royder.Specifications.JsonForm;
 
 /// <summary>get_call_hierarchy's incoming tree with format: "json", from Circle.Area, which Drawing.AreaOfTheFirst calls through IShape.Area.</summary>
 public class When_asking_for_an_incoming_call_tree_in_the_JSON_form(TheSandboxWithTheFixtureSolution sandbox)

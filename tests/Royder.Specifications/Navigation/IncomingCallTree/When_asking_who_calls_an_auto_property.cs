@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation.IncomingCallTree;
+namespace Royder.Specifications.Navigation.IncomingCallTree;
 
 /// <summary>
 ///   Sketch.Title, an auto-property: its accessors run no code of their own, but the code that reads it is what an

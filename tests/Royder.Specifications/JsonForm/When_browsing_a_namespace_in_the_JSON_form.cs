@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.JsonForm;
+namespace Royder.Specifications.JsonForm;
 
 /// <summary>
 ///   browse_namespace with format: "json" and includeMembers, which the .NET Terminal Symbol Linker builds its index

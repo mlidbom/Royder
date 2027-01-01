@@ -52,6 +52,6 @@
   <extensions defaultExtensionNs="com.intellij">
     <statusBarWidgetFactory
         id="DotNetAnalysisAndRefactoringMcp.StatusBar"
-        implementation="dev.magnus.dotnetanalysisandrefactoringmcp.McpStatusBarWidgetFactory"/>
+        implementation="dev.magnus.royder.McpStatusBarWidgetFactory"/>
   </extensions>
 </idea-plugin>

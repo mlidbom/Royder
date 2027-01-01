@@ -1,7 +1,7 @@
 using System;
 using Newtonsoft.Json.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   The end of an <see cref="EditCall"/> before its edit ended: one Rider hadn't begun, which was cancelled and never

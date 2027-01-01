@@ -3,7 +3,7 @@ using JetBrains.ReSharper.Psi.CSharp.Tree;
 using JetBrains.ReSharper.Psi.Tree;
 using JetBrains.Util;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames.Batches.TargetTracking;
+namespace Royder.Renames.Batches.TargetTracking;
 
 /// <summary>Rider can replace a complete type usage to rename one component. Find each label
 ///   in the same declaration before the transaction commits and the tree can be reparsed.

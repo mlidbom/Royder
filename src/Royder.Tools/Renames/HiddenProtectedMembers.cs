@@ -1,7 +1,6 @@
 #nullable enable
 using System.Collections.Generic;
 using System.Linq;
-using DotNetAnalysisAndRefactoringMcp.Tools;
 using JetBrains.DocumentModel;
 using JetBrains.ReSharper.Feature.Services.Refactorings.Conflicts;
 using JetBrains.ReSharper.Feature.Services.Refactorings.Conflicts.NavigationPoints;
@@ -12,8 +11,9 @@ using JetBrains.ReSharper.Psi.CSharp.Util;
 using JetBrains.ReSharper.Psi.Resolve;
 using JetBrains.ReSharper.Psi.Tree;
 using JetBrains.ReSharper.Resources.Shell;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames;
+namespace Royder.Renames;
 
 /// <summary>
 ///   Rider warns when a rename hides an inherited member. For protected members its attempt

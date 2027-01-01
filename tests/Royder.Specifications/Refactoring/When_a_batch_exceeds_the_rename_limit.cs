@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 /// <summary>A batch of 101 renames, one more than a batch takes, for the size of its answer.</summary>
 public class When_a_batch_exceeds_the_rename_limit(TheSandboxWithTheFixtureSolution sandbox)

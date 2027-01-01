@@ -6,7 +6,7 @@ using JetBrains.ReSharper.Psi.CSharp.Tree;
 using JetBrains.ReSharper.Psi.Resolve;
 using JetBrains.ReSharper.Psi.Tree;
 
-namespace DotNetAnalysisAndRefactoringMcp.FileErrors;
+namespace Royder.FileErrors;
 
 /// <summary>
 /// The diagnostics of one file, deduplicated as they arrive.

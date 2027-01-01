@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation.OutgoingCallTree;
+namespace Royder.Specifications.Navigation.OutgoingCallTree;
 
 public class When_asking_for_the_calls_into_a_namespace(TheSandboxWithTheFixtureSolution sandbox)
 {

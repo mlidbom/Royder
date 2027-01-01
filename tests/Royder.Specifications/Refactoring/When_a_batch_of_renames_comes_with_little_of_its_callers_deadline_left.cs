@@ -3,11 +3,11 @@ using System.Text.Json.Nodes;
 using Compze.SystemBX;
 using Compze.Must;
 using Compze.xUnitBDD;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment.Riders;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 /// <summary>
 ///   A batch of two renames whose caller has 12 seconds of its deadline left, as the standalone primary gives a call

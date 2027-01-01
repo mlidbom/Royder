@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools.Json;
+namespace Royder.Tools.Json;
 
 /// <summary>
 ///   <c>go_to_definition</c>'s answer in the <see cref="JsonFormat">JSON form</see>: one declaration for a symbol found,

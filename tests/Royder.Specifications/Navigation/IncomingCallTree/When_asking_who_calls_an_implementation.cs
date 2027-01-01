@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation.IncomingCallTree;
+namespace Royder.Specifications.Navigation.IncomingCallTree;
 
 /// <summary>
 ///   Circle.Area implements IShape.Area, which code calls on shapes of any kind. Until 2026-11-25 the tree was JSON,

@@ -1,13 +1,13 @@
 #nullable enable
 using System;
-using DotNetAnalysisAndRefactoringMcp.Disk;
 using JetBrains.DocumentModel;
 using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.Tree;
 using JetBrains.Util;
+using Royder.Disk;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames.Batches.TargetTracking;
+namespace Royder.Renames.Batches.TargetTracking;
 
 /// <summary>
 ///   A source range that follows edits within a refactoring, and survives Rider reparsing or renaming the file

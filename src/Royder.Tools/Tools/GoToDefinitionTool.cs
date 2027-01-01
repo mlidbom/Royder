@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using DotNetAnalysisAndRefactoringMcp.Tools.Json;
 using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Psi;
 using Newtonsoft.Json.Linq;
+using Royder.Tools.Json;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 public class GoToDefinitionTool : IMcpAlwaysLoadedTool
 {

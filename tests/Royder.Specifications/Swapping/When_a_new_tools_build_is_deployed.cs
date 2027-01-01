@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Swapping;
+namespace Royder.Specifications.Swapping;
 
 /// <summary>
 ///   A client with an event stream open, as Claude Code keeps one, while a new tools build is deployed and no call

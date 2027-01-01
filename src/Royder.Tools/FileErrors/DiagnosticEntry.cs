@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace DotNetAnalysisAndRefactoringMcp.FileErrors;
+namespace Royder.FileErrors;
 
 sealed class DiagnosticEntry
 {

@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 
-namespace DotNetAnalysisAndRefactoringMcp.FixtureAnalyzer.CodeFixes;
+namespace Royder.FixtureAnalyzer.CodeFixes;
 
 /// <summary>The quick-fix of <see cref="RedundantClassAnalyzer" />'s diagnostic: removes the file that declares the class.</summary>
 [ExportCodeFixProvider(LanguageNames.CSharp), Shared]

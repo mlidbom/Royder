@@ -1,7 +1,6 @@
 #nullable enable
 using System;
 using System.Linq;
-using DotNetAnalysisAndRefactoringMcp.Tools;
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.CSharp.Tree;
 using JetBrains.ReSharper.Psi.CSharp.Util;
@@ -11,8 +10,9 @@ using JetBrains.ReSharper.Psi.Util;
 using JetBrains.ReSharper.Refactorings.CSharp.ChangeType;
 using JetBrains.ReSharper.Refactorings.RenameTupleComponent;
 using JetBrains.ReSharper.Resources.Shell;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames;
+namespace Royder.Renames;
 
 /// <summary>
 ///   An element of a tuple in code with no name written for it, whose value is a reference, such as the first of

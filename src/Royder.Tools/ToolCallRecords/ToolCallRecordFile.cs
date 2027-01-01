@@ -3,9 +3,9 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Threading;
-using DotNetAnalysisAndRefactoringMcp.Swapping;
+using Royder.Swapping;
 
-namespace DotNetAnalysisAndRefactoringMcp.ToolCallRecords;
+namespace Royder.ToolCallRecords;
 
 /// <summary>
 ///   The file of <see cref="ToolCallRecord"/>s, one JSON line each, which every Rider process of one Royder appends to:

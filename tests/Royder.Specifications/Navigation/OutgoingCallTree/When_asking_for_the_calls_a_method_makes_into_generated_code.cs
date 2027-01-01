@@ -1,10 +1,10 @@
 using Compze.Must;
 using Compze.xUnitBDD;
-using static DotNetAnalysisAndRefactoringMcp.Specifications.TheFixtureSourceGenerator;
+using static Royder.Specifications.TheFixtureSourceGenerator;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation.OutgoingCallTree;
+namespace Royder.Specifications.Navigation.OutgoingCallTree;
 
 /// <summary>
 ///   get_call_hierarchy's outgoing tree from Shapes.Swatch.Describe in Shapes/Swatch.cs, which calls Swatch.Shade and

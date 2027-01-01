@@ -14,9 +14,9 @@ using JetBrains.ReSharper.Psi.Files;
 using JetBrains.ReSharper.Psi.Tree;
 using JetBrains.Util.dataStructures.TypedIntrinsics;
 using JetBrains.ReSharper.Psi.Modules;
-using DotNetAnalysisAndRefactoringMcp.Tools;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 public static class PsiHelpers
 {

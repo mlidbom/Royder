@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using DotNetAnalysisAndRefactoringMcp.Protocol;
-using DotNetAnalysisAndRefactoringMcp.Tools;
 using JetBrains.Util;
 using JetBrains.Util.Logging;
 using Newtonsoft.Json.Linq;
+using Royder.Protocol;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.Serving;
+namespace Royder.Serving;
 
 /// <summary>A solution open in this Rider, whose calls this tools build answers.</summary>
 sealed class LocalSolution(IMcpServer server, IMcpSolution solution) : OpenSolution(solution.Name, solution.FilePath)

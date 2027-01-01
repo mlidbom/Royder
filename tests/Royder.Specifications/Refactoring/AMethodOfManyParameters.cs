@@ -1,6 +1,6 @@
 using Compze.SystemBX;
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 /// <summary>
 ///   A static class of its own, which a specification writes into the fixture solution's copy, with one method,

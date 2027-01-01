@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+namespace Royder.DevelopmentEnvironment.Riders;
 
 /// <summary>
 ///   An experiment with the sandbox Rider from one checkout, from the development tools' <c>sandbox start</c> to their

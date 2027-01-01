@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 /// <summary>Range variables declared in different clauses of <c>Renaming.PixelQueries</c>.</summary>
 public class When_renaming_a_query_range_variable(TheSandboxWithTheFixtureSolution sandbox)

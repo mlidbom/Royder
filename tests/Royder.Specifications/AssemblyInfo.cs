@@ -1,4 +1,4 @@
-using DotNetAnalysisAndRefactoringMcp.Specifications;
+using Royder.Specifications;
 using Xunit;
 using Xunit.Sdk;
 using Xunit.v3;

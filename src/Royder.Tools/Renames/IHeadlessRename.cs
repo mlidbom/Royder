@@ -1,5 +1,5 @@
 #nullable enable
-namespace DotNetAnalysisAndRefactoringMcp.Renames;
+namespace Royder.Renames;
 
 /// <summary>
 ///   One of Rider's renames, run with no dialog, in the steps <c>rename_symbol</c> takes it through: find what to

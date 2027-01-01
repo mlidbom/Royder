@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving.WithAPeer;
+namespace Royder.Specifications.Serving.WithAPeer;
 
 /// <summary>
 ///   The peer sandbox Rider with a fresh copy of the fixture solution of its own open: one with a type the first one's

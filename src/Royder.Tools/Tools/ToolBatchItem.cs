@@ -2,7 +2,7 @@ using System;
 using JetBrains.Application;
 using Newtonsoft.Json.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>One input of a <see cref="ToolBatch"/> and the section of its answer that belongs to it.</summary>
 sealed class ToolBatchItem(JObject arguments, string label, int number, int total)

@@ -16,7 +16,7 @@ using JetBrains.Rider.Model;
 using JetBrains.Util;
 using JetBrains.Util.Logging;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   Rider's frontend asked to rescan paths on disk, as it does when its file watcher sees a change: new files reach the

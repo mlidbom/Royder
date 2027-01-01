@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Processes;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment.Processes;
+using Royder.DevelopmentEnvironment.Riders;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Plugin;
+namespace Royder.DevelopmentEnvironment.Plugin;
 
 /// <summary>
 ///   Worktrees with identical frontend inputs share the jar Gradle composed. A shared jar can carry another

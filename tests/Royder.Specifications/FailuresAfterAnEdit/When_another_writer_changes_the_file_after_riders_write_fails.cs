@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.FailuresAfterAnEdit;
+namespace Royder.Specifications.FailuresAfterAnEdit;
 
 /// <summary>Another writer finishes the rename differently before Royder can recover it.</summary>
 public class When_another_writer_changes_the_file_after_riders_write_fails(TheSandboxWithTheFixtureSolution sandbox)

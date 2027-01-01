@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Inspections;
+namespace Royder.Specifications.Inspections;
 
 /// <summary>A tuple has no Deconstruct method: until 2026-11-15 each of its deconstructions was reported as an unresolved 'Deconstruct'.</summary>
 public class When_checking_a_file_that_deconstructs_tuples(TheSandboxWithTheFixtureSolution sandbox)

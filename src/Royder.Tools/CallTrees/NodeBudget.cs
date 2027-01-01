@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.CallTrees;
+namespace Royder.CallTrees;
 
 /// <summary>
 ///   How many more nodes a call tree may add: one budget for every tree of a call, so that it stays well inside the time

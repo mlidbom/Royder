@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.Text;
 
-namespace DotNetAnalysisAndRefactoringMcp.FixtureAnalyzer.CodeFixes;
+namespace Royder.FixtureAnalyzer.CodeFixes;
 
 /// <summary>
 ///   The quick-fix of <see cref="LonelyClassAnalyzer" />'s diagnostic: adds the class's companion, named after it, in a

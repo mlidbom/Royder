@@ -4,7 +4,7 @@ using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.CSharp;
 using JetBrains.ReSharper.Psi.Util;
 
-namespace DotNetAnalysisAndRefactoringMcp.TypeHierarchies;
+namespace Royder.TypeHierarchies;
 
 /// <summary>
 ///   The types a type inherits from, its base class and the interfaces it implements, and theirs, to a depth; compiled

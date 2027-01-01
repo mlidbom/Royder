@@ -3,7 +3,7 @@ using System;
 using System.Linq;
 using JetBrains.ReSharper.Feature.Services.Daemon;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>Inspection severities as the tools take and print them: "error", "warning", "suggestion", "hint", "info".</summary>
 public static class Severities

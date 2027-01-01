@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using DotNetAnalysisAndRefactoringMcp.Serving.Routing;
-using DotNetAnalysisAndRefactoringMcp.Tools;
 using Newtonsoft.Json.Linq;
+using Royder.Serving.Routing;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.Serving;
+namespace Royder.Serving;
 
 /// <summary>
 ///   The solutions this Rider's MCP server routes calls to, as they were when a request came: this Rider's own, and

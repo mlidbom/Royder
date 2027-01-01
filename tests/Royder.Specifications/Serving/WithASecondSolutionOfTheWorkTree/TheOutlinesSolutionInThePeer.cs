@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving.WithASecondSolutionOfTheWorkTree;
+namespace Royder.Specifications.Serving.WithASecondSolutionOfTheWorkTree;
 
 /// <summary>
 ///   The peer sandbox Rider with a second solution of the first sandbox's own copy of the fixture solution open, beside

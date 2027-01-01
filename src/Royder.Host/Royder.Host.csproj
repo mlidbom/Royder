@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
     <LangVersion>14</LangVersion>
-    <RootNamespace>DotNetAnalysisAndRefactoringMcp</RootNamespace>
+    <RootNamespace>Royder</RootNamespace>
     <AssemblyName>Royder.Host</AssemblyName>
     <!--
       The host's bytes are its identity: a tools build is served only by the host it was built against

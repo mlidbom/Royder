@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>What a <see cref="FileSave.Look"/> at a file on disk found of Rider's save of an edit to it.</summary>
 enum FileSaveState

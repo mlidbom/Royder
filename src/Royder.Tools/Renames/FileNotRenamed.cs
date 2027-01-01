@@ -1,8 +1,8 @@
 #nullable enable
 using System.IO;
-using DotNetAnalysisAndRefactoringMcp.Disk;
+using Royder.Disk;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames;
+namespace Royder.Renames;
 
 /// <summary>
 ///   A file named after a type that a rename renamed, which Rider refused to rename with it: the code has the type's new

@@ -1,8 +1,8 @@
 using System.Diagnostics;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Plugin;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.ToolCallRecords;
+using Royder.DevelopmentEnvironment.Plugin;
+using Royder.DevelopmentEnvironment.ToolCallRecords;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+namespace Royder.DevelopmentEnvironment.Riders;
 
 /// <summary>
 ///   The Riders Magnus works in, whose MCP server every Claude session on the machine uses. A build reaches them only

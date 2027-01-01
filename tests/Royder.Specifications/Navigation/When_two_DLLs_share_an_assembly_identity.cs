@@ -1,11 +1,11 @@
 using System.Text.Json;
 using Compze.Must;
 using Compze.xUnitBDD;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Processes;
+using Royder.DevelopmentEnvironment.Processes;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation;
+namespace Royder.Specifications.Navigation;
 
 /// <summary>
 ///   Like two versions of a NuGet package that keep the same assembly version. First one sproj

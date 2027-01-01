@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation;
+namespace Royder.Specifications.Navigation;
 
 public class When_a_doc_comment_links_to_other_symbols(TheSandboxWithTheFixtureSolution sandbox)
 {

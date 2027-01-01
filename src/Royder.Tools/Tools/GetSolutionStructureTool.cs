@@ -7,7 +7,7 @@ using JetBrains.ProjectModel;
 using JetBrains.ProjectModel.Impl;
 using Newtonsoft.Json.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 public class GetSolutionStructureTool : IMcpTool
 {

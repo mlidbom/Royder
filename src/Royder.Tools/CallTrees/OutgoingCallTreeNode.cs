@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace DotNetAnalysisAndRefactoringMcp.CallTrees;
+namespace Royder.CallTrees;
 
 /// <summary>
 ///   One node of an <see cref="OutgoingCallTree"/>: a <see cref="CallTrees.Callee"/>, how the node above reaches it, the calls its code makes,

@@ -1,10 +1,10 @@
 using Compze.Must;
 using Compze.xUnitBDD;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Processes;
+using Royder.DevelopmentEnvironment.Processes;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 /// <summary>
 ///   Only the restore sees the reference from Shapes to Pigments. The caller in Shapes.Drawing can only

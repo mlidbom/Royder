@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using JetBrains.DocumentModel;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   Rider's save of the text an edit gave its copy of a document, to the document's file: done once the file holds that

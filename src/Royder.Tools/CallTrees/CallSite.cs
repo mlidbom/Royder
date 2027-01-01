@@ -4,7 +4,7 @@ using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.Resolve;
 using JetBrains.ReSharper.Psi.Tree;
 
-namespace DotNetAnalysisAndRefactoringMcp.CallTrees;
+namespace Royder.CallTrees;
 
 /// <summary>
 ///   Where a <see cref="Caller"/>'s code calls the member above it in an <see cref="IncomingCallTree"/>: the line, as
@@ -49,7 +49,7 @@ public sealed class CallSite
 
    /// <summary>
    ///   Its file as the text answers write it: <c>Shapes\Palette.cs</c>, the path relative to <paramref name="root"/>, or
-   ///   the <see cref="GeneratedFile"/>'s <see cref="DotNetAnalysisAndRefactoringMcp.GeneratedFile.Name"/>.
+   ///   the <see cref="GeneratedFile"/>'s <see cref="Royder.GeneratedFile.Name"/>.
    /// </summary>
    public string FileAsWritten(SolutionRoot root) => GeneratedFile?.Name ?? root.Relative(File);
 
@@ -72,7 +72,7 @@ public sealed class CallSite
          return null;
 
       var (line, column) = PsiHelpers.GetLineColumn(range.StartOffset);
-      return new CallSite(sourceFile.GetLocation().FullPath, DotNetAnalysisAndRefactoringMcp.GeneratedFile.Of(sourceFile), line, column,
+      return new CallSite(sourceFile.GetLocation().FullPath, Royder.GeneratedFile.Of(sourceFile), line, column,
                           PsiHelpers.LineText(range.Document, line), through, call.Reached == HowReached.AsDelegate);
    }
 }

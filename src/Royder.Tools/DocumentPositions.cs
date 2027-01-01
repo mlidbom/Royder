@@ -3,7 +3,7 @@ using JetBrains.DocumentModel;
 using JetBrains.Util;
 using JetBrains.Util.dataStructures.TypedIntrinsics;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>A tool call's 1-based line and column, turned into a document offset once they're checked against it.</summary>
 /// <remarks>

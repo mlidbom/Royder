@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.ToolCallRecords;
+namespace Royder.DevelopmentEnvironment.ToolCallRecords;
 
 /// <summary>
 ///   The record of one tool call, as Royder's tools append it to a <see cref="ToolCallRecordFile"/>: when it began, its

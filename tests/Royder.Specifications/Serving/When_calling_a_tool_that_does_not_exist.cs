@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving;
+namespace Royder.Specifications.Serving;
 
 public class When_calling_a_tool_that_does_not_exist(TheSandboxWithTheFixtureSolution sandbox)
 {

@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.CallTrees;
+namespace Royder.CallTrees;
 
 /// <summary>
 ///   Why the nodes under a call tree's node aren't listed again, when they aren't: the calls under an

@@ -1,8 +1,8 @@
 using System.Globalization;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.ToolCallRecords;
+using Royder.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment.ToolCallRecords;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentTools;
+namespace Royder.DevelopmentTools;
 
 /// <summary>
 ///   The <c>calls</c> command: how long the tool calls Royder recorded took, per tool, step by step, as

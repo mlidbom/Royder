@@ -6,7 +6,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.FailuresAfterAnEdit;
+namespace Royder.Specifications.FailuresAfterAnEdit;
 
 /// <summary>A mapping prevents truncation and its handle also prevents replacement until after the answer.</summary>
 public class When_a_renames_file_stays_locked(TheSandboxWithTheFixtureSolution sandbox)

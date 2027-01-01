@@ -6,7 +6,7 @@ using System.Text;
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.CSharp.DeclaredElements;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   A type's members as <see cref="GetSymbolInfoTool"/> lists them with <c>includeMembers</c>: what the source

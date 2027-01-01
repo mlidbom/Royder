@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation.IncomingCallTree;
+namespace Royder.Specifications.Navigation.IncomingCallTree;
 
 /// <summary>Nesting, a local function in Sketch.Draw, which Draw calls and which calls itself.</summary>
 public class When_asking_who_calls_a_local_function_that_calls_itself(TheSandboxWithTheFixtureSolution sandbox)

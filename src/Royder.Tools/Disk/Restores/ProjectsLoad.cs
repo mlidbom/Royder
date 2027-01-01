@@ -2,13 +2,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using DotNetAnalysisAndRefactoringMcp.Threading;
 using JetBrains.Lifetimes;
 using JetBrains.ProjectModel.ProjectsHost;
 using JetBrains.ProjectModel.ProjectsHost.SolutionHost;
 using JetBrains.ProjectModel.ProjectsHost.SolutionHost.Impl;
+using Royder.Threading;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk.Restores;
+namespace Royder.Disk.Restores;
 
 /// <summary>
 ///   Which of the projects Rider has loaded: a load reports the projects it starts on, and then that it finished.

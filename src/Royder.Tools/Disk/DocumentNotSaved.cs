@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   A file still missing the edit after recovery, and why the write failed or how the file differs.

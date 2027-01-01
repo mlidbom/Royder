@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving.WithASecondSolutionOfTheWorkTree;
+namespace Royder.Specifications.Serving.WithASecondSolutionOfTheWorkTree;
 
 /// <summary>
 ///   A <c>.royder.json</c> at the root of the first sandbox's copy of the fixture solution, naming the solution that the

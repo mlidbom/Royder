@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.Text;
 
-namespace DotNetAnalysisAndRefactoringMcp.FixtureAnalyzer.CodeFixes;
+namespace Royder.FixtureAnalyzer.CodeFixes;
 
 /// <summary>A deliberately broken quick-fix for the specification of new errors after an edit.</summary>
 [ExportCodeFixProvider(LanguageNames.CSharp), Shared]

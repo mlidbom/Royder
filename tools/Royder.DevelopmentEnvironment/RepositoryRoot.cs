@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment;
+namespace Royder.DevelopmentEnvironment;
 
 /// <summary>
 ///   The root of the repository these tools were built from: the folder above their build output that holds the

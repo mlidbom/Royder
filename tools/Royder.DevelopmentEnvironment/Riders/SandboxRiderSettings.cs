@@ -1,7 +1,7 @@
 using System.Xml.Linq;
 using Compze.SystemBX;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+namespace Royder.DevelopmentEnvironment.Riders;
 
 /// <summary>
 ///   The few settings the <see cref="SandboxRider"/> needs so that nothing waits for a human: it exits without asking

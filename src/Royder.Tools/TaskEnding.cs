@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>A wait for a task to end that gives up after a time, and leaves no timer running once it has its answer.</summary>
 static class TaskEnding

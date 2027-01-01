@@ -1,11 +1,11 @@
 using Compze.SystemBX;
 using Compze.Must;
 using Compze.xUnitBDD;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.ToolCallRecords;
+using Royder.DevelopmentEnvironment.ToolCallRecords;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving.ToolCallRecords;
+namespace Royder.Specifications.Serving.ToolCallRecords;
 
 /// <summary>find_usages at a position in Circle.cs: a call that names one file and changes nothing.</summary>
 public class When_a_tool_that_changes_nothing_is_called(TheSandboxWithTheFixtureSolution sandbox)

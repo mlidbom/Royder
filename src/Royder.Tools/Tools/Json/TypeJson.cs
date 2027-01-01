@@ -4,7 +4,7 @@ using System.Linq;
 using JetBrains.ReSharper.Psi;
 using Newtonsoft.Json;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools.Json;
+namespace Royder.Tools.Json;
 
 /// <summary>A type in the <see cref="JsonFormat">JSON form</see>: where it's declared, its nested types, and on request its members.</summary>
 public sealed class TypeJson

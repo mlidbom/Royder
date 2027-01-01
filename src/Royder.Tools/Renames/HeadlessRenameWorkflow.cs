@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using DotNetAnalysisAndRefactoringMcp.Tools;
 using JetBrains.Application.Progress;
 using JetBrains.DocumentManagers.Transactions;
 using JetBrains.Lifetimes;
@@ -13,8 +12,9 @@ using JetBrains.ReSharper.Feature.Services.Refactorings.Specific.Rename;
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.CSharp.DeclaredElements;
 using JetBrains.ReSharper.Refactorings.Rename;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames;
+namespace Royder.Renames;
 
 /// <summary>
 ///   Rider's Rename, run with no dialog: ReSharper's <see cref="RenameWorkflow"/>, set up for a rename of one element to

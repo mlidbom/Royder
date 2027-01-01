@@ -1,11 +1,11 @@
 using System.Text.Json.Nodes;
 using Compze.Must;
 using Compze.xUnitBDD;
-using static DotNetAnalysisAndRefactoringMcp.Specifications.TheFixtureSourceGenerator;
+using static Royder.Specifications.TheFixtureSourceGenerator;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.JsonForm;
+namespace Royder.Specifications.JsonForm;
 
 /// <summary>
 ///   go_to_definition with format: "json" of what <see cref="TheFixtureSourceGenerator"/> writes, which no file with a

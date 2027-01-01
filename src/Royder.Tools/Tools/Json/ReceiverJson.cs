@@ -2,7 +2,7 @@
 using JetBrains.ReSharper.Psi;
 using Newtonsoft.Json;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools.Json;
+namespace Royder.Tools.Json;
 
 /// <summary>
 ///   What a C# 14 extension block extends, in the <see cref="JsonFormat">JSON form</see>: <c>extension(Circle&lt;T&gt; circle)</c>

@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Inspections;
+namespace Royder.Specifications.Inspections;
 
 public class When_a_compiled_extension_accepts_a_nullable_type_argument(TheSandboxWithTheFixtureSolution sandbox)
 {

@@ -1,7 +1,7 @@
 using System.Globalization;
 using Compze.SystemBX;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Plugin;
+namespace Royder.DevelopmentEnvironment.Plugin;
 
 /// <summary>
 ///   A folder of tools builds, as the host's <c>ToolsBuildFolder</c> reads it: a subfolder per build, named by the

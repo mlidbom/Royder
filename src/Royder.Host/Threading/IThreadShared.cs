@@ -1,6 +1,6 @@
 using System;
 
-namespace DotNetAnalysisAndRefactoringMcp.Threading;
+namespace Royder.Threading;
 
 /// <summary>
 ///   An object that several threads share, reached only inside its lock: what the plugin uses wherever threads share

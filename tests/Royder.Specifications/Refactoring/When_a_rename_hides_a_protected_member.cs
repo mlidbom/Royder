@@ -1,7 +1,7 @@
 using Compze.Must;
 using Compze.xUnitBDD;
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 public class When_a_rename_hides_a_protected_member(TheSandboxWithTheFixtureSolution sandbox)
 {

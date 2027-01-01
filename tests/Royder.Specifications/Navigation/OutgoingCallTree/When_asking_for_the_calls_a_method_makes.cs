@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation.OutgoingCallTree;
+namespace Royder.Specifications.Navigation.OutgoingCallTree;
 
 /// <summary>
 ///   get_call_hierarchy's outgoing tree, from Sketch.Draw, which calls in every way C# has. Until 2026-11-24 the tree

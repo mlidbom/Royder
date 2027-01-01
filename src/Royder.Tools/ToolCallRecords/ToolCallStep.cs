@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.ToolCallRecords;
+namespace Royder.ToolCallRecords;
 
 /// <summary>
 ///   A step of a <see cref="Tools.ToolCall"/>, which its <see cref="ToolCallRecord"/> times: they run in this order,
@@ -24,7 +24,7 @@ enum ToolCallStep
 
    /// <summary>
    ///   ReSharper computing the references between the solution's modules, before a refactoring's work begins on Rider's
-   ///   main thread: <see cref="DotNetAnalysisAndRefactoringMcp.ModuleReferences"/>.
+   ///   main thread: <see cref="Royder.ModuleReferences"/>.
    /// </summary>
    ModuleReferences,
 

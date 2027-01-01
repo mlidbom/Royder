@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.CallTrees;
+namespace Royder.CallTrees;
 
 /// <summary>One call that a <see cref="CallTrees.Callee"/>'s code makes, as it is written there.</summary>
 public sealed class Call(Callee callee, bool asDelegate, bool isThroughBase)

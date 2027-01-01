@@ -5,7 +5,7 @@ using System.Linq;
 using JetBrains.ReSharper.Psi;
 using Newtonsoft.Json.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.CallTrees;
+namespace Royder.CallTrees;
 
 /// <summary>
 ///   The code a call tree follows calls into: by default the solution's own source, which the arguments narrow to

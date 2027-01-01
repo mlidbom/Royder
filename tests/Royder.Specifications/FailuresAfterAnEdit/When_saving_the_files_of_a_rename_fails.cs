@@ -1,11 +1,11 @@
 using System.Text.Json.Nodes;
 using Compze.Must;
 using Compze.xUnitBDD;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment.Riders;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.FailuresAfterAnEdit;
+namespace Royder.Specifications.FailuresAfterAnEdit;
 
 /// <summary>
 ///   A rename of <c>Teapot.Pour</c> whose call's save of its files fails as it begins, after Rider has applied it. Until

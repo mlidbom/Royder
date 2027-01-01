@@ -2,11 +2,11 @@ using System.Net;
 using System.Net.Sockets;
 using Compze.Must;
 using Compze.xUnitBDD;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment.Riders;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving;
+namespace Royder.Specifications.Serving;
 
 /// <summary>
 ///   A peer's Rider that crashed or was killed never deregistered its solutions. Until 2026-11-24 they stayed listed

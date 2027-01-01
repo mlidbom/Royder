@@ -4,7 +4,7 @@ using System.Linq;
 using JetBrains.ReSharper.Psi;
 using Newtonsoft.Json.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   A member and the other members of its type that share its name and kind: a method's overloads, a type's

@@ -4,7 +4,7 @@ using Xunit;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving.WithASecondSolutionOfTheWorkTree;
+namespace Royder.Specifications.Serving.WithASecondSolutionOfTheWorkTree;
 
 /// <summary>Until 2026-11-27 the call went to the solution listed first, this Rider's, which doesn't have the file.</summary>
 [Collection(nameof(WithTheOutlinesSolutionInThePeer))]

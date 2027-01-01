@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Warnings;
+namespace Royder.DevelopmentEnvironment.Warnings;
 
 /// <summary>
 ///   A warning of a build: its <see cref="Rule"/>, such as <c>CA2000</c>, the <see cref="Sproj"/> it is in, by its sname,

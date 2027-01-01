@@ -15,7 +15,7 @@ using JetBrains.ReSharper.Daemon.SolutionAnalysis;
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Resources.Shell;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   Whether Inspect Code can reuse solution-wide results for the requested files.

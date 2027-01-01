@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Serving.Routing;
+namespace Royder.Serving.Routing;
 
 /// <summary>
 ///   The folder of the project a file or folder is in, found by where it lies: the nearest folder at or above it that

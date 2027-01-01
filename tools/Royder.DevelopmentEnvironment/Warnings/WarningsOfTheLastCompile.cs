@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Warnings;
+namespace Royder.DevelopmentEnvironment.Warnings;
 
 /// <summary>
 ///   The file in which the last compile of a sproj left the warnings it reported, beside the assembly it compiled:

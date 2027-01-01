@@ -3,7 +3,7 @@ using System;
 using System.IO;
 using System.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   Completes a write Rider counted as saved before its asynchronous writer failed.

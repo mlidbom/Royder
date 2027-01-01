@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentTools;
+namespace Royder.DevelopmentTools;
 
 /// <summary>A length of time as the commands take it, such as <c>30m</c>, <c>2h</c> or <c>1d</c>.</summary>
 static class Durations

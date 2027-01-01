@@ -1,6 +1,6 @@
 #nullable enable
 using System;
-using DotNetAnalysisAndRefactoringMcp.Disk;
+using Royder.Disk;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -8,7 +8,7 @@ using System.Xml;
 using System.Xml.Linq;
 using JetBrains.ReSharper.Psi;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   A declared element's doc comment as a reader sees it in the IDE: the text of its summary and of its remarks, each

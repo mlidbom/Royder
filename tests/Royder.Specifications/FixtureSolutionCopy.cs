@@ -1,7 +1,7 @@
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Processes;
+using Royder.DevelopmentEnvironment;
+using Royder.DevelopmentEnvironment.Processes;
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications;
+namespace Royder.Specifications;
 
 /// <summary>
 ///   A copy of the fixture solution (<c>tests/Royder.FixtureSolution</c>), which a sandbox Rider

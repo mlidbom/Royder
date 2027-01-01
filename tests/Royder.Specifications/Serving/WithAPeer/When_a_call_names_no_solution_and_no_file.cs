@@ -5,7 +5,7 @@ using Xunit;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving.WithAPeer;
+namespace Royder.Specifications.Serving.WithAPeer;
 
 [Collection(nameof(WithThePeerRider))]
 public class When_a_call_names_no_solution_and_no_file(TheSandboxWithTheFixtureSolution sandbox)

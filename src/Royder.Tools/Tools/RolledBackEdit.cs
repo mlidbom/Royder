@@ -1,7 +1,7 @@
 #nullable enable
 using System;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   An edit whose refactoring, ReSharper's own code, threw partway, and whose <see cref="EditTransaction"/> was rolled

@@ -1,6 +1,6 @@
 using System;
 
-namespace DotNetAnalysisAndRefactoringMcp.CallTrees;
+namespace Royder.CallTrees;
 
 /// <summary>Which of a property's or an indexer's accessors a call runs: reading it runs the getter, writing it the setter, <c>+=</c> both.</summary>
 [Flags]

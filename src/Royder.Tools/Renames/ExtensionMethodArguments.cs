@@ -10,7 +10,7 @@ using JetBrains.ReSharper.Psi.Search;
 using JetBrains.ReSharper.Psi.Tree;
 using JetBrains.ReSharper.Refactorings.Rename;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames;
+namespace Royder.Renames;
 
 /// <summary>Named arguments refer to the generated static method's parameter.
 /// Its declaration is shared with the source parameter, even when the receiver shifts its position.</summary>

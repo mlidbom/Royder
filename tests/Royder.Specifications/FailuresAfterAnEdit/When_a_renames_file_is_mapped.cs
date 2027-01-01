@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.FailuresAfterAnEdit;
+namespace Royder.Specifications.FailuresAfterAnEdit;
 
 /// <summary>A mapping prevents Rider from writing a renamed base method, then goes away.</summary>
 public class When_a_renames_file_is_mapped(TheSandboxWithTheFixtureSolution sandbox)

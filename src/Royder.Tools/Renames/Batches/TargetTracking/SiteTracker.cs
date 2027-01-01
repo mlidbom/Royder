@@ -2,7 +2,7 @@
 using JetBrains.ReSharper.Psi;
 using Newtonsoft.Json.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames.Batches.TargetTracking;
+namespace Royder.Renames.Batches.TargetTracking;
 
 /// <summary>
 ///   An <see cref="ITargetTracker"/> that follows a <see cref="RenameSite"/> in the target's source through the batch's

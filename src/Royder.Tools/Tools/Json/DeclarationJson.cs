@@ -3,7 +3,7 @@ using System.Linq;
 using JetBrains.ReSharper.Psi;
 using Newtonsoft.Json;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools.Json;
+namespace Royder.Tools.Json;
 
 /// <summary>
 ///   Where a symbol is declared, in the <see cref="JsonFormat">JSON form</see>: its file, line and column; for one a
@@ -65,7 +65,7 @@ public sealed class DeclarationJson
                 Kind = JsonNaming.KindOf(element),
                 Name = JsonNaming.NameOf(element),
                 QualifiedName = JsonNaming.QualifiedNameOf(element),
-                Signature = DotNetAnalysisAndRefactoringMcp.Signature.Of(element),
+                Signature = Royder.Signature.Of(element),
                 File = site?.GeneratedFile == null ? site?.File : null,
                 Line = site?.Line,
                 Column = site?.Column,

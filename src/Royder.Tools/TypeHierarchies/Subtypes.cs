@@ -7,7 +7,7 @@ using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.Impl;
 using JetBrains.ReSharper.Psi.Search;
 
-namespace DotNetAnalysisAndRefactoringMcp.TypeHierarchies;
+namespace Royder.TypeHierarchies;
 
 /// <summary>
 ///   The types in the solution that inherit from a type, and theirs, to a depth: its derived classes, or the types that

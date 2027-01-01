@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   A tool whose definition Claude Code loads into a session at its start, rather than when the agent searches for

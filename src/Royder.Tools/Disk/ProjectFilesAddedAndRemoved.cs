@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
-using DotNetAnalysisAndRefactoringMcp.Threading;
 using JetBrains.Application.changes;
 using JetBrains.Lifetimes;
 using JetBrains.ProjectModel;
+using Royder.Threading;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   A record of the files added to the solution's projects and removed from them, from the record's creation until it

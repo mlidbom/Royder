@@ -1,7 +1,7 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Protocol;
+namespace Royder.Protocol;
 
 /// <summary>
 ///   A JSON-RPC 2.0 request: what an MCP client posts to the server, and what one Rider's server posts to another's.

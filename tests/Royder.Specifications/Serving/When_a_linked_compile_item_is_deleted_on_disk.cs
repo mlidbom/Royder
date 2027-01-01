@@ -2,11 +2,11 @@ using System.Text.Json.Nodes;
 using Compze.SystemBX;
 using Compze.Must;
 using Compze.xUnitBDD;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment.Riders;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving;
+namespace Royder.Specifications.Serving;
 
 public class When_a_linked_compile_item_is_deleted_on_disk(TheSandboxWithTheFixtureSolution sandbox)
 {

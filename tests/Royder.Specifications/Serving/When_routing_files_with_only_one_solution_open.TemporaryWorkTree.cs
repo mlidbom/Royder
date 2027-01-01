@@ -1,8 +1,8 @@
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Processes;
+using Royder.DevelopmentEnvironment.Processes;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving;
+namespace Royder.Specifications.Serving;
 
 public partial class When_routing_files_with_only_one_solution_open
 {

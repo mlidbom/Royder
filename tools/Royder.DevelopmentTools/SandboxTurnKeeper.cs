@@ -1,11 +1,11 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Processes;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+using Royder.DevelopmentEnvironment;
+using Royder.DevelopmentEnvironment.Processes;
+using Royder.DevelopmentEnvironment.Riders;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentTools;
+namespace Royder.DevelopmentTools;
 
 /// <summary>
 ///   The keeper of a <see cref="SandboxExperiment"/>: these development tools again, as a <see cref="DetachedProcess"/>

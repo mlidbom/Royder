@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using DotNetAnalysisAndRefactoringMcp.Tools;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.Protocol;
+namespace Royder.Protocol;
 
 public class InitializeResult
 {

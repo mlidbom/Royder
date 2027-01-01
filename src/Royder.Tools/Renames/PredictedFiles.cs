@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using JetBrains.ReSharper.Psi;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames;
+namespace Royder.Renames;
 
 /// <summary>
 ///   The files a rename would change, predicted from what its search found, without running it: what a preview of a

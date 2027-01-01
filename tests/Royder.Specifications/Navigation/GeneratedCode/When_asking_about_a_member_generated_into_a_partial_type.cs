@@ -1,10 +1,10 @@
 using Compze.Must;
 using Compze.xUnitBDD;
-using static DotNetAnalysisAndRefactoringMcp.Specifications.TheFixtureSourceGenerator;
+using static Royder.Specifications.TheFixtureSourceGenerator;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation.GeneratedCode;
+namespace Royder.Specifications.Navigation.GeneratedCode;
 
 /// <summary>
 ///   get_symbol_info and get_symbol_source of Shapes.Swatch.Shade, which <see cref="TheFixtureSourceGenerator"/> writes

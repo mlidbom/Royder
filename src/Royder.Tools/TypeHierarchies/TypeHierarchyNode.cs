@@ -5,7 +5,7 @@ using System.Text;
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.CSharp;
 
-namespace DotNetAnalysisAndRefactoringMcp.TypeHierarchies;
+namespace Royder.TypeHierarchies;
 
 /// <summary>One type of a <see cref="TypeHierarchy"/>, one line of its outline, with the next level listed under it.</summary>
 public sealed class TypeHierarchyNode

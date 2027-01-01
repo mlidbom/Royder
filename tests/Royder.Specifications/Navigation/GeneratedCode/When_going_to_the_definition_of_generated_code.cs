@@ -1,10 +1,10 @@
 using Compze.Must;
 using Compze.xUnitBDD;
-using static DotNetAnalysisAndRefactoringMcp.Specifications.TheFixtureSourceGenerator;
+using static Royder.Specifications.TheFixtureSourceGenerator;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation.GeneratedCode;
+namespace Royder.Specifications.Navigation.GeneratedCode;
 
 /// <summary>
 ///   go_to_definition of what <see cref="TheFixtureSourceGenerator"/> writes, which no file with a path declares: until

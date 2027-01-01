@@ -6,7 +6,7 @@ using JetBrains.Application.Progress;
 using JetBrains.ReSharper.Feature.Services.OverridesSupport;
 using JetBrains.ReSharper.Psi;
 
-namespace DotNetAnalysisAndRefactoringMcp.Renames;
+namespace Royder.Renames;
 
 /// <summary>
 ///   The parameter at one position throughout a member's hierarchy. <see cref="HeadlessRenameWorkflow"/>

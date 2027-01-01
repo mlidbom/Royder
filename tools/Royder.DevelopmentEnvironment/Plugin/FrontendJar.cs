@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Plugin;
+namespace Royder.DevelopmentEnvironment.Plugin;
 
 /// <summary>
 ///   The plugin's frontend jar: the descriptor, whose <c>META-INF/plugin.xml</c> makes Rider load the host, and the

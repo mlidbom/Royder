@@ -2,9 +2,9 @@ using System;
 using System.IO;
 using System.Net;
 using System.Text;
-using DotNetAnalysisAndRefactoringMcp.Protocol;
+using Royder.Protocol;
 
-namespace DotNetAnalysisAndRefactoringMcp.Serving;
+namespace Royder.Serving;
 
 /// <summary>The MCP server of another Rider on this machine, reached at its port: a peer of this one, or the primary.</summary>
 sealed class OtherMcpServer(int port)

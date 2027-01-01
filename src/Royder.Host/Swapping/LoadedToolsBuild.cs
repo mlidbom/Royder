@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 using System.Runtime.CompilerServices;
-using DotNetAnalysisAndRefactoringMcp.Threading;
-using DotNetAnalysisAndRefactoringMcp.Tools;
+using Royder.Threading;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.Swapping;
+namespace Royder.Swapping;
 
 /// <summary>
 ///   A tools build loaded into a collectible load context of its own. It counts the calls it serves, and once it's

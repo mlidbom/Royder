@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   The text before the first change in a refactoring and after the last.

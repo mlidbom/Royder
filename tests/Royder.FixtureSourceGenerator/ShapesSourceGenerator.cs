@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis;
 
-namespace DotNetAnalysisAndRefactoringMcp.FixtureSourceGenerator;
+namespace Royder.FixtureSourceGenerator;
 
 /// <summary>
 ///   The fixture solution's Shapes project's source generator, for the specifications of how the tools name a member

@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Globalization;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Desktops;
 using Hesks;
+using Royder.DevelopmentEnvironment.Desktops;
 
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
+namespace Royder.DevelopmentEnvironment.Riders;
 
 /// <summary>
 ///   The running frontend process of a <see cref="SandboxRider"/>, which owns its windows and runs on a hesk. Its start

@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 /// <summary>Two lambdas in one expression can each have a parameter with the same sname.</summary>
 public class When_renaming_a_lambda_parameter(TheSandboxWithTheFixtureSolution sandbox)

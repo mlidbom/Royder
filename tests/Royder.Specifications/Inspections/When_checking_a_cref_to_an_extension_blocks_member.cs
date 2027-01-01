@@ -3,7 +3,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Inspections;
+namespace Royder.Specifications.Inspections;
 
 /// <summary>
 ///   Rope.cs's doc comment refers to <c>extension(Rope).Inches</c>, a member of an extension block, as C# 14 writes it.

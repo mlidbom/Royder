@@ -1,11 +1,11 @@
 using System.Linq;
 using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Psi;
-using DotNetAnalysisAndRefactoringMcp.CallTrees;
-using DotNetAnalysisAndRefactoringMcp.Tools.Json;
+using Royder.CallTrees;
+using Royder.Tools.Json;
 using Newtonsoft.Json.Linq;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 public class GetCallHierarchyTool : IMcpTool
 {

@@ -3,7 +3,7 @@ using System;
 using JetBrains.Util;
 using JetBrains.Util.Logging;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   A ReSharper crash as one line an agent can act on. The stack trace goes to the IDE log, not the caller.

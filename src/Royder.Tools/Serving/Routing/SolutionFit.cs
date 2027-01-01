@@ -1,7 +1,7 @@
 #nullable enable
 using System;
 
-namespace DotNetAnalysisAndRefactoringMcp.Serving.Routing;
+namespace Royder.Serving.Routing;
 
 /// <summary>
 ///   How well a solution fits the files and folders a call names (<see cref="PathsToRoute"/>), to choose among the

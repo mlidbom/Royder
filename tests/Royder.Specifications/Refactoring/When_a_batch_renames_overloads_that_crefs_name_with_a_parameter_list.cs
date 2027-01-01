@@ -1,7 +1,7 @@
 using Compze.Must;
 using Compze.xUnitBDD;
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 public class When_a_batch_renames_overloads_that_crefs_name_with_a_parameter_list(TheSandboxWithTheFixtureSolution sandbox)
 {

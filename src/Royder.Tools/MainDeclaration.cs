@@ -4,7 +4,7 @@ using System.Linq;
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.Tree;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   The declaration of a symbol that a tool shows when it shows one: for a type declared in parts, the part in the file

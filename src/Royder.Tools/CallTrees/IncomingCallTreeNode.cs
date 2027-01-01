@@ -5,7 +5,7 @@ using System.Text;
 using JetBrains.ReSharper.Psi;
 using JetBrains.ReSharper.Psi.Impl;
 
-namespace DotNetAnalysisAndRefactoringMcp.CallTrees;
+namespace Royder.CallTrees;
 
 /// <summary>
 ///   One node of an <see cref="IncomingCallTree"/>: a <see cref="CallTrees.Caller"/>, the lines on which its code calls

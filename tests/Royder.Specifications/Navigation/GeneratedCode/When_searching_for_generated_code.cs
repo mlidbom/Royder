@@ -1,11 +1,11 @@
 using Compze.SystemBX;
 using Compze.Must;
 using Compze.xUnitBDD;
-using static DotNetAnalysisAndRefactoringMcp.Specifications.TheFixtureSourceGenerator;
+using static Royder.Specifications.TheFixtureSourceGenerator;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Navigation.GeneratedCode;
+namespace Royder.Specifications.Navigation.GeneratedCode;
 
 /// <summary>
 ///   search_symbol for "Ruler", which the names of Shapes.Ruler and Shapes.RulerUnit hold: both of them

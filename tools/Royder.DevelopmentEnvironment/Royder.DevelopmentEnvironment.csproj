@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
-    <RootNamespace>DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment</RootNamespace>
+    <RootNamespace>Royder.DevelopmentEnvironment</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>

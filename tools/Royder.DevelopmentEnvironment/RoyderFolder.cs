@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment;
+namespace Royder.DevelopmentEnvironment;
 
 /// <summary>
 ///   Where Royder's files are on this machine: what it keeps, in <see cref="Path"/>, as the host's <c>RoyderFolder</c>

@@ -1,4 +1,4 @@
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   A tool that runs as Rider runs its refactorings: on ReSharper's main thread, under a read lock, with the documents

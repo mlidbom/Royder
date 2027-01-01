@@ -6,7 +6,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving;
+namespace Royder.Specifications.Serving;
 
 /// <summary>
 ///   <c>internal/status</c>, by which the Riders' servers learn each other's role and solutions, and the standalone

@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
-using DotNetAnalysisAndRefactoringMcp.Protocol;
-using DotNetAnalysisAndRefactoringMcp.Tools;
 using Newtonsoft.Json.Linq;
+using Royder.Protocol;
+using Royder.Tools;
 
-namespace DotNetAnalysisAndRefactoringMcp.Serving;
+namespace Royder.Serving;
 
 /// <summary>
 ///   The tools a client gets from <c>tools/list</c>: the open solutions' tools, each with the <c>solutionName</c>

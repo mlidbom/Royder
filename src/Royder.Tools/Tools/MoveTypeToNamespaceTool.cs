@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using DotNetAnalysisAndRefactoringMcp.Disk;
 using JetBrains.Application.DataContext;
 using JetBrains.Application.Progress;
 using JetBrains.Lifetimes;
@@ -21,8 +20,9 @@ using JetBrains.ReSharper.Psi.Search;
 using JetBrains.ReSharper.Psi.Tree;
 using JetBrains.ReSharper.Refactorings.Move.MoveToNamespace;
 using Newtonsoft.Json.Linq;
+using Royder.Disk;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools;
+namespace Royder.Tools;
 
 /// <summary>
 ///   move_type_to_namespace: ReSharper's Move to Another Namespace, headless, and what the rider MCP's tool of the same

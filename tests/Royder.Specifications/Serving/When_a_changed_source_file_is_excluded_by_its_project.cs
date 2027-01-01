@@ -4,7 +4,7 @@ using Compze.xUnitBDD;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving;
+namespace Royder.Specifications.Serving;
 
 /// <summary>MSBuild deliberately excludes a script alongside files it includes in <c>Shapes.Drawing.csproj</c>.</summary>
 public class When_a_changed_source_file_is_excluded_by_its_project(TheSandboxWithTheFixtureSolution sandbox)

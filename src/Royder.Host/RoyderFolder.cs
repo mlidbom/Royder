@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace DotNetAnalysisAndRefactoringMcp;
+namespace Royder;
 
 /// <summary>
 ///   The folder that holds what Royder keeps on this machine for this user, <c>%LOCALAPPDATA%\Royder</c>: the tools

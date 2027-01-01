@@ -8,7 +8,7 @@ using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Psi;
 using JetBrains.Util;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   Files an edit moves, moved on disk once Rider has saved the edit, as <c>git mv</c> would, and Rider's project model

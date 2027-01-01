@@ -1,10 +1,10 @@
 #nullable enable
 using System.Collections.Generic;
 using System.Linq;
-using DotNetAnalysisAndRefactoringMcp.CallTrees;
 using Newtonsoft.Json;
+using Royder.CallTrees;
 
-namespace DotNetAnalysisAndRefactoringMcp.Tools.Json;
+namespace Royder.Tools.Json;
 
 /// <summary>One node of <c>get_call_hierarchy</c>'s outgoing tree in the <see cref="JsonFormat">JSON form</see>: a member, and the calls under it.</summary>
 public sealed class CalleeJson(

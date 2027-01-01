@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
+namespace Royder.Specifications.Refactoring;
 
 /// <summary>
 ///   What apply_quick_fix answered about the files a quick-fix of <see cref="TheFixtureAnalyzer"/> changed, added and

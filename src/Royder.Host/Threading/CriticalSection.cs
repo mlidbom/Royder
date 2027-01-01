@@ -1,6 +1,6 @@
 using System;
 
-namespace DotNetAnalysisAndRefactoringMcp.Threading;
+namespace Royder.Threading;
 
 /// <summary>The <see cref="ICriticalSection"/> that every <see cref="IThreadShared{TShared}"/> has.</summary>
 /// <remarks>

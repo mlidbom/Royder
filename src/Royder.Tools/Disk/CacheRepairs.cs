@@ -9,7 +9,7 @@ using JetBrains.ReSharper.Psi;
 using JetBrains.Util;
 using JetBrains.Util.Logging;
 
-namespace DotNetAnalysisAndRefactoringMcp.Disk;
+namespace Royder.Disk;
 
 /// <summary>
 ///   ReSharper's caches of files rebuilt from their documents, the way ReSharper's own <c>PsiCachesRepairService</c>

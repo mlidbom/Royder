@@ -1,10 +1,10 @@
 using Compze.Must;
 using Compze.xUnitBDD;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.ToolCallRecords;
+using Royder.DevelopmentEnvironment.ToolCallRecords;
 
 // ReSharper disable InconsistentNaming
 
-namespace DotNetAnalysisAndRefactoringMcp.Specifications.Serving.ToolCallRecords;
+namespace Royder.Specifications.Serving.ToolCallRecords;
 
 /// <summary>rename_symbol with two renames in Barometer.cs: the class, and its method.</summary>
 public class When_a_batch_of_renames_is_applied(TheSandboxWithTheFixtureSolution sandbox)

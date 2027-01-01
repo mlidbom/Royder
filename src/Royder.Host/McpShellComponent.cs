@@ -14,6 +14,22 @@ using Royder.Tools;
 
 namespace Royder;
 
+/// <summary>
+///   Starts this backend's <see cref="McpHttpServer"/>, on the first free port from the base port up, and keeps it
+///   running until Rider ends the backend.
+/// </summary>
+/// <remarks>
+///   <para>
+///     Rider runs a backend process for each open solution, all under one frontend process, so several of these servers
+///     run at once. The one on the base port is the primary, which the clients call. The others are its peers: each
+///     registers its solution with the primary, which lists the solution and relays the calls for it. When the primary
+///     no longer answers, a peer takes over its port (<see cref="TryPromoteToPrimary"/>).
+///   </para>
+///   <para>
+///     In the standalone primary's private Rider every backend is a peer, as the standalone primary holds the base port
+///     itself (its <c>Hosting.PrivateRiderBasePort</c>) and calls each backend at its own port.
+///   </para>
+/// </remarks>
 [ShellComponent(Instantiation.ContainerAsyncAnyThreadSafe)]
 public class McpShellComponent : IDisposable
 {

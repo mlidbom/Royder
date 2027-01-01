@@ -16,11 +16,11 @@ namespace Royder.Primary.Hosting;
 /// </summary>
 /// <remarks>
 ///   Every backend of a Rider runs Royder's server, and the first to bind the base port becomes its cluster's primary,
-///   relaying the calls for the other backends' solutions ("Multi-solution support within a Rider plugin cluster" in
-///   the airule <c>Royder/CLAUDE</c>). Until 2026-12-07 one of the private Rider's backends did so: closing its
-///   worktree cut every call it was relaying, and another backend's watchdog took the port over up to 30 seconds later.
-///   An <c>apply_suggestions</c> over 64 files landed, and its agent was told "An existing connection was forcibly
-///   closed by the remote host". The port changed hands 12 times that day.
+///   relaying the calls for the other backends' solutions (<c>Royder.McpShellComponent</c> in the host). Until
+///   2026-12-07 one of the private Rider's backends did so: closing its worktree cut every call it was relaying, and
+///   another backend's watchdog took the port over up to 30 seconds later. An <c>apply_suggestions</c> over 64 files
+///   landed, and its agent was told "An existing connection was forcibly closed by the remote host". The port changed
+///   hands 12 times that day.
 /// </remarks>
 /// <remarks>
 ///   Held through http.sys, where the backends' own servers listen too (<see cref="HttpListener"/>): a backend that

@@ -113,7 +113,9 @@ public class GetDiagnosticsTool : IMcpAsyncTool
       if(string.IsNullOrEmpty(filePath))
          return new { error = FileArguments.NoFile };
 
-      var minSeverity = Severities.Parse(arguments["minSeverity"]?.ToString()) ?? Severity.WARNING;
+      var (minSeverity, unknownSeverity) = Severities.ReadMinimum(arguments);
+      if(unknownSeverity != null)
+         return new { error = unknownSeverity };
 
       // Optional position (explain-error mode)
       LineAndColumn at = null;

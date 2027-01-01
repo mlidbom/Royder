@@ -47,6 +47,9 @@ plugin is a fork of.
 
 ### Changed
 
+- `get_diagnostics` and `inspect_code` answer an unknown `minSeverity` with the ones there are. They took it as `warning`
+  without a word.
+
 - `rename_symbol` lists the first 20 files that it changed or would change, those that it renamed first, and how many more
   there are, which `git status` shows. It listed them all: 25,000 characters for a rename that changed 382 files.
 

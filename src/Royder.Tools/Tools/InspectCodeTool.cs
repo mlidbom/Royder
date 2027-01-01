@@ -103,7 +103,8 @@ public sealed class InspectCodeTool : IMcpAsyncTool, IMcpExpandableTool
    {
       var paths = (arguments["filePaths"] as JArray)?.Select(it => it.ToString()).ToList() ?? [];
       if(arguments["filePath"]?.ToString() is { Length: > 0 } single) paths.Add(single);
-      var minSeverity = Severities.Parse(arguments["minSeverity"]?.ToString()) ?? Severity.WARNING;
+      var (minSeverity, unknownSeverity) = Severities.ReadMinimum(arguments);
+      if(unknownSeverity != null) return new { error = unknownSeverity };
       var inspectionIds = (arguments["inspectionIds"] as JArray)?.Select(it => it.ToString()).ToHashSet(StringComparer.OrdinalIgnoreCase);
       var maxResults = arguments["maxResults"]?.Value<int>() ?? DefaultMaxResults;
 

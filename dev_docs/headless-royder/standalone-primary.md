@@ -443,7 +443,7 @@ it open. Run with `--check-timeout` to verify a timed-out cold edit never execut
 is still applying past its timeout ends with the private Rider, lands nowhere, and is told of in the next answer: its
 primary runs with `ROYDER_FAULTS_FOR_SPECIFICATIONS=allowed`, which the private Rider
 inherits, so that the call can hold Rider's main thread and shorten its timeout by its `_meta`. `--check-solution-edit` verifies that a project added to an open solution's file
-joins the others. `--check-global-settings` verifies, with an everyday APPDATA of its own, that the private Rider
+joins the others. `--check-solution-rename` verifies that a solution renamed while it is open is served under its new name. `--check-global-settings` verifies, with an everyday APPDATA of its own, that the private Rider
 applies the everyday global settings over the file they inject. `--check-close-during-call` verifies that a call in
 flight in one worktree gets its real answer while another worktree's project closes: a rename that holds its backend's
 main thread while `close_worktree` closes the worktree opened first, whose backend relayed every call before 2026-12-07.

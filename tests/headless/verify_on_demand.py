@@ -539,6 +539,28 @@ def verify(args):
                 raise AssertionError(f"{timeout}. Royder listed last: {seen.get('last')}") from None
             print("PASS: a project added to the solution file joins the others", flush=True)
             return lab
+        if args.check_solution_rename:
+            generated(first)
+            # As when a worktree merges a branch that renames its solution file. Until 2027-01-01 a call for the new
+            # solution was told to pass the old one, until the primary had closed it.
+            old, new = first / SOLUTION, first / "Renamed.slnx"
+            command("git", "mv", old.name, new.name, cwd=first)
+            refusals = []
+            def structure(solution):
+                answer = request("tools/call", dict(name="get_solution_structure", arguments=dict(solutionName=str(solution))))
+                return answer.get("isError"), answer["content"][0]["text"]
+            def served():
+                refused, text = structure(new)
+                if refused:
+                    refusals.append(text)
+                return not refused
+            wait_until(served, 240, "the renamed solution to be served")
+            assert listing() == {new}, listing()
+            assert not any(f"Pass '{old}'" in it for it in refusals), refusals
+            refused, text = structure(old)
+            assert refused and f"'{old}' doesn't exist" in text and str(new) in text, text
+            print(f"PASS: a renamed solution is served under its new name, after these refusals: {sorted(set(refusals))}", flush=True)
+            return lab
         if args.check_unregistered_close:
             generated(first)
             # On 2026-11-24 git worktree remove unregistered a worktree but left its folder, which Rider's backend held,
@@ -693,6 +715,7 @@ if __name__ == "__main__":
     parser.add_argument("--check-timeout", action="store_true", help="Verify a timed-out cold edit never executes, and an edit still being applied past its timeout ends with the private Rider")
     parser.add_argument("--check-solution-choice", action="store_true", help="Verify which of several solutions in one folder is opened for a file: by its project, or as the repository names")
     parser.add_argument("--check-solution-edit", action="store_true", help="Verify a project added to an open solution's file joins the others")
+    parser.add_argument("--check-solution-rename", action="store_true", help="Verify a solution renamed while it is open is served under its new name, and no refusal says to pass the old one")
     parser.add_argument("--check-unregistered-close", action="store_true", help="Verify close_worktree lets go of a worktree Git no longer lists")
     parser.add_argument("--check-close-during-call", action="store_true", help="Verify a call in flight in one worktree gets its real answer while another worktree's project closes")
     parser.add_argument("--check-global-settings", action="store_true", help="Verify the private Rider applies the everyday Rider's global settings and the files they inject")

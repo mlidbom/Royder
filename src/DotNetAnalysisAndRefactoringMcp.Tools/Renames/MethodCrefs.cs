@@ -15,11 +15,20 @@ namespace DotNetAnalysisAndRefactoringMcp.Renames;
 ///   them: of <c>IKiln.FireAt(int, Glaze)</c> only <c>FireAt</c> changes.
 /// </summary>
 /// <remarks>
-///   ReSharper rebinds such a cref by the new sname alone while that sname is unique, and drops its parameter list; where
-///   the sname isn't unique, it writes the types out in full. Renaming the next overload to the same sname then left the
-///   first cref ambiguous: in Compze.DbPool and Compze.Threading on 2026-12-20, and before that for C# 14 extension
-///   methods, whose crefs bind to the generated static method. A cref written without a parameter list stays as
-///   ReSharper binds it, which adds one only where the new sname would be ambiguous.
+///   <para>
+///     ReSharper rebinds such a cref by the new sname alone while that sname is unique, and drops its parameter list; where
+///     the sname isn't unique, it writes the types out in full. Renaming the next overload to the same sname then left the
+///     first cref ambiguous: in Compze.DbPool and Compze.Threading on 2026-12-20, and before that for C# 14 extension
+///     methods, whose crefs bind to the generated static method. A cref written without a parameter list stays as
+///     ReSharper binds it, which adds one only where the new sname would be ambiguous.
+///   </para>
+///   <para>
+///     bug: A rename into an sname that another method already has can make that method's crefs ambiguous (CS0419), and
+///     nothing warns. Renaming <c>Hang</c> to <c>Display</c>, where <c>Display(PrintFrame)</c> exists, did so to a cref to
+///     <c>PrintExtensions.Display</c> in a file the rename didn't change (2026-12-20):
+///     <see cref="FileErrors.ErrorsOfEdit"/> reads only the files it changed. Check the crefs to the new sname too, found by
+///     the word index, as <see cref="OldName"/> finds the old one.
+///   </para>
 /// </remarks>
 sealed class MethodCrefs
 {

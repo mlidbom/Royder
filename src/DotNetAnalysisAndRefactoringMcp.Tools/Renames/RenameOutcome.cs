@@ -132,6 +132,12 @@ sealed class RenameOutcome
    ///   Each changed file by its path in the work tree, a renamed one by its <see cref="RenamedFile.LineIn"/>:
    ///   <c>Shapes\Disk.cs, renamed from Circle.cs</c>.
    /// </summary>
+   /// <remarks>
+   ///   todo: List the first 20 files, and how many more there are. A rename that changed 382 files answered about 25 KB
+   ///   (2026-12-03), and a batch of a few such renames exceeds what an MCP client shows its model. With a cap here and on
+   ///   the candidates of an ambiguous name (<c>PsiHelpers.AmbiguityError</c>), <see cref="Batches.RenameBatch.MaximumSize"/>,
+   ///   which limits only the answer's size, could go.
+   /// </remarks>
    IReadOnlyList<string> FileLines(IReadOnlyList<RenamedFile> renamedFiles)
    {
       var renamedFrom = renamedFiles.ToDictionary(it => it.From, StringComparer.OrdinalIgnoreCase);

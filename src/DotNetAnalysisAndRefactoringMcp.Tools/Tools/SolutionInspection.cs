@@ -102,6 +102,14 @@ sealed class SolutionInspection
          (!_policy.IsSwaEnabled(file) || Requested.Includes(file) && manager.IsFileUpToDate(file));
    }
 
+   /// <remarks>
+   ///   bug: A change of settings doesn't make the results stale here: it changes neither a file's version nor the count of
+   ///   reloads. 20 minutes after a new <c>.editorconfig</c> made <c>private</c> redundant, <c>inspect_code</c> reported none
+   ///   of them and <c>get_diagnostics</c> all (2026-11-15, before Royder requested fresh analysis at all). For the same reason
+   ///   a fix of <see cref="ApplySuggestionsTool"/> at a wider scope can change no file. ReSharper's
+   ///   <c>SolutionAnalysisManager.ReanalyzeAll</c> would refresh every result, which takes minutes in a large solution: only
+   ///   when the caller asks for it.
+   /// </remarks>
    sealed class AnalysisRequests
    {
       readonly Dictionary<IPsiSourceFile, long> _versions = [];

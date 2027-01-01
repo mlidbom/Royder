@@ -40,6 +40,14 @@ namespace DotNetAnalysisAndRefactoringMcp.Tools;
 ///     on disk, once Rider has saved the edit (<see cref="FileMoves"/>). Until 2026-11-15 the file stayed, and the answer
 ///     said to git mv it.
 ///   </para>
+///   <para>
+///     bug: A move can break a reference that an earlier move rewrote, and not say so. One move shortened a qualification to
+///     <c>Hub.ActivityOfTheServer</c>, which compiled, and a later move broke it (CS0234) without rewriting it
+///     (2026-11-20). Another moved a type, and then the type that uses it: the second type's file kept the qualification by
+///     the old namespace, and a using of the namespace it had moved to itself (2026-11-21). The check for new errors
+///     (<see cref="FileErrors.ErrorsOfEdit"/>) has warned since 2026-12-20, but reads only the files that the move changed.
+///     Check every reference to the namespaces that the move changes.
+///   </para>
 /// </remarks>
 public sealed class MoveTypeToNamespaceTool : IMcpMainThreadTool, IMcpFileMovingTool, IFileDestinations
 {
@@ -132,6 +140,11 @@ public sealed class MoveTypeToNamespaceTool : IMcpMainThreadTool, IMcpFileMoving
       List<string> usingsAdded;
       List<string> madeFileScoped;
       List<IProjectFile> toMove;
+      //review: A dry run may split the old namespace in ReSharper's symbol cache. Unverified: it is how a rolled back rename of a
+      //   namespace did until 2026-12-10 (HeadlessNamespaceRename). It takes a move that leaves the namespace with no declaration
+      //   after it had some in two or more files, as of a type declared in parts and alone in its namespace. The namespace then
+      //   lists only some of its files, and repeated rollbacks break every refactoring until the solution is opened again. To
+      //   check: such a dry run, several times, and then browse_namespace of the old namespace.
       using(var transaction = EditTransaction.Begin(psiServices, ActionId, dryRun))
       {
          using var progress = NullProgressIndicator.Create();

@@ -113,6 +113,10 @@ public class GoToDefinitionTool : IMcpAlwaysLoadedTool
       var definitions = members.Select(it => DefinitionOf(it, maxTextLength));
       var answer = new StringBuilder(string.Join("\n\n", members.Count == 1 ? definitions : definitions.Prepend(Overloads.Heading(members))));
 
+      //bug: By default this shows nothing of the member. The first maxTextLength characters of the decompiled type, 200 unless
+      //   the caller asks for more, are the decompiler's header: "// Decompiled with JetBrains decompiler", "// Type: ...",
+      //   "// Assembly: ...", "// MVID: ...". Show the member's own declaration in that source, or only point to
+      //   get_symbol_source.
       // A compiled member's source is its type's, decompiled, once for all its overloads; get_symbol_source returns all of it.
       if(declaredElement.GetDeclarations().Count == 0 && DecompiledSource.Of(_solution, declaredElement) is {} decompiled)
          answer.Append('\n').Append(decompiled.Label).Append('\n').Append(PsiHelpers.TruncateSnippet(decompiled.Text, maxTextLength));

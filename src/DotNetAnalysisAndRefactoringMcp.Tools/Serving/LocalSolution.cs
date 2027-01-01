@@ -35,6 +35,8 @@ sealed class LocalSolution(IMcpServer server, IMcpSolution solution) : OpenSolut
       if(called == null)
          return request.ToolError($"Unknown tool: {tool}");
 
+      //todo: Refuse an argument that the tool's input schema doesn't have, by its name, with what the tool takes. It is ignored
+      //   now, so a caller doesn't learn that a misspelled argument, or one of another tool, had no effect.
       try
       {
          return request.ToolAnswer(new ToolCall(_solution, called, CallersDeadline.Of(request.Params), FaultsForSpecifications.Of(request.Params)).Answer(arguments));

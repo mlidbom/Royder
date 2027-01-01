@@ -337,8 +337,10 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
    /// </remarks>
    /// <remarks>
    ///   Cloyt's <c>worktree remove</c> calls it before removing a worktree, and tells the answers apart by how
-   ///   they begin: <c>Closed:</c>, <c>Still closing</c> and <c>Nothing to close</c> (2026-11-26). Keep those beginnings
-   ///   until the answer carries its state as structured content, which the backlog has.
+   ///   they begin: <c>Closed:</c>, <c>Still closing</c> and <c>Nothing to close</c> (2026-11-26). Keep those beginnings.<br/>
+   ///   todo: Answer with the state as structured content too, <c>{ "state": "closed" | "stillClosing" | "notOpen" }</c>, with
+   ///   the <c>outputSchema</c> of it in the tool's definition, and have Cloyt read that, so that a changed wording can't break
+   ///   a removal.
    /// </remarks>
    async Task<JObject> ClosedByTheDeadline(ReceivedToolCall call, string path, Task<bool> closing)
    {

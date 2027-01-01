@@ -2,8 +2,8 @@
 """Reproduce the edit race: two edits of one file in a row, after which Rider's copy can be the first edit's text.
 
 Renames a type that only its own file uses, and back, round after round, and counts the answers whose notes say
-Rider's copy differs from disk. Run it against the sandbox Rider with the fixture solution open (see
-dev_docs/backlog.md, the entry on two edits of one file in a row):
+Rider's copy differs from disk. The remarks of UnsavedDocuments.UnsavedAfter say how Rider's copy goes back to the older
+text, and what Royder does about it. Run it against the sandbox Rider with the fixture solution open:
 
     dotnet run --project tools/DotNetAnalysisAndRefactoringMcp.DevelopmentTools -- sandbox start <fixture .sln>
     python tests/live_edit_race.py --solution <fixture .sln>

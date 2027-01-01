@@ -11,6 +11,10 @@ namespace DotNetAnalysisAndRefactoringMcp;
 ///   generic arguments (<c>Wait&lt;M&gt;</c>, <c>List`1</c>), a parameter list (<c>Execute(int)</c>) or
 ///   <c>global::</c>.
 /// </summary>
+/// <remarks>
+///   todo: Let a parameter list choose the overload it names. It is removed here, so <c>StringBuilder.Insert(int, string)</c>
+///   stands for all 20 overloads of <c>Insert</c>, and only a position chooses one.
+/// </remarks>
 public sealed class SymbolName
 {
    static readonly Regex Decorations = new Regex(@"<[^<>]*>|`\d+|\([^()]*\)$", RegexOptions.Compiled);

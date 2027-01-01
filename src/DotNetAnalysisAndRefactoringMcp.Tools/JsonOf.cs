@@ -40,6 +40,18 @@ public static class JsonOf
       };
 
    /// <summary>A tool's answer as the text a caller gets: text as it is, anything else as <see cref="Indented"/> JSON.</summary>
+   /// <remarks>
+   ///   <para>
+   ///     refactor: A tool's failure is answered in JSON, <c>{ "error": "..." }</c>, but in a batch's section in text,
+   ///     <c>error: ...</c> (<see cref="Tools.ToolText"/>). Answer both in text, which takes the reader fewer tokens.
+   ///   </para>
+   ///   <para>
+   ///     refactor: <see cref="Tools.ListQuickFixesTool"/>, <see cref="Tools.ApplyQuickFixTool"/>,
+   ///     <see cref="Tools.GenerateMembersTool"/> and <see cref="Tools.CompleteAtTool"/> still answer in JSON, where the
+   ///     other tools answer in text: a list of completions took 207 lines (2026-11-25). No aigent called any of the four
+   ///     from 2026-12-20 to 2027-01-01, so little is gained until one does.
+   ///   </para>
+   /// </remarks>
    public static string Text(object answer) => answer as string ?? Indented(Value(answer));
 
    /// <summary>

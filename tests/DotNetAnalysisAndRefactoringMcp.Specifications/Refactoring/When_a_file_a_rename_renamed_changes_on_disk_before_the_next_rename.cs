@@ -14,7 +14,10 @@ namespace DotNetAnalysisAndRefactoringMcp.Specifications.Refactoring;
 ///   On 2026-12-15, in the standalone primary's private Rider, a Codex aigent changed two files a batch had renamed with
 ///   their types, and every rename after was refused: "Rider's copy of these files differs from disk". The disk sync
 ///   asked the frontend to rescan them each second for 10 s, and Rider took in neither; only closing and opening the
-///   worktree again did. The sandbox Rider takes the change in: the bug is in the backlog's Known bugs, unreproduced.
+///   worktree again did.<br/>
+///   bug: Not reproduced, and its cause isn't known: the sandbox Rider takes the change in. Try it in the private Rider, with
+///   <c>tests/headless/verify_on_demand.py</c>, and find out whether its frontend holds such a document as unsaved, or an
+///   editor owns it. The refusal says to close and warm the worktree since then.
 /// </remarks>
 public class When_a_file_a_rename_renamed_changes_on_disk_before_the_next_rename(TheSandboxWithTheFixtureSolution sandbox)
 {

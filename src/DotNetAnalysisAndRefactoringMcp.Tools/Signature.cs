@@ -119,6 +119,9 @@ public static class Signature
 
    static string ParameterOf(IParameter parameter, bool isTheReceiver, PsiLanguageType language)
    {
+      //bug: Decoding a compiled parameter's type can ask ReSharper for runtime features, and a compiled member has no file to take
+      //   a compilation context from. Rider's log then gets the same error as from DecompiledSource.Of: 4 in one run of the
+      //   specifications (2026-12-10).
       var text = $"{(isTheReceiver ? "this " : "")}{(parameter.IsParams ? "params " : "")}{ModifierOf(parameter.Kind)}{parameter.ShortName}:{parameter.Type.GetPresentableName(language)}";
       return DefaultValueOf(parameter, language) is {} value ? $"{text} = {value}" : text;
    }

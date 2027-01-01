@@ -98,6 +98,8 @@ public class ListSymbolsInFileTool : IMcpAlwaysLoadedTool
                           if(element == null) return;
                           if(element is INamespace) return;
 
+                          //bug: Lambdas are listed, as "anonymous method Lambda Expression(it:Moved) :239", and nobody looks for
+                          //   one in an outline. Leave them out unless includeLocals asks for them.
                           if(!includeLocals && (element is ILocalVariable || element is IParameter || element is ITypeParameter))
                              return;
 

@@ -64,6 +64,12 @@ public sealed class DiskSync
    ///   How long the watcher's events of a change on disk may take to arrive. A rename sent as a file was written found
    ///   the backend's copy still old, since the watcher hadn't reported the file yet (2026-11-24).
    /// </summary>
+   /// <remarks>
+   ///   performance: Each edit of a batch waits for this too. It is most of an edit's disk sync, whose median was 108 of 254 ms
+   ///   in the records of 50,210 renames in batches (2026-12-20 to 2027-01-01). Only Rider's own saves usually change files
+   ///   between a batch's edits, but they are part of the race that <c>tests/live_edit_race.py</c> reproduces. Use it to find
+   ///   out whether the wait can be shorter there.
+   /// </remarks>
    static readonly TimeSpan WatcherLatency = TimeSpan.FromMilliseconds(100);
 
    // Bound document comparisons after a branch switch. Check membership for every watcher event.
@@ -113,12 +119,18 @@ public sealed class DiskSync
       if(stale.Count > 0)
          await new Reconciliation(_solution, _locks).Reconcile(lifetime, () => stale.Select(file => PresentDocument(ProjectFilesAt(file))).OfType<IDocument>()).ConfigureAwait(false);
 
+      //review: A call cancelled after TakeSuspects and before the repair loses these changes for this check, as far as the code
+      //   shows. DiskSyncState.AwaitingFirstCheck keeps the files for the next call's Check, but UnregisteredChanges compares only
+      //   the files that the watcher reported since. The next call can then answer from ReSharper's caches of the old text.
       var unregistered = await execution.Read(() => UnregisteredChanges(changes)).ConfigureAwait(false);
       if(unregistered.Count > 0)
          await new CacheRepairs(_solution, _locks).Repair(lifetime, unregistered).ConfigureAwait(false);
 
       var deleted = before.Deleted.Where(x => IsUnsettled(it => it.Deleted, x)).ToList();
       var absent = before.Absent.Where(x => IsUnsettled(it => it.Absent, x)).ToList();
+      //review: A file that an edit changes isn't rescanned here if the call doesn't name it and the watcher didn't report it, such
+      //   as one that changed on disk while the private Rider was still opening the solution. The edit can then land at the wrong
+      //   places in it, of which FileNotTheEditsResult warns. If that happens, rescan every file that the edit will change.
       var rescan = stale.Concat(unregistered).Concat(deleted).Select(PathToRescan)
                   .Concat(absent)
                   .Concat(absent.Select(Path.GetDirectoryName))
@@ -146,6 +158,11 @@ public sealed class DiskSync
       // A new file worth a wait: one the call names, or one in a project's folder, which an SDK-style project takes
       // in. A call that reaches its types by name, such as a search, finds them only once Rider has it. Not every new
       // file the work tree watch sees: one in no project's folder would cost each call after it the whole wait.
+      //performance: Each change to a file in a sproj's folder that the sproj doesn't compile costs the next call the whole
+      //   ReloadTimeout, such as of a script in the folder of Compze's Scripts.csproj. Not waiting again for a file that an
+      //   earlier call found in no project (64a8cab) was reverted the same day (1b86170), as
+      //   Serving.When_a_linked_compile_item_is_deleted_on_disk failed with it. That specification's own cause was found after
+      //   the revert (5a12da4, IProjectFile.IsMissing), so try it again.
       bool WillJoinAProject(string file) => named.Contains(file) || InAProjectFolder(file);
       bool InAProjectFolder(string file) => projectFolders.Any(folder => Under(file, folder));
    }
@@ -172,6 +189,11 @@ public sealed class DiskSync
    ///   also checks a move while the call that took the event waits for Rider. Keep a watched addition
    ///   pending until Rider has the file or an evaluation of its sproj has excluded it.
    /// </summary>
+   /// <remarks>
+   ///   todo: Leave out a file that Royder's previous edit saved while it still holds the text of that edit. The watcher reports
+   ///   every save as a change, so the edit after a rename of 682 files asked Rider's frontend to rescan 683 paths, which it
+   ///   didn't answer in time (2026-12-02, <see cref="Tools.ReadinessForAnEdit"/>).
+   /// </remarks>
    (DiskChangeSet Changes, HashSet<string> Suspects, HashSet<string> Watched, HashSet<string> MembershipOnly)
       TakeSuspects(IReadOnlyCollection<string> named, bool beforeAnEdit) =>
       _settled.Locked(state =>

@@ -17,7 +17,8 @@
    folder, which read the primary's settings and the tools builds there, and the .NET Terminal Symbol Linker's sandbox,
    which copies the tools builds from there.
    todo: (Magnus, 2026-12-08) delete the junction once the symbol linker reads Royder's folder and every everyday Rider
-   runs a host from 2026-12-08 or later (dev_docs/backlog.md, under the rename to Royder).
+   runs a host from 2026-12-08 or later. The linker's EverydayRider.cs still read the tools builds in the old folder on
+   2027-01-01.
 
    The sandbox Riders' old folders too, while nobody holds the sandbox turn, which this then holds: their history, the
    specification runs' log and the records of the calls, goes into Royder's folder's sandbox, and the rest is deleted.

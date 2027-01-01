@@ -67,6 +67,11 @@ sealed class RenameConflicts
    ///   <paramref name="conflict"/>'s line, saying so when <paramref name="isValid"/> is false; a validity ReSharper failed
    ///   to read is taken as valid.
    /// </summary>
+   /// <remarks>
+   ///   todo: Say where the conflict is. "Usage of IMemoryImageStateStore.ChangesCommittedElsewhere cannot be updated correctly"
+   ///   names no file or line, so the caller has to search for the usage that it must fix first (2026-11-24). ReSharper's
+   ///   <see cref="IConflict"/> has the locations of its parts: <c>IConflictPart</c> and <c>Conflicts.NavigationPoints</c>.
+   /// </remarks>
    string LineOf(IConflict conflict, bool? isValid)
    {
       var description = _unreadable.Read(() => "a conflict's description", () => conflict.Description) ?? "[its description couldn't be read]";

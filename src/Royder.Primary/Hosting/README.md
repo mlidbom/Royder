@@ -30,7 +30,8 @@ Rider then serves its newest build for the packaged host, and swaps to a newer o
 pinned build is the fallback. Without it, the private Rider serves the pinned build only.
 Use a dedicated, private, current-user profile and disjoint loopback port ranges. Reserve the RD port and ten
 ports starting at `BackendMcpPort` for this host, separately from the public primary. Use a loopback HTTP client
-with proxies and automatic redirects disabled for MCP health/registration. The default heap is 768 MiB.
+with proxies and automatic redirects disabled for MCP health/registration. The default heap is 2048 MiB
+(`SharedRiderSettings.HeapMiB`).
 The launch profile requires PowerShell 7.4+ x64. Each managed JVM has private settings, temp files and a private
 Roslyn working directory. [Launcher behavior](Launcher/README.md)
 

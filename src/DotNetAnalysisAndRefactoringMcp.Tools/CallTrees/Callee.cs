@@ -118,6 +118,13 @@ public sealed class Callee : IEquatable<Callee>
    ///   Its declarations whose code runs when it is called: a function's, a property's or an indexer's, in C#. None for a
    ///   compiled member, nor for one whose code is no declaration of its own, such as a primary constructor.
    /// </summary>
+   /// <remarks>
+   ///   bug: A constructor runs more code than its own declaration, which is all this has for it: the initializers of its
+   ///   type's instance fields and properties, unless it calls <c>this(...)</c>, and for a primary constructor its base call,
+   ///   <c>class DetailedSketch() : Sketch(new Circle(1))</c>, too. So the outgoing call tree of <c>new X</c> lists none of their
+   ///   calls, and the incoming one ends at an initializer, which a <see cref="Caller"/> names by its field, where it could go
+   ///   on to the constructors that run it.
+   /// </remarks>
    public IReadOnlyList<IDeclaration> Code =>
       [.. Member.GetDeclarations().Where(it => it is ICSharpFunctionDeclaration or ILocalFunctionDeclaration or IAccessorOwnerDeclaration)];
 

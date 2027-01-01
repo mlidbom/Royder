@@ -35,10 +35,18 @@ internal sealed record SharedRiderSettings
    ///   previous package finds its profile as it left it.
    /// </summary>
    /// <remarks>
-   ///   The temporary folder, so that cleaning it out is safe, and Windows Defender may leave it unscanned. This process's
-   ///   own, which the sign-in task gives the everyday primary: the user's. Not one the installing script chose: an agent's
-   ///   is <c>C:\Dev\AgentTMP</c>. Until 2026-12-08 the profiles were in the installation's folder, and Defender scanned
-   ///   every write to their caches.
+   ///   <para>
+   ///     The temporary folder, so that cleaning it out is safe, and Windows Defender may leave it unscanned. This process's
+   ///     own, which the sign-in task gives the everyday primary: the user's. Not one the installing script chose: an agent's
+   ///     is <c>C:\Dev\AgentTMP</c>. Until 2026-12-08 the profiles were in the installation's folder, and Defender scanned
+   ///     every write to their caches.
+   ///   </para>
+   ///   <para>
+   ///     performance: Each package starts with an empty profile, and so without ReSharper's caches: every solution is indexed
+   ///     anew after an update, and ReSharper reads every referenced assembly again, which took 30 s in Royder's own solution
+   ///     on a busy machine (2026-12-03). Untried: copy <c>system/resharper-host</c> of the previous package's profile into the
+   ///     new one, once the previous private Rider has stopped. ReSharper checks its caches against the files anyway.
+   ///   </para>
    /// </remarks>
    static string InTheTemporaryFolder =>
       Path.Combine(Path.GetTempPath(), "Royder", "private-rider", Path.GetFileName(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory)));

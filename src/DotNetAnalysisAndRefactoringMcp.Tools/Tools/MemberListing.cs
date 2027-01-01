@@ -17,8 +17,11 @@ namespace DotNetAnalysisAndRefactoringMcp.Tools;
 ///   A C# 14 extension block is listed as C# declares it, such as <c>extension(circle:Circle)</c>, with its members
 ///   under it. ReSharper models the block as a nested <see cref="ITypeExtension"/>, and gives the static class the
 ///   static method each of the block's members compiles to, an <see cref="ICSharpExtensionSecondaryMember"/>, such as
-///   <c>get_Diameter(circle:Circle)</c> for a property <c>Diameter</c>: those are left out. A compiled type's blocks
-///   are modeled otherwise, and not listed so yet (dev_docs/backlog.md).
+///   <c>get_Diameter(circle:Circle)</c> for a property <c>Diameter</c>: those are left out.<br/>
+///   todo: List a compiled type's extension blocks so too. Only the static methods that their members compile to are
+///   listed, such as <c>get_IsLogicallyStatic(typeExtension:ITypeExtension)</c> of ReSharper's own <c>ITypeExtensionEx</c>.
+///   ReSharper models a compiled block as an <c>ICompiledTypeExtension</c>, reached through its grouping and marker types,
+///   whose <c>FindDeclaringTypeMember</c> returns the member that a static method was compiled from.
 /// </remarks>
 class MemberListing
 {

@@ -36,6 +36,7 @@ READ_ONLY = "Answer here only: change no files, and put nothing on the unanswere
 TIMEOUT_SECONDS = 20 * 60
 
 
+# todo: Probe Codex too. `codex exec -s read-only --json` would give a run of it.
 def run(probe, label):
     session_id = str(uuid.uuid4())
     started = datetime.now(timezone.utc)

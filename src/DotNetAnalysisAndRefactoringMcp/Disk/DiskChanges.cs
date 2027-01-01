@@ -52,6 +52,11 @@ public sealed class DiskChanges : IDisposable
    /// <summary>
    ///   Starts watching <paramref name="root"/> recursively, unless a watched root already covers it.
    /// </summary>
+   /// <remarks>
+   ///   bug: A root whose watcher failed to start is never tried again, since it stays among the roots watched. From then on,
+   ///   changes under it are noticed only in the files that a call names. Try it again, each time after a longer wait, so that
+   ///   the log doesn't get the failure at every call. No log showed such a failure yet (2026-11-15).
+   /// </remarks>
    public void Watch(string root)
    {
       var isNew = _watched.Locked(it =>

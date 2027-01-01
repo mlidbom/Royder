@@ -309,6 +309,9 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
    /// <summary>Why an edit tool may not run: an edit applied to Rider's old copy of a file would be saved over the newer text on disk.</summary>
    string Refusal(DiskReport disk, JObject arguments)
    {
+      //todo: Refuse an edit of a read-only file that the call names, and say which. Rider can't save it: the rename of a type used
+      //   in a read-only file answered only after 13 s that the file wasn't saved, and left Rider's copy, named with a ~, beside
+      //   it (2026-12-03, tests/live_stuck_edit.py). Only Rider knows a file that the edit reaches through references.
       if(!EditsFiles(arguments) || (disk.Stale.Count == 0 && !disk.NeedsReload))
          return null;
 
@@ -334,6 +337,10 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
    List<string> Notes(DiskReport disk, IReadOnlyList<string> requested, bool indexingAsTheWorkBegan, bool sourceGeneratorsBehind, bool modelBehind, SavedEdit saved)
    {
       var notes = new List<string>();
+      //todo: Tell a file with unsaved edits in Rider apart from one that Rider hasn't reloaded yet, which passes in seconds. For
+      //   unsaved edits, say what is at stake, and show their diff against disk: Rider's next save of the file, such as when its
+      //   tab closes, writes them over what is on disk then. So an hour of an aigent's work was lost on 2026-11-17, after 25
+      //   minutes of this note: a paste meant for a terminal had landed in the file's editor.
       if(disk.Stale.Count > 0)
          notes.Add($"note: Rider's copy of {Listed(disk.Stale)} differs from disk (unsaved edits in Rider, or not "
                  + "reloaded yet); results reflect Rider's copy");

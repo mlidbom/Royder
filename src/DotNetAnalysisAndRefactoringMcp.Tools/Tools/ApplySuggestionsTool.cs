@@ -200,6 +200,10 @@ public class ApplySuggestionsTool : IMcpAsyncTool, IMcpEditTool
          var quickFixTable = _solution.GetComponent<QuickFixTable>();
          var pass = new Pass();
          var unreadableFixes = new SkippedElements();
+         //bug: The fix of an inspection that needs solution-wide analysis, such as MemberCanBePrivate.Global, is never found here,
+         //   because the file's daemon doesn't run such inspections. The answer is then "applied 0 fix type(s)" for a file in
+         //   which inspect_code lists one (2026-11-17). Rider's own Fix in solution applies them. Apply them too, or say why
+         //   nothing was applied.
          foreach(var info in DaemonHighlightingCollector.Collect(_solution, sourceFile))
          {
             Interruption.Current.CheckAndThrow();

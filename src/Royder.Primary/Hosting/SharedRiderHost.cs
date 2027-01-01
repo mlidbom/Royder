@@ -156,6 +156,10 @@ internal sealed class SharedRiderHost : IPrivateRider
          throw new InvalidOperationException($"Cannot confirm a safe close of '{solution}': the backend recorded for it served '{saved.Solution}'.");
       var unassigned = generation.LiveBackendProcesses()
          .Where(it => !it.SameProcess(saved.Process) && !serving.Any(backend => backend.Process.SameProcess(it))).ToArray();
+      //bug: One live backend that serves no solution, such as that of a worktree removed while Rider was opening it, makes this refuse
+      //   the close of every project whose own backend has gone, and so its next open, until someone stops the private Rider by
+      //   hand: for 100 minutes on 2026-11-28. Stop the private Rider here once no call uses it. The projects still open in it
+      //   then open again, cold.
       if(unassigned.Length != 0 || serving.Any(backend => backend.Process.SameProcess(saved.Process)))
          throw new InvalidOperationException($"Cannot identify the current backend for '{solution}' from its saved PID {saved.Process.Pid}. " +
             $"Unassigned backend PIDs: {string.Join(", ",unassigned.Select(it => it.Pid))}. No close was dispatched.");
@@ -208,6 +212,12 @@ internal sealed class SharedRiderHost : IPrivateRider
    ///     Without the lock that serializes the other commands (<see cref="Acquire"/>): a command stuck on the Rider being
    ///     ended can hold it for minutes, and fails once the Rider has gone. The supervisor reads <c>abandon.request</c>
    ///     every 200 ms.
+   ///   </para>
+   ///   <para>
+   ///     performance: One stuck edit costs every worktree open in the private Rider a cold open. Untried: whether the frontend
+   ///     answers a forced close of the one project, <c>ProjectManagerEx.forceCloseProject</c>, while that project's backend is
+   ///     stuck, and ends the backend without saving. It can't when the frontend itself has stopped answering, as on
+   ///     2026-12-02.
    ///   </para>
    /// </remarks>
    public async Task EndAtOnceAsync(CancellationToken cancellation)

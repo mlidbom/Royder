@@ -53,6 +53,8 @@ sealed class PeerSolution(IMcpServer server, PeerRegistration peer) : OpenSoluti
          // Nothing listens on the peer's port: its Rider has gone. Until 2026-11-15 any WebException removed the peer,
          // also a slow call's timeout or an HTTP error from a peer that was running.
          Log.Warn($"Removing unreachable peer on port {_registration.Port}");
+         //review: A peer that registers on this port between the refused call and this line is removed too. The window is under a
+         //   millisecond. Closing it takes a change of the host: remove only the registrations that the refused call saw.
          _server.RemovePeersOn(_registration.Port);
          return request.ToolError($"Solution is no longer available (peer on port {_registration.Port} is unreachable: {exception.Message})");
       }

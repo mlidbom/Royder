@@ -104,6 +104,12 @@ sealed class ReadinessForAnEdit
    ///   Before an edit, waits until Rider's frontend has answered a request to rescan what the <paramref name="disk"/>
    ///   sync's last request asked for, if it didn't answer that one in time.
    /// </summary>
+   /// <remarks>
+   ///   bug: The frontend is asked nothing when the disk sync had nothing to rescan, so an edit can begin while the frontend
+   ///   answers nothing, and hang on Rider's main thread: a <c>move_type_to_namespace</c> did for 560 s (2026-12-03).
+   ///   <see cref="RescanDestinations"/> asks it since, but only before an edit that can move or rename a file. Before every
+   ///   edit, ask it something that it must answer, such as a rescan of the solution file.
+   /// </remarks>
    public Task UntilTheFrontendHasAnswered(DiskReport disk) =>
       disk.UnansweredRescan.Count == 0
          ? Task.CompletedTask

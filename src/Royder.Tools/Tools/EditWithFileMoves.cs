@@ -9,7 +9,8 @@ namespace Royder.Tools;
 /// </summary>
 sealed class EditWithFileMoves(IReadOnlyList<FileMove> moves, Func<string> answer)
 {
+   readonly Func<string> _answer = answer;
    public IReadOnlyList<FileMove> Moves { get; } = moves;
 
-   public string Answer() => answer();
+   public string Answer() => _answer();
 }

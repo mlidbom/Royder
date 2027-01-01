@@ -17,7 +17,12 @@ namespace Royder.Serving.Routing;
 /// </remarks>
 sealed class SolutionFit(bool isTheRepositorys, bool listsTheirProjects, int closeness, int projectsListed) : IComparable<SolutionFit>
 {
-   (bool, bool, int, int) Rank => (isTheRepositorys, listsTheirProjects, closeness, projectsListed);
+   readonly bool _isTheRepositorys = isTheRepositorys;
+   readonly bool _listsTheirProjects = listsTheirProjects;
+   readonly int _closeness = closeness;
+   readonly int _projectsListed = projectsListed;
+
+   (bool, bool, int, int) Rank => (_isTheRepositorys, _listsTheirProjects, _closeness, _projectsListed);
 
    public int CompareTo(SolutionFit? other) => other is null ? 1 : Rank.CompareTo(other.Rank);
 }

@@ -14,6 +14,7 @@ public sealed class CallsNotShown(CallScope scope)
 {
    const int MostAssembliesNamed = 5;
 
+   readonly CallScope _scope = scope;
    readonly Dictionary<string, int> _intoAssemblies = new(StringComparer.OrdinalIgnoreCase);
 
    /// <summary>Calls into the solution's code, or into an assembly the scope names, outside the namespaces it is narrowed to.</summary>
@@ -26,7 +27,7 @@ public sealed class CallsNotShown(CallScope scope)
    public void Add(Callee callee)
    {
       var assembly = callee.AssemblyName;
-      if(assembly != null && !scope.Names(assembly))
+      if(assembly != null && !_scope.Names(assembly))
          _intoAssemblies[assembly] = _intoAssemblies.TryGetValue(assembly, out var count) ? count + 1 : 1;
       else if(assembly != null || callee.IsInSource)
          OutsideTheNamespaces++;
@@ -42,7 +43,7 @@ public sealed class CallsNotShown(CallScope scope)
       if(_intoAssemblies.Count > 0)
          parts.Add($"{Calls(_intoAssemblies.Values.Sum())} into compiled code, in {Assemblies()}: 'assemblies' adds them");
       if(OutsideTheNamespaces > 0)
-         parts.Add($"{Calls(OutsideTheNamespaces)} outside {scope.Namespaces}");
+         parts.Add($"{Calls(OutsideTheNamespaces)} outside {_scope.Namespaces}");
 
       return parts.Count == 0 ? null : $"Not shown: {string.Join("; ", parts)}.";
    }

@@ -28,7 +28,7 @@ A fork of Joshua Light's [MCP Server for Code Intelligence](https://github.com/j
 | `get_symbol_source` | Get the full declaration source code of a symbol; decompiled source for symbols compiled into DLLs |
 | `get_call_hierarchy` | Build an incoming (callers) or outgoing (callees) call hierarchy tree for a method |
 | `get_type_hierarchy` | Get the inheritance hierarchy of a type: supertypes (base/interfaces) or subtypes |
-| `get_diagnostics` | Run daemon inspections on a file; reports severity, inspection id, message, location, and quick-fix availability |
+| `get_diagnostics` | Run daemon inspections on a file, or on several with `filePaths`; reports severity, inspection id, message, location, and quick-fix availability |
 | `list_quick_fixes` | List the ReSharper quick-fixes (bulb actions) available at a position |
 | `complete_at` | Get code completion suggestions at a caret position |
 
@@ -69,7 +69,7 @@ Edit tools (`fix_usings`, `format_file`, `rename_symbol`, `generate_members`, `a
 Most tools support batch mode — processing multiple inputs in a single call. This reduces round-trips when querying several symbols or files at once:
 
 - **Symbol-based tools** (`find_usages`, `get_symbol_info`, `find_implementations`, `go_to_definition`, `get_symbol_source`, `flow`) accept a `symbols` array of `{symbolName, kind, filePath, line, column}` objects.
-- **File-based tools** (`get_file_errors`, `list_symbols_in_file`, `fix_usings`, `format_file`) accept a `filePaths` array of strings.
+- **File-based tools** (`get_diagnostics`, `get_file_errors`, `list_symbols_in_file`, `fix_usings`, `format_file`, `apply_suggestions`) accept a `filePaths` array of strings.
 - **`search_symbol`** accepts a `queries` array of strings.
 - **`browse_namespace`** accepts a `namespaceNames` array of strings.
 

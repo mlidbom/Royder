@@ -78,7 +78,7 @@ public class SearchSymbolTool : IMcpTool
       var maxResults = arguments["maxResults"]?.Value<int>() ?? 50;
 
       if(string.IsNullOrEmpty(query))
-         return new { error = "query is required" };
+         return new { error = "Nothing to search for: pass query, or several as queries." };
 
       if(maxResults <= 0) maxResults = 50;
       if(maxResults > 200) maxResults = 200;

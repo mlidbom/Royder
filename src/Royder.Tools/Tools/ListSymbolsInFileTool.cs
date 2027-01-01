@@ -52,7 +52,7 @@ public class ListSymbolsInFileTool : IMcpAlwaysLoadedTool
       var includeLocals = arguments["includeLocals"]?.Value<bool>() ?? false;
 
       if(string.IsNullOrEmpty(filePath))
-         return new { error = "filePath is required" };
+         return new { error = FileArguments.NoFile };
 
       var resolved = PsiHelpers.ResolveFile(_solution, filePath);
       if(!resolved.IsFound)

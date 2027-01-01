@@ -71,7 +71,7 @@ public class FormatFileTool : IMcpSelfTransactingWriteTool, IMcpEditTool
    {
       var filePath = arguments["filePath"]?.ToString();
       if(string.IsNullOrEmpty(filePath))
-         return new { error = "filePath is required" };
+         return new { error = FileArguments.NoFile };
 
       var mode = arguments["mode"]?.ToString() ?? "format";
 

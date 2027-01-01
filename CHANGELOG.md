@@ -11,6 +11,9 @@ plugin is a fork of.
 
 ### Added
 
+- `get_diagnostics` takes several files in one call, as `filePaths`. Those that it can't check before the caller gives up
+  on the call are named as not checked. A call of a tool that names no file is answered with what to pass.
+
 - `get_symbol_source` takes several symbols in one call, as `symbols`, as the other tools that take a symbol do.
 
 - Edits warn about new syntax, resolve and access errors and new unresolved or ambiguous

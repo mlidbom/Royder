@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using JetBrains.ProjectModel;
 using JetBrains.ReSharper.Feature.Services.Daemon;
 using JetBrains.ReSharper.Psi;
@@ -15,8 +17,16 @@ namespace Royder.Tools;
 /// and unresolved references) because it surfaces actual code-analysis inspections.
 /// Read-only: it never mutates the PSI or documents.
 /// </summary>
-public class GetDiagnosticsTool : IMcpTool
+/// <remarks>
+///   A file takes 0.7 seconds at the median, and one in ten over 5 (1,824 calls, December 2026). So each file of several is
+///   read by itself, and those that the caller's deadline leaves no time for are answered as not checked: an answer after
+///   the deadline would reach nobody, and lose the files already checked.
+/// </remarks>
+public class GetDiagnosticsTool : IMcpAsyncTool
 {
+   /// <summary>The time before the caller's deadline that is left for the answer.</summary>
+   static readonly TimeSpan ForTheAnswer = TimeSpan.FromSeconds(5);
+
    readonly ISolution _solution;
 
    public GetDiagnosticsTool(ISolution solution) => _solution = solution;
@@ -25,12 +35,12 @@ public class GetDiagnosticsTool : IMcpTool
    public ToolAnnotations Annotations => ToolAnnotations.ReadOnly;
 
    public string Description =>
-      "Run ReSharper's daemon inspections on a file and report diagnostics: severity, inspection id, " +
+      "Run ReSharper's daemon inspections on a file, or on several with 'filePaths', and report diagnostics: severity, inspection id, " +
       "message and position, one line each, marked when a quick-fix is available. Richer than get_file_errors " +
       "(which only finds syntax errors and unresolved references). " +
       "Filter with minSeverity ('error'|'warning'|'suggestion'|'hint', default 'warning'). " +
       "The default leaves out the suggestion and hint tiers, such as invert-if: pass 'hint' for every finding. " +
-      "Pass an optional position {line, column} to keep only the diagnostics covering that spot " +
+      "With one file, pass an optional position {line, column} to keep only the diagnostics covering that spot " +
       "(useful for explaining the error/warning under the cursor).";
 
    public object InputSchema => new
@@ -43,6 +53,12 @@ public class GetDiagnosticsTool : IMcpTool
                                                                  type = "string",
                                                                  description = "Absolute path to the file to analyze"
                                                               },
+                                                   filePaths = new
+                                                               {
+                                                                  type = "array",
+                                                                  description = "Paths of several files to analyze, instead of 'filePath'. Files that the caller's deadline leaves no time for are named as not checked. For many files, inspect_code is faster.",
+                                                                  items = new { type = "string" }
+                                                               },
                                                    minSeverity = new
                                                                  {
                                                                     type = "string",
@@ -59,16 +75,43 @@ public class GetDiagnosticsTool : IMcpTool
                                                                               }
                                                               }
                                                 },
-                                   required = new[] { "filePath" }
+                                   required = Array.Empty<string>()
                                 };
 
-   public object Execute(JObject arguments)
+   object IMcpTool.Execute(JObject arguments) => throw new InvalidOperationException("Use the asynchronous tool dispatcher.");
+
+   public async Task<object> ExecuteAsync(JObject arguments, McpToolExecution execution)
    {
-      //todo: Take filePaths too, through ToolBatch, as GetFileErrorsTool does. Callers pass it, as they do to that tool and to
-      //   inspect_code, and get "filePath is required".
+      if(ToolBatch.Of(arguments, "filePaths", item: "filePath") is not {} batch)
+         return await execution.Read(() => DiagnosticsOf(arguments)).ConfigureAwait(false);
+
+      var files = batch.Items.ToList();
+      if(files.Count > 1 && arguments["position"] != null)
+         return new { error = "'position' is in one file: pass that file alone, as filePath." };
+
+      var sections = new List<string>();
+      foreach(var file in files)
+      {
+         var left = execution.LeftOfTheCallersDeadline - ForTheAnswer;
+         if(left <= TimeSpan.Zero) break;
+         // One that the deadline ends is stopped with the call's lifetime, once the call is answered.
+         var checking = execution.Read(() => file.Section(file.Isolated(() => DiagnosticsOf(file.Arguments))));
+         if(await Task.WhenAny(checking, Task.Delay(left, execution.Lifetime)).ConfigureAwait(false) != checking) break;
+         sections.Add(await checking.ConfigureAwait(false));
+      }
+
+      if(sections.Count < files.Count)
+         sections.Add($"Not checked, to answer before the caller gives up: {files[sections.Count].Arguments["filePath"]}"
+                    + (files.Count - sections.Count > 1 ? $" and the {files.Count - sections.Count - 1} after it" : "")
+                    + ". Call get_diagnostics again with the rest.");
+      return string.Join("\n\n", sections);
+   }
+
+   object DiagnosticsOf(JObject arguments)
+   {
       var filePath = arguments["filePath"]?.ToString();
       if(string.IsNullOrEmpty(filePath))
-         return new { error = "filePath is required" };
+         return new { error = FileArguments.NoFile };
 
       var minSeverity = Severities.Parse(arguments["minSeverity"]?.ToString()) ?? Severity.WARNING;
 

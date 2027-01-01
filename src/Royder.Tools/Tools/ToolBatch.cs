@@ -12,7 +12,9 @@ namespace Royder.Tools;
 /// </summary>
 /// <remarks>
 ///   Every top-level argument applies to every item, except the ones that name an item. Each item runs on its
-///   own: one that throws reports a one-line failure under its header, and the rest of the batch still answers.
+///   own: one that throws reports a one-line failure under its header, and the rest of the batch still answers.<br/>
+///   bug: What names one item beside the array, such as a <c>filePath</c> beside <c>filePaths</c>, a <c>symbolName</c> or a
+///   <c>kind</c> beside <c>symbols</c>, is left out without a word. In 516 calls by aigents, none passed both (2027-01-01).
 /// </remarks>
 public sealed class ToolBatch
 {

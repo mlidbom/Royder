@@ -65,7 +65,7 @@ public class FixUsingsTool : IMcpWriteTool, IMcpEditTool
    {
       var filePath = arguments["filePath"]?.ToString();
       if(string.IsNullOrEmpty(filePath))
-         return new { error = "filePath is required" };
+         return new { error = FileArguments.NoFile };
 
       // Parse explicit resolutions for ambiguous types
       var resolutions = new Dictionary<string, string>();

@@ -17,8 +17,8 @@ plugin is a fork of.
 - **The environment variable for its port is `ROYDER_PORT`.** The old one, `DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT`, still works while `ROYDER_PORT` isn't set. If you also use the .NET Terminal Symbol Linker and have set a port of your own, keep the old variable: the symbol linker reads only that one, and would look at the wrong port.
 - **The README now has the server under the key `royder` in your MCP client's configuration.** You don't have to change yours: the old key, `dotnet-analysis-and-refactoring`, still works. If you change it, your client names the tools after the new key, such as `mcp__royder__find_usages`. Then change those names in your permissions and instructions too.
 - **Wrong arguments are refused.** A call with an argument that its tool doesn't have, or with a value of the wrong type, is answered with an error that names the argument and what the tool takes. Unknown arguments used to be ignored.
-- **More tools answer in text instead of JSON:** `get_diagnostics`, `get_symbol_source`, `get_call_hierarchy`, `get_type_hierarchy` and `rename_symbol`. Their answers are shorter and give paths relative to the repository. `get_call_hierarchy` still has a JSON form, with `format: "json"`.
-- **`rename_symbol` refuses a rename that would break code,** when ReSharper reports an error conflict. Pass `applyDespiteConflicts: true` to apply it anyway, as it always did before.
+- **More tools answer in text instead of JSON:** `get_diagnostics`, `get_symbol_source`, `get_call_hierarchy`, `get_type_hierarchy` and `rename_symbol`. Their answers are shorter. `get_call_hierarchy` still has a JSON form, with `format: "json"`.
+- **`rename_symbol` refuses a rename that would break code:** when ReSharper reports an error conflict, or when the new name would hide an inherited protected member. Pass `applyDespiteConflicts: true` to apply it anyway, as it always did before.
 
 ### Added
 
@@ -29,15 +29,16 @@ plugin is a fork of.
 - `get_diagnostics` takes several files in one call, with `filePaths`, and `get_symbol_source` several symbols, with `symbols`.
 - `get_call_hierarchy` can narrow the tree to some `namespaces`, and include calls into compiled `assemblies`.
 - A repository with several solutions can say which one its files belong to, in a file `.royder.json` at its root: `{"solution": "Everything.slnx"}`.
-- MCP clients can see which tools only read and which change files. Claude Code loads the four tools that look up code when a session starts, so that the agent doesn't have to search for them first.
+- MCP clients can see which tools only read and which change files. Claude Code, from version 2.1.285 on, loads the four tools that look up code when a session starts, so that the agent doesn't have to search for them first.
 - `/health` says of each solution whether Rider has the output of its source generators, as `sourceGeneratorsReady`, and whether Rider's caches are damaged, as `cachesCorrupted`. For damaged caches, every answer warns too.
 - Royder records how long each call took, in `%LOCALAPPDATA%\Royder\calls`: the tool, the solution and the times, never the arguments. The records stay on your machine and take at most 20 MB.
 
 ### Changed
 
 - `rename_symbol` renames a parameter in the whole hierarchy of its member: the interface, the overrides and every implementation. Set `renameParameterInHierarchy` to false for just the one.
-- `get_call_hierarchy` follows more than calls by name: constructors, properties, indexers, operators and methods passed as delegates. It lists the implementations under a call to an interface, and shows the line of each incoming call.
+- `get_call_hierarchy` follows more than calls by name: constructors, properties, indexers, operators and methods passed as delegates. It also follows the calls of members with an expression body, lists the implementations under a call to an interface, and shows the line of each incoming call.
 - A member's name stands for all of its overloads in the tools that look symbols up. They used whichever overload came first. A position still means the one that is there.
+- Most tools give paths relative to the repository instead of full ones.
 - Signatures show what tells overloads apart: access, `ref`, `out`, `params` and default values.
 - `go_to_definition` and `find_implementations` show the summary of a doc comment instead of the raw comment.
 - `find_usages` includes the usages in code that source generators wrote, and answers name such code by its generated file and its generator.
@@ -45,7 +46,7 @@ plugin is a fork of.
 - `inspect_code` stops after about 50 seconds instead of 100, before most MCP clients give up on a call, and says how many files are left. Call it again for the rest.
 - Long lists of files are cut: a rename lists the first 20 files that it changed, and says how many more there are.
 - With several solutions open, a call for a file goes to the one that has the file's project. A call for a file in a repository that isn't open in Rider is refused at once.
-- Lists are in the same order on every machine, whatever the language of Windows.
+- A type that is declared in several files is shown by the file named after it.
 
 ### Fixed
 
@@ -53,19 +54,22 @@ plugin is a fork of.
 - An edit right after a file changed on disk could land in the wrong place or be lost. Edits now wait until Rider has the new text, and answer once the files are written.
 - An edit that took too long was reported as failed, and could still change files minutes later. One that Rider hasn't begun in time is now cancelled for good, and one that Rider is still applying is reported as that.
 - Right after a file was changed, added or deleted on disk, a call could still answer with the old code. So could a call after a NuGet restore or a change of a project file.
-- A rename or move that failed halfway left the code half changed. It now changes nothing, or says which files to check.
+- A rename or move that failed halfway left the code half changed. It now changes nothing, or says which files to check. ReSharper's move still fails at times on a partial class that a source generator adds to. The answer then says how to move the class by hand.
 - `rename_symbol` missed the uses of range variables in LINQ queries, and named arguments in calls of C# 14 extension methods.
 - `rename_symbol` changed or dropped the parameter lists of `<see cref>` tags, which could make them ambiguous.
-- `rename_symbol` refused a lambda parameter if another lambda in the same expression had one of that name.
+- `rename_symbol` reported a conflict for a lambda parameter if another lambda in the same expression had one of that name.
 - `rename_symbol` wrote tuples with the same element name twice, which doesn't compile.
 - `rename_symbol` failed when Rider refused to rename the type's file, although the code was renamed. It tries again, and otherwise says so in a warning.
-- `move_type_to_namespace` refused generic types, and failed on some partial classes that a source generator adds to.
+- `move_type_to_namespace` refused generic types.
 - `apply_quick_fix` and `apply_suggestions` left out files that a fix changed, added or removed besides the one it was found in.
-- `find_usages` found no calls of C# 14 extension methods when asked by name, and none that C# makes to an interpolated string handler.
-- A symbol's full name, such as `System.IDisposable`, could be reported as ambiguous with longer names that end in the same way.
+- `find_usages` found no calls of a method in a C# 14 extension block when asked by name, and none that C# makes to an interpolated string handler. It gave a usage in a doc comment the line on which the comment begins.
+- The properties of C# 14 extension blocks weren't found by name.
+- A symbol's full name, such as `System.IDisposable`, could give another symbol, whose longer name ends in the same way.
 - A name in a library could resolve to an older version of a package than the one your projects use.
 - `get_diagnostics`, `inspect_code` and `get_file_errors` say which findings ReSharper is known to get wrong, such as `<see cref>` tags to C# 14 extension members.
 - `inspect_code` could report old results after a project was reloaded.
+- Code that a source generator writes, such as an Avalonia view's `InitializeComponent`, was reported as unresolved while Rider was still generating it. Answers wait for it briefly, and otherwise say that it may be missing.
+- An edit of a file that one project compiles and another only lists could stop Rider at a message box.
 - `list_symbols_in_file` put the members that follow a generic method under the wrong heading.
 - A Rider that had crashed stayed in the list of open solutions, and calls to it failed.
 

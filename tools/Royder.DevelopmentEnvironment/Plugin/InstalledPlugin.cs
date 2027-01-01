@@ -46,6 +46,9 @@ public sealed class InstalledPlugin
       _replacedBuildsFolder = replacedBuildsFolder;
    }
 
+   /// <summary>The plugin's folder, in the Rider's plugins folder.</summary>
+   public string Folder => _pluginFolder;
+
    /// <summary>Whether a build of the plugin is installed: any Rider that has its frontend jar loads the plugin.</summary>
    public bool IsInstalled => InstalledFrontendJar is not null;
 

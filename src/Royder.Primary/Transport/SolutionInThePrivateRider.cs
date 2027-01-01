@@ -11,10 +11,12 @@ namespace Royder.Primary.Transport;
 /// </remarks>
 sealed class SolutionInThePrivateRider(string path, TimeSpan waitedForItsOpening)
 {
+   readonly string _path = path;
+   readonly TimeSpan _waitedForItsOpening = waitedForItsOpening;
    volatile bool _endingForUnansweredRescans;
 
    /// <summary>The absolute solution path sent to the backend.</summary>
-   public string Path => path;
+   public string Path => _path;
 
    /// <summary>
    ///   The tools have already cancelled the edit. If ending Rider takes past the answer deadline, the caller
@@ -30,8 +32,8 @@ sealed class SolutionInThePrivateRider(string path, TimeSpan waitedForItsOpening
    ///   when its wait for the opening took half the time or more, since the solution is open now.
    /// </summary>
    public string? RetryALateReadNow(AnswerDeadline deadline) =>
-      waitedForItsOpening < deadline.Within / 2
+      _waitedForItsOpening < deadline.Within / 2
          ? null
-         : $"Opening {System.IO.Path.GetFileName(Path)} for this call took {waitedForItsOpening.TotalSeconds:0} of them. "
+         : $"Opening {System.IO.Path.GetFileName(Path)} for this call took {_waitedForItsOpening.TotalSeconds:0} of them. "
          + "It is open now, and the call goes on in Rider: retry it now.";
 }

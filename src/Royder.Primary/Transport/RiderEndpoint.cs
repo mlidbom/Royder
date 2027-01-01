@@ -10,6 +10,7 @@ namespace Royder.Primary.Transport;
 /// <summary>The ordinary Royder protocol at a known loopback port, including the peers that endpoint routes to.</summary>
 sealed class RiderEndpoint(HttpClient http, int port)
 {
+   readonly HttpClient _http = http;
    readonly Uri _address = new($"http://127.0.0.1:{port}/");
    public int Port { get; } = port;
 
@@ -51,7 +52,7 @@ sealed class RiderEndpoint(HttpClient http, int port)
    public async Task<JObject> Send(JObject request, CancellationToken cancellation)
    {
       using var body = new StringContent(request.ToString(Formatting.None), Encoding.UTF8, "application/json");
-      using var response = await http.PostAsync(_address, body, cancellation).caf();
+      using var response = await _http.PostAsync(_address, body, cancellation).caf();
       response.EnsureSuccessStatusCode();
       return JObject.Parse(await response.Content.ReadAsStringAsync(cancellation).caf());
    }
@@ -64,7 +65,7 @@ sealed class RiderEndpoint(HttpClient http, int port)
    /// </remarks>
    public async Task<JObject?> Health(CancellationToken cancellation)
    {
-      try { return JObject.Parse(await http.GetStringAsync(new Uri(_address, "health"), cancellation).caf()); }
+      try { return JObject.Parse(await _http.GetStringAsync(new Uri(_address, "health"), cancellation).caf()); }
       catch(HttpRequestException ex) when(ex.GetBaseException() is SocketException { SocketErrorCode: SocketError.ConnectionRefused or SocketError.ConnectionReset }) { return null; }
    }
 

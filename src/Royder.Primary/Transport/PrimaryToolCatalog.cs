@@ -17,6 +17,10 @@ namespace Royder.Primary.Transport;
 /// </remarks>
 sealed class PrimaryToolCatalog(ToolCatalog pinned, OrdinaryRiders ordinary, ManagedWorktrees worktrees)
 {
+   readonly ToolCatalog _pinned = pinned;
+   readonly OrdinaryRiders _ordinary = ordinary;
+   readonly ManagedWorktrees _worktrees = worktrees;
+
    public const string Warm = "warm_worktree";
    public const string Close = "close_worktree";
    public const string ListSolutions = "list_solutions";
@@ -33,9 +37,9 @@ sealed class PrimaryToolCatalog(ToolCatalog pinned, OrdinaryRiders ordinary, Man
    /// </summary>
    public async Task<JArray> Listed(CancellationToken cancel)
    {
-      var desktop = await ordinary.Tools(cancel).caf() ?? [];
+      var desktop = await _ordinary.Tools(cancel).caf() ?? [];
       var managed = await ManagedTools(cancel).caf() ?? [];
-      var tools = desktop.Concat(managed).Concat(pinned.Tools).OfType<JObject>().DistinctBy(it => (string?)it["name"]);
+      var tools = desktop.Concat(managed).Concat(_pinned.Tools).OfType<JObject>().DistinctBy(it => (string?)it["name"]);
       // One sequence: JArray(tools, warm, close) inserted warm and close after the first tool, counting tools as one place.
       var listed = new JArray(tools.Append(WarmTool).Append(CloseTool));
       listed.OfType<JObject>().Single(it => (string?)it["name"] == ListSolutions)["description"] =
@@ -48,11 +52,11 @@ sealed class PrimaryToolCatalog(ToolCatalog pinned, OrdinaryRiders ordinary, Man
 
    /// <summary>Whether a call to <paramref name="tool"/> can be served: the pinned catalog has it, or a Rider lists it now.</summary>
    public async Task<bool> Provides(string tool, CancellationToken cancel) =>
-      pinned.Provides(tool) || (await Listed(cancel).caf()).OfType<JObject>().Any(it => (string?)it["name"] == tool);
+      _pinned.Provides(tool) || (await Listed(cancel).caf()).OfType<JObject>().Any(it => (string?)it["name"] == tool);
 
    /// <summary>The definition of <paramref name="tool"/>: the pinned catalog's, or else the one a Rider lists now.</summary>
    public async Task<JObject?> Definition(string tool, CancellationToken cancel) =>
-      pinned.Definition(tool) ?? await ListedDefinition(tool, cancel).caf();
+      _pinned.Definition(tool) ?? await ListedDefinition(tool, cancel).caf();
 
    /// <summary>
    ///   Why a call of <paramref name="tool"/> that reaches no Rider is refused for its <paramref name="arguments"/>, if the
@@ -77,7 +81,7 @@ sealed class PrimaryToolCatalog(ToolCatalog pinned, OrdinaryRiders ordinary, Man
       {
          Warm          => WarmTool,
          Close         => CloseTool,
-         ListSolutions => pinned.Definition(ListSolutions),
+         ListSolutions => _pinned.Definition(ListSolutions),
          _             => null
       };
 
@@ -87,7 +91,7 @@ sealed class PrimaryToolCatalog(ToolCatalog pinned, OrdinaryRiders ordinary, Man
    /// <summary>The private Rider's tools, while it has a managed worktree open: as the first of their backends that answers lists them.</summary>
    async Task<JArray?> ManagedTools(CancellationToken cancel)
    {
-      foreach(var backend in worktrees.Open.Select(it => it.Backend).OfType<RiderEndpoint>())
+      foreach(var backend in _worktrees.Open.Select(it => it.Backend).OfType<RiderEndpoint>())
          try { return await backend.Catalog(cancel).caf(); }
          catch(HttpRequestException ex) when(ex.GetBaseException() is SocketException { SocketErrorCode: SocketError.ConnectionRefused }) { } // It closed since.
       return null;

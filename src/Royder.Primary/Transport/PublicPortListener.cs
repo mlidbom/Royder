@@ -14,10 +14,11 @@ namespace Royder.Primary.Transport;
 /// <remarks>Kestrel's own socket transport accepts asynchronously, which a port that was handed over can't: see <see cref="PublicPort"/>.</remarks>
 sealed class PublicPortListener(PublicPort port, ILoggerFactory logs) : IConnectionListenerFactory, IConnectionListenerFactorySelector, IConnectionListener
 {
+   readonly PublicPort _port = port;
    readonly Channel<Socket> _accepted = Channel.CreateUnbounded<Socket>(new UnboundedChannelOptions { SingleReader = true, SingleWriter = true });
    readonly SocketConnectionContextFactory _connections = new(new SocketConnectionFactoryOptions(), logs.CreateLogger("Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets"));
 
-   public EndPoint EndPoint => port.Address;
+   public EndPoint EndPoint => _port.Address;
 
    public bool CanBind(EndPoint endpoint) => endpoint is PublicEndPoint;
 
@@ -31,7 +32,7 @@ sealed class PublicPortListener(PublicPort port, ILoggerFactory logs) : IConnect
    {
       try
       {
-         while(port.Accept() is { } connection)
+         while(_port.Accept() is { } connection)
          {
             connection.NoDelay = true;
             _accepted.Writer.TryWrite(connection);
@@ -55,13 +56,13 @@ sealed class PublicPortListener(PublicPort port, ILoggerFactory logs) : IConnect
 
    public ValueTask UnbindAsync(CancellationToken cancel = default)
    {
-      port.Close();
+      _port.Close();
       return ValueTask.CompletedTask;
    }
 
    public ValueTask DisposeAsync()
    {
-      port.Close();
+      _port.Close();
       _connections.Dispose();
       return ValueTask.CompletedTask;
    }

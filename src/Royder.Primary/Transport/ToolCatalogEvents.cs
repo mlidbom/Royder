@@ -13,6 +13,9 @@ namespace Royder.Primary.Transport;
 /// </remarks>
 sealed class ToolCatalogEvents(PrimaryToolCatalog catalog, IHostApplicationLifetime lifetime, ILogger<ToolCatalogEvents> log) : BackgroundService
 {
+   readonly PrimaryToolCatalog _catalog = catalog;
+   readonly IHostApplicationLifetime _lifetime = lifetime;
+   readonly ILogger<ToolCatalogEvents> _log = log;
    readonly ConcurrentDictionary<Guid, Channel<long>> _subscribers = new();
 
    public async Task Stream(HttpResponse response, CancellationToken cancel)
@@ -22,7 +25,7 @@ sealed class ToolCatalogEvents(PrimaryToolCatalog catalog, IHostApplicationLifet
       var id = Guid.NewGuid();
       var updates = Channel.CreateBounded<long>(new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.DropOldest });
       _subscribers[id] = updates;
-      using var open = CancellationTokenSource.CreateLinkedTokenSource(cancel, lifetime.ApplicationStopping);
+      using var open = CancellationTokenSource.CreateLinkedTokenSource(cancel, _lifetime.ApplicationStopping);
       try
       {
          await Send(": connected\n\n").caf();
@@ -36,7 +39,7 @@ sealed class ToolCatalogEvents(PrimaryToolCatalog catalog, IHostApplicationLifet
                delivered = revision;
             }
       }
-      catch(OperationCanceledException) when(lifetime.ApplicationStopping.IsCancellationRequested) { }
+      catch(OperationCanceledException) when(_lifetime.ApplicationStopping.IsCancellationRequested) { }
       finally { _subscribers.TryRemove(id, out _); }
 
       async Task Send(string message)
@@ -56,13 +59,13 @@ sealed class ToolCatalogEvents(PrimaryToolCatalog catalog, IHostApplicationLifet
          if(_subscribers.IsEmpty) { published = null; continue; }
          try
          {
-            var current = await catalog.Listed(cancel).caf();
+            var current = await _catalog.Listed(cancel).caf();
             var changed = published == null || !JToken.DeepEquals(current, published);
             if(changed) revision++;
             published = current;
             foreach(var channel in _subscribers.Values) channel.Writer.TryWrite(revision);
          }
-         catch(Exception ex) when(!cancel.IsCancellationRequested) { log.LogWarning("Catalog refresh failed: {Reason}", ex.Message); }
+         catch(Exception ex) when(!cancel.IsCancellationRequested) { _log.LogWarning("Catalog refresh failed: {Reason}", ex.Message); }
       }
    }
 }

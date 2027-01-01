@@ -22,6 +22,7 @@ sealed class ManagedWorktree(RegisteredWorktree registration, PendingWorktree op
 
    readonly IThreadShared<Activity> _activity = IThreadShared.New(new Activity(clock.GetTimestamp()));
    readonly PendingWorktree _opening = opening;
+   readonly TimeProvider _clock = clock;
    public RegisteredWorktree Registration { get; } = registration;
    public string SolutionPath => _opening.Solution;
 
@@ -102,16 +103,16 @@ sealed class ManagedWorktree(RegisteredWorktree registration, PendingWorktree op
    public bool NeedsReopening => SolutionFileChanged || SolutionFileIsGone || CachesCorrupted;
 
    public bool Ready => _activity.Locked(it => it.Ready);
-   public TimeSpan IdleFor => _activity.Locked(it => clock.GetElapsedTime(it.LastUse));
+   public TimeSpan IdleFor => _activity.Locked(it => _clock.GetElapsedTime(it.LastUse));
 
    /// <summary>Whether it can be closed now: no call holds it, and none whose answer Royder lost may still run in Rider.</summary>
-   public bool Idle => _activity.Locked(it => it.WhyItCannotClose(clock.GetUtcNow()) == null);
+   public bool Idle => _activity.Locked(it => it.WhyItCannotClose(_clock.GetUtcNow()) == null);
 
    /// <summary>Warm-ups, failed closes pending cleanup and calls still taking their first leases cannot make room.</summary>
    public bool CanMakeRoom => _activity.Locked(CanCloseForCapacity);
 
    bool CanCloseForCapacity(Activity activity) =>
-      activity.Ready && !_opening.HasWaitingCalls && activity.WhyItCannotClose(clock.GetUtcNow()) == null;
+      activity.Ready && !_opening.HasWaitingCalls && activity.WhyItCannotClose(_clock.GetUtcNow()) == null;
 
    public void MarkReady()
    {
@@ -120,7 +121,7 @@ sealed class ManagedWorktree(RegisteredWorktree registration, PendingWorktree op
       {
          if(it.Backend == null) throw new InvalidOperationException($"'{SolutionPath}' was marked ready before Rider's backend for it was known.");
          it.Ready = true;
-         it.LastUse = clock.GetTimestamp();
+         it.LastUse = _clock.GetTimestamp();
          it.SolutionFileWrittenWhenReady = written;
       });
    }
@@ -130,7 +131,7 @@ sealed class ManagedWorktree(RegisteredWorktree registration, PendingWorktree op
    /// <summary>Begins its close, taking it out of use; throws, saying why, while it can't be closed (<see cref="Idle"/>).</summary>
    public void BeginClose() => _activity.Locked(it =>
    {
-      if(it.WhyItCannotClose(clock.GetUtcNow()) is { } why) throw new InvalidOperationException($"'{SolutionPath}' {why}.");
+      if(it.WhyItCannotClose(_clock.GetUtcNow()) is { } why) throw new InvalidOperationException($"'{SolutionPath}' {why}.");
       it.BeginClose();
    });
 
@@ -149,7 +150,7 @@ sealed class ManagedWorktree(RegisteredWorktree registration, PendingWorktree op
    public void RetryCloseLater(string reason) => _activity.Locked(it =>
    {
       it.Closing = false;
-      it.LastCloseFailure = CloseFailure.After(it.LastCloseFailure, reason, clock.GetUtcNow());
+      it.LastCloseFailure = CloseFailure.After(it.LastCloseFailure, reason, _clock.GetUtcNow());
    });
 
    /// <summary>A failed close delays the next automatic attempt, doubling the wait up to five minutes.</summary>
@@ -223,7 +224,7 @@ sealed class ManagedWorktree(RegisteredWorktree registration, PendingWorktree op
    /// </summary>
    DateTimeOffset LostTheAnswerToACall(string tool, bool backendStillServes) => _activity.Locked(it =>
    {
-      var now = clock.GetUtcNow();
+      var now = _clock.GetUtcNow();
       var until = now + HowLongALostCallMayStillRun;
       if(it.Lost == null || it.Lost.MayRunUntil < until) it.Lost = new LostCall(tool, now, until);
       if(!backendStillServes) it.Ready = false;
@@ -233,11 +234,13 @@ sealed class ManagedWorktree(RegisteredWorktree registration, PendingWorktree op
    /// <summary>A call's hold on the worktree, from before it is sent to Rider until Rider has answered it, or can't any more.</summary>
    public sealed class Lease(ManagedWorktree worktree) : IDisposable
    {
+      readonly ManagedWorktree _worktree = worktree;
+
       /// <summary>The backend that answers the worktree's calls: a lease is given only once Rider has opened it.</summary>
-      public RiderEndpoint Backend => worktree.Backend ?? throw new InvalidOperationException($"'{worktree.SolutionPath}' is in use with no backend.");
+      public RiderEndpoint Backend => _worktree.Backend ?? throw new InvalidOperationException($"'{_worktree.SolutionPath}' is in use with no backend.");
 
       /// <inheritdoc cref="ManagedWorktree.StillServedByItsBackend"/>
-      public Task<bool> StillServedByItsBackend() => worktree.StillServedByItsBackend();
+      public Task<bool> StillServedByItsBackend() => _worktree.StillServedByItsBackend();
 
       /// <summary>
       ///   Royder lost the answer to the call to <paramref name="tool"/> while it may still run in the backend, its
@@ -250,20 +253,20 @@ sealed class ManagedWorktree(RegisteredWorktree registration, PendingWorktree op
       ///   the call, Royder refused every call for the worktree for 130 seconds, saying it "has active calls or is closing",
       ///   and then opened it again, cold, though its own backend had answered all along.
       /// </remarks>
-      public DateTimeOffset LostTheAnswerToTheCall(string tool, bool backendStillServes) => worktree.LostTheAnswerToACall(tool, backendStillServes);
+      public DateTimeOffset LostTheAnswerToTheCall(string tool, bool backendStillServes) => _worktree.LostTheAnswerToACall(tool, backendStillServes);
 
       /// <summary>
       ///   Its backend no longer serves the worktree, and nothing sent to it can still be running there: the worktree is
       ///   taken out of use, and opens again at its next call.
       /// </summary>
-      public void BackendNoLongerServes() => worktree.TakeOutOfUse();
+      public void BackendNoLongerServes() => _worktree.TakeOutOfUse();
 
-      public void Dispose() => worktree.FinishedCall();
+      public void Dispose() => _worktree.FinishedCall();
    }
 
    void FinishedCall() => _activity.Locked(it =>
    {
-      it.LastUse = clock.GetTimestamp();
+      it.LastUse = _clock.GetTimestamp();
       it.Calls--;
    });
 }

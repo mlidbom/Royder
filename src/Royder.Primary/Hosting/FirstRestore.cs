@@ -24,10 +24,12 @@ namespace Royder.Primary.Hosting;
 /// </remarks>
 sealed class FirstRestore(string solutionPath)
 {
+   readonly string _solutionPath = solutionPath;
+
    /// <summary>The projects of the solution with no <c>obj\project.assets.json</c>: those no restore has written to.</summary>
    /// <remarks>A project that keeps its restore's files elsewhere, as with <c>UseArtifactsOutput</c>, is always among them.</remarks>
    public IReadOnlyList<string> ProjectsNeverRestored =>
-      [.. SolutionFile.Read(solutionPath).ProjectFiles.Where(it => File.Exists(it) && !File.Exists(Path.Combine(Path.GetDirectoryName(it)!, "obj", "project.assets.json")))];
+      [.. SolutionFile.Read(_solutionPath).ProjectFiles.Where(it => File.Exists(it) && !File.Exists(Path.Combine(Path.GetDirectoryName(it)!, "obj", "project.assets.json")))];
 
    /// <summary>
    ///   Restores the solution's packages when <see cref="ProjectsNeverRestored"/> has any, telling
@@ -43,9 +45,9 @@ sealed class FirstRestore(string solutionPath)
 
    async Task Run(CancellationToken cancel)
    {
-      var start = new ProcessStartInfo("dotnet") { WorkingDirectory = Path.GetDirectoryName(solutionPath)!, UseShellExecute = false, CreateNoWindow = true,
+      var start = new ProcessStartInfo("dotnet") { WorkingDirectory = Path.GetDirectoryName(_solutionPath)!, UseShellExecute = false, CreateNoWindow = true,
                                                   RedirectStandardOutput = true, RedirectStandardError = true };
-      foreach(var arg in new[] { "restore", solutionPath, "-maxCpuCount:8", "-nodeReuse:false", "-nologo", "-verbosity:quiet" }) start.ArgumentList.Add(arg);
+      foreach(var arg in new[] { "restore", _solutionPath, "-maxCpuCount:8", "-nodeReuse:false", "-nologo", "-verbosity:quiet" }) start.ArgumentList.Add(arg);
       using var dotnet = Process.Start(start) ?? throw new IOException("Could not start dotnet.");
       var output = dotnet.StandardOutput.ReadToEndAsync(CancellationToken.None);
       var errors = dotnet.StandardError.ReadToEndAsync(CancellationToken.None);
@@ -56,7 +58,7 @@ sealed class FirstRestore(string solutionPath)
          throw;
       }
       if(dotnet.ExitCode != 0)
-         throw new InvalidOperationException($"Restoring the NuGet packages of '{solutionPath}', which no build had restored, failed: {LastLines(await output.caf() + await errors.caf())}");
+         throw new InvalidOperationException($"Restoring the NuGet packages of '{_solutionPath}', which no build had restored, failed: {LastLines(await output.caf() + await errors.caf())}");
    }
 
    static string LastLines(string text) => string.Join('\n', text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).TakeLast(10));

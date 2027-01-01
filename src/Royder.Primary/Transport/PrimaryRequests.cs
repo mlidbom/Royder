@@ -13,6 +13,14 @@ namespace Royder.Primary.Transport;
 sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, ManagedWorktrees worktrees,
                              PrimaryToolCatalog catalog, ToolCatalog pinned, LateEditOutcomes outcomes, ILogger<PrimaryRequests> log)
 {
+   readonly PrimarySettings _settings = settings;
+   readonly OrdinaryRiders _ordinary = ordinary;
+   readonly ManagedWorktrees _worktrees = worktrees;
+   readonly PrimaryToolCatalog _catalog = catalog;
+   readonly ToolCatalog _pinned = pinned;
+   readonly LateEditOutcomes _outcomes = outcomes;
+   readonly ILogger<PrimaryRequests> _log = log;
+
    /// <summary>
    ///   How long the tools give a call before answering it, whatever its work is still doing: an edit Rider is still
    ///   applying then is answered as such (<see cref="EditCall.StillBeingApplied"/>). The tools' <c>ToolCall.TimeoutSeconds</c>.
@@ -37,16 +45,16 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
          switch((string?)request["method"])
          {
             case "initialize":
-               var result = (JObject)pinned.Initialize.DeepClone();
+               var result = (JObject)_pinned.Initialize.DeepClone();
                result["protocolVersion"] = (string?)parameters["protocolVersion"] == "2024-11-05" ? "2024-11-05" : "2025-03-26";
                result["instructions"] = PrimaryToolCatalog.Instructions;
                return Rpc.Result(id, result);
             case "ping": return Rpc.Result(id, new JObject());
-            case "tools/list": return Rpc.Result(id, new JObject { ["tools"] = await catalog.Listed(cancel).caf() });
-            case "tools/call": return await Call(new ReceivedToolCall(id, parameters, TimeSpan.FromSeconds(settings.AnswerWithinSeconds), cancel)).caf();
+            case "tools/list": return Rpc.Result(id, new JObject { ["tools"] = await _catalog.Listed(cancel).caf() });
+            case "tools/call": return await Call(new ReceivedToolCall(id, parameters, TimeSpan.FromSeconds(_settings.AnswerWithinSeconds), cancel)).caf();
             case "internal/status":
                var health = await Health(cancel).caf();
-               return Rpc.Result(id, new JObject { ["role"] = "primary", ["port"] = settings.Port, ["solutions"] = health.Solutions });
+               return Rpc.Result(id, new JObject { ["role"] = "primary", ["port"] = _settings.Port, ["solutions"] = health.Solutions });
             default: return Rpc.Error(id, -32601, $"Unknown method '{request["method"]}'.");
          }
       }
@@ -58,12 +66,12 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
 
    async Task<JObject> Call(ReceivedToolCall call)
    {
-      if(catalog.GetValidationErrorOfOwnTool(call.Tool, call.Arguments) is {} invalid) return Rpc.ToolResult(call.Id, invalid, true);
+      if(_catalog.GetValidationErrorOfOwnTool(call.Tool, call.Arguments) is {} invalid) return Rpc.ToolResult(call.Id, invalid, true);
       var managementPath = call.Tool is PrimaryToolCatalog.Close or PrimaryToolCatalog.Warm ? AbsoluteSolution((string?)call.Arguments["solutionPath"]) : null;
-      var managementTarget = managementPath == null ? null : worktrees.Registration(managementPath);
-      var desktop = await ordinary.Solutions(call.Cancel).caf();
-      var managed = worktrees.Open.Select(it => new ServingSolution(Path.GetFileNameWithoutExtension(it.SolutionPath), it.SolutionPath,
-         pinned.Tools.Count - 1, desktopRiders: null));
+      var managementTarget = managementPath == null ? null : _worktrees.Registration(managementPath);
+      var desktop = await _ordinary.Solutions(call.Cancel).caf();
+      var managed = _worktrees.Open.Select(it => new ServingSolution(Path.GetFileNameWithoutExtension(it.SolutionPath), it.SolutionPath,
+         _pinned.Tools.Count - 1, desktopRiders: null));
       var all = desktop.Concat(managed).DistinctBy(it => it.FilePath, StringComparer.OrdinalIgnoreCase).ToList();
       var routing = new SolutionRouting<ServingSolution>(all);
       if(call.Tool == PrimaryToolCatalog.ListSolutions)
@@ -77,18 +85,18 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
          var path = managementPath ?? throw new ArgumentException("Expected an absolute solutionPath.");
          if(desktop.FirstOrDefault(it => RegisteredWorktree.SamePath(it.FilePath, path)) is {} inEditor)
          {
-            await worktrees.YieldToOrdinaryRider(inEditor.WorkTree, call.Cancel).caf();
+            await _worktrees.YieldToOrdinaryRider(inEditor.WorkTree, call.Cancel).caf();
             if(call.Tool == PrimaryToolCatalog.Close) throw new InvalidOperationException("This solution belongs to an ordinary Rider.");
             return Rpc.ToolResult(call.Id, $"Already open in ordinary Rider: {path}");
          }
          if(managementTarget == null && call.Tool == PrimaryToolCatalog.Close)
-            return await ClosedByTheDeadline(call, path, worktrees.CloseUnregistered(path, CancellationToken.None)).caf();
+            return await ClosedByTheDeadline(call, path, _worktrees.CloseUnregistered(path, CancellationToken.None)).caf();
          var target = managementTarget ?? throw new InvalidOperationException("Expected a configured main checkout or one of its linked worktrees.");
          await RefuseIfAnOrdinaryRiderOwns(target, $"An ordinary Rider owns this worktree: {target.Root}").caf();
          if(call.Tool == PrimaryToolCatalog.Close)
-            return await ClosedByTheDeadline(call, path, worktrees.CloseRequested(target, path, false, CancellationToken.None)).caf();
+            return await ClosedByTheDeadline(call, path, _worktrees.CloseRequested(target, path, false, CancellationToken.None)).caf();
          var solution = await target.SolutionFor([], path, call.Cancel).caf();
-         using var lease = await worktrees.Use(target, solution, call.Deadline, call.Cancel).caf();
+         using var lease = await _worktrees.Use(target, solution, call.Deadline, call.Cancel).caf();
          return Rpc.ToolResult(call.Id, $"Ready: {path}");
       }
       var paths = FileArguments.Of(call.Arguments);
@@ -97,42 +105,42 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
       var (chosen, refusal) = routing.Choose(selector, paths);
       if(chosen is { DesktopRiders: { } desktopRiders })
       {
-         await worktrees.YieldToOrdinaryRider(chosen.WorkTree, call.Cancel).caf();
-         var edit = EditCall.Of(await catalog.Definition(call.Tool, call.Cancel).caf(), call.Arguments);
+         await _worktrees.YieldToOrdinaryRider(chosen.WorkTree, call.Cancel).caf();
+         var edit = EditCall.Of(await _catalog.Definition(call.Tool, call.Cancel).caf(), call.Arguments);
          return await WithLateEditOutcomes(call, chosen.WorkTree, () => AnsweredByTheDeadline(call, ForwardToTheDesktopRiders(call, desktopRiders, chosen.FilePath, edit), edit, chosen.WorkTree, inThePrivateRider: null)).caf();
       }
-      if(!await catalog.Provides(call.Tool, call.Cancel).caf())
+      if(!await _catalog.Provides(call.Tool, call.Cancel).caf())
          return Rpc.ToolResult(call.Id, $"No tools build Royder serves provides '{call.Tool}'.", true);
       var explicitPath = AbsoluteSolution(selector);
       if(chosen == null && selector != null && explicitPath == null) return await RefusedUnrouted($"{refusal} {PrimaryToolCatalog.OpenOnDemand}").caf();
       var absolutePaths = paths.Where(Path.IsPathFullyQualified).Select(Path.GetFullPath).ToArray();
       var anchor = chosen?.FilePath ?? explicitPath ?? absolutePaths.FirstOrDefault();
-      var registration = anchor == null ? null : worktrees.Registration(anchor);
+      var registration = anchor == null ? null : _worktrees.Registration(anchor);
       if(registration == null) return await RefusedUnrouted(anchor == null ? $"{refusal} {PrimaryToolCatalog.OpenOnDemand}" :
          chosen == null ? $"{refusal} {NotOpenable(anchor)}" : "The managed worktree is no longer registered.").caf();
       return await WithLateEditOutcomes(call, registration.Root, () => InThePrivateRider(registration)).caf();
 
       // A misspelled filePath names no solution, and the refusal alone would only ask for one.
       async Task<JObject> RefusedUnrouted(string why) =>
-         Rpc.ToolResult(call.Id, await catalog.GetValidationError(call.Tool, call.Arguments, call.Cancel).caf() is {} unknown ? $"{unknown}\n{why}" : why, true);
+         Rpc.ToolResult(call.Id, await _catalog.GetValidationError(call.Tool, call.Arguments, call.Cancel).caf() is {} unknown ? $"{unknown}\n{why}" : why, true);
 
       async Task<JObject> InThePrivateRider(RegisteredWorktree worktree)
       {
          await RefuseIfAnOrdinaryRiderOwns(worktree, $"An ordinary Rider owns this worktree. Select its open solution: {worktree.Root}{(refusal == null ? "" : $". {refusal}")}").caf();
-         if(selector == null && absolutePaths.Any(path => worktrees.Registration(path) != worktree))
+         if(selector == null && absolutePaths.Any(path => _worktrees.Registration(path) != worktree))
             return Rpc.ToolResult(call.Id, "The files belong to different worktrees. Send one worktree per call.", true);
          var solutionPath = chosen is { FileIsGone: false }
                                ? chosen.FilePath
-                               : await worktrees.SolutionFor(worktree, absolutePaths, selector == null ? null : explicitPath ?? chosen?.FilePath, call.Cancel).caf();
+                               : await _worktrees.SolutionFor(worktree, absolutePaths, selector == null ? null : explicitPath ?? chosen?.FilePath, call.Cancel).caf();
          if(selector == null)
          {
             var candidate = new ServingSolution(Path.GetFileNameWithoutExtension(solutionPath), solutionPath, 0, desktopRiders: null);
             if(paths.Any(path => !candidate.Holds(new RequestedPath(candidate.Absolute(path)))))
                return Rpc.ToolResult(call.Id, "The named files do not all belong to the selected worktree.", true);
          }
-         var edit = EditCall.Of(await catalog.Definition(call.Tool, call.Cancel).caf(), call.Arguments);
+         var edit = EditCall.Of(await _catalog.Definition(call.Tool, call.Cancel).caf(), call.Arguments);
          var waitingSince = call.Deadline.Elapsed;
-         var use = await worktrees.Use(worktree, solutionPath, call.Deadline, call.Cancel).caf();
+         var use = await _worktrees.Use(worktree, solutionPath, call.Deadline, call.Cancel).caf();
          var inThePrivateRider = new SolutionInThePrivateRider(solutionPath, call.Deadline.Elapsed - waitingSince);
          return await AnsweredByTheDeadline(call, ForwardToThePrivateRider(call, worktree, inThePrivateRider, use, edit), edit, worktree.Root, inThePrivateRider).caf();
       }
@@ -142,7 +150,7 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
       {
          var owned = desktop.Where(it => RegisteredWorktree.SamePath(it.WorkTree, worktree.Root)).ToList();
          if(owned.Count == 0) return;
-         await worktrees.YieldToOrdinaryRider(worktree.Root, call.Cancel).caf();
+         await _worktrees.YieldToOrdinaryRider(worktree.Root, call.Cancel).caf();
          throw new InvalidOperationException(
             owned.All(it => it.FileIsGone)
                ? $"An ordinary Rider has '{owned[0].FilePath}' open, but that file no longer exists. Only the user can close it there: ask them to. "
@@ -153,7 +161,7 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
       string NotOpenable(string path) =>
          Path.GetDirectoryName(path) is { } folder && !Directory.Exists(folder)
             ? $"Royder opens on demand only checkouts that exist, and {folder}, the folder of {path}, doesn't: was its worktree removed?"
-            : $"Royder opens on demand only the checkouts of the repositories its settings trust, and {path} is in none of them: {settings.Trusted.Described}.";
+            : $"Royder opens on demand only the checkouts of the repositories its settings trust, and {path} is in none of them: {_settings.Trusted.Described}.";
    }
 
    /// <summary>
@@ -170,7 +178,7 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
       // Held until the private Rider answers, also when the deadline answered the agent before then.
       using(use)
       {
-         if(worktrees.Registration(solution.Path) != worktree) throw new InvalidOperationException("The worktree was replaced before dispatch.");
+         if(_worktrees.Registration(solution.Path) != worktree) throw new InvalidOperationException("The worktree was replaced before dispatch.");
          call.Cancel.ThrowIfCancellationRequested();
          try
          {
@@ -210,7 +218,7 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
       async Task<JObject> EndTheUnresponsiveRider()
       {
          solution.EndingForAnUnresponsiveFrontend();
-         await worktrees.EndThePrivateRiderAtOnce($"The frontend answered no rescan while {call.Tool} waited to begin in {worktree.Root}").caf();
+         await _worktrees.EndThePrivateRiderAtOnce($"The frontend answered no rescan while {call.Tool} waited to begin in {worktree.Root}").caf();
          return Rpc.ToolResult(call.Id, "Cancelled before the edit began, so nothing was changed. Royder ended its private Rider because its frontend had stopped answering. "
                                       + "The next call opens the worktree again, cold.", true);
       }
@@ -239,9 +247,9 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
       async Task<JObject> CancelledWithThePrivateRider(string rider)
       {
          var after = DateTime.UtcNow - sent;
-         await worktrees.EndThePrivateRiderAtOnce($"Rider {rider} {call.Tool} in {worktree.Root} {after.TotalSeconds:0} seconds after it was sent").caf();
+         await _worktrees.EndThePrivateRiderAtOnce($"Rider {rider} {call.Tool} in {worktree.Root} {after.TotalSeconds:0} seconds after it was sent").caf();
          var written = await worktree.FilesWrittenSince(sent, CancellationToken.None).caf();
-         log.LogWarning("Cancelled {Tool} in {Worktree} with the private Rider; files written since it was sent: {Written}", call.Tool, worktree.Root, written.Count);
+         _log.LogWarning("Cancelled {Tool} in {Worktree} with the private Rider; files written since it was sent: {Written}", call.Tool, worktree.Root, written.Count);
          return Rpc.ToolResult(call.Id, $"Cancelled: Rider {rider} this edit {after.TotalSeconds:0} seconds after Royder sent it, so Royder ended its private Rider, "
                                       + "and the edit with it: none of it can land later. "
                                       + (written.Count == 0
@@ -262,7 +270,7 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
       JObject answer;
       try { answer = await answering().caf(); }
       catch(Exception ex) when(!call.Cancel.IsCancellationRequested) { answer = Rpc.ToolResult(call.Id, ex.GetBaseException().Message, true); }
-      return call.AsksForJson ? answer : outcomes.AddedTo(answer, workTree);
+      return call.AsksForJson ? answer : _outcomes.AddedTo(answer, workTree);
    }
 
    /// <summary>
@@ -287,14 +295,14 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
          var answered = DateTime.Now;
          if(inThePrivateRider is { EndingForUnansweredRescans: true })
          {
-            _ = forwarded.ContinueWith(ended => outcomes.Record(workTree, RecoveryOutcome(ended, answered)), CancellationToken.None,
+            _ = forwarded.ContinueWith(ended => _outcomes.Record(workTree, RecoveryOutcome(ended, answered)), CancellationToken.None,
                                        TaskContinuationOptions.None, TaskScheduler.Default);
             return Rpc.ToolResult(call.Id, "Cancelled before the edit began, so nothing was changed. Royder is ending its private Rider because its frontend stopped answering. "
                                          + "Once it has ended, the next call opens the worktree again, cold.", true);
          }
 
          var where = WhereItMayLand(edit, workTree);
-         _ = forwarded.ContinueWith(ended => outcomes.Record(workTree, LateOutcome(ended, answered, where)), CancellationToken.None,
+         _ = forwarded.ContinueWith(ended => _outcomes.Record(workTree, LateOutcome(ended, answered, where)), CancellationToken.None,
                                     TaskContinuationOptions.None, TaskScheduler.Default);
          var applying = $"Rider began this edit and is still applying it {call.Deadline.Elapsed.TotalSeconds:0} seconds after Royder took up the call. It may still land, {where}";
          return Rpc.ToolResult(call.Id, inThePrivateRider != null
@@ -319,7 +327,7 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
          if(ended.Status != TaskStatus.RanToCompletion)
             return $"{what}: Rider didn't answer it ({ended.Exception?.GetBaseException().Message ?? "cancelled"}), and its edit may still land, {where}.";
          var text = (string?)ended.Result.SelectToken("result.content[0].text") ?? (string?)ended.Result.SelectToken("error.message") ?? ended.Result.ToString();
-         return $"{what}: {outcomes.ForNextAnswer(call, text)}";
+         return $"{what}: {_outcomes.ForNextAnswer(call, text)}";
       }
    }
 
@@ -365,8 +373,8 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
       }
       catch(TimeoutException) when(!closing.IsCompleted)
       {
-         _ = closing.ContinueWith(it => log.LogWarning("Closing {Path}, which close_worktree had answered was still closing, failed: {Reason}",
-                                                       path, it.Exception!.GetBaseException().Message),
+         _ = closing.ContinueWith(it => _log.LogWarning("Closing {Path}, which close_worktree had answered was still closing, failed: {Reason}",
+                                                        path, it.Exception!.GetBaseException().Message),
                                   CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
          return Rpc.ToolResult(call.Id, $"Still closing {path} after {call.Deadline.Within.TotalSeconds:0} seconds, and MCP clients give up soon after. "
                                         + "The close goes on: call close_worktree again, which answers Closed once Rider's backend for it "
@@ -377,22 +385,22 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
    /// <summary>The answer to <c>GET /health</c>, from what each Rider says of its own health now.</summary>
    public async Task<PrimaryHealth> Health(CancellationToken cancel)
    {
-      var desktopRiders = await ordinary.Health(cancel).caf();
-      var opening = worktrees.Opening;
-      return new PrimaryHealth(desktopRiders, await worktrees.Health(cancel).caf(), opening);
+      var desktopRiders = await _ordinary.Health(cancel).caf();
+      var opening = _worktrees.Opening;
+      return new PrimaryHealth(desktopRiders, await _worktrees.Health(cancel).caf(), opening);
    }
 
    public async Task Remove(string path, CancellationToken cancel)
    {
       if(!Path.IsPathFullyQualified(path)) throw new ArgumentException("An absolute worktree path is required.");
       path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
-      var registered = worktrees.Registration(path);
+      var registered = _worktrees.Registration(path);
       if(registered == null || !RegisteredWorktree.SamePath(registered.Root, path))
          throw new InvalidOperationException("Specify the root of a registered, trusted linked Git worktree.");
-      var desktop = await ordinary.Solutions(cancel).caf();
+      var desktop = await _ordinary.Solutions(cancel).caf();
       if(desktop.Any(it => RegisteredWorktree.SamePath(it.WorkTree, path)))
          throw new InvalidOperationException("An ordinary Rider has this worktree open.");
-      await worktrees.CloseRequested(registered, path, true, cancel).caf();
+      await _worktrees.CloseRequested(registered, path, true, cancel).caf();
    }
 
    static string? AbsoluteSolution(string? value) =>

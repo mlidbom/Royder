@@ -15,6 +15,8 @@ namespace Royder.Primary.Worktrees;
 /// </remarks>
 sealed class TrustedRepositories(string settingsFile)
 {
+   readonly string _settingsFile = settingsFile;
+
    /// <summary>How the two lists are read from the settings file: their property names in any case, and the rest ignored.</summary>
    static readonly JsonSerializerOptions HowTheTrustListsAreRead = new() { PropertyNameCaseInsensitive = true };
 
@@ -54,7 +56,7 @@ sealed class TrustedRepositories(string settingsFile)
 
    (string[] Repositories, string[] Folders) Read()
    {
-      var lists = JsonSerializer.Deserialize<TrustLists>(File.ReadAllText(settingsFile), HowTheTrustListsAreRead)
+      var lists = JsonSerializer.Deserialize<TrustLists>(File.ReadAllText(_settingsFile), HowTheTrustListsAreRead)
                ?? throw new InvalidDataException("Missing primary settings.");
       return (lists.Repositories ?? [], lists.RepositoryFolders ?? []);
    }

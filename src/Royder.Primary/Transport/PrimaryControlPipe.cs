@@ -12,6 +12,12 @@ namespace Royder.Primary.Transport;
 sealed class PrimaryControlPipe(PrimarySettings settings, PrimaryRequests requests, PublicPort port, IHostApplicationLifetime lifetime,
                                 ILogger<PrimaryControlPipe> log) : BackgroundService
 {
+   readonly PrimarySettings _settings = settings;
+   readonly PrimaryRequests _requests = requests;
+   readonly PublicPort _port = port;
+   readonly IHostApplicationLifetime _lifetime = lifetime;
+   readonly ILogger<PrimaryControlPipe> _log = log;
+
    /// <summary>The name from when the pipe only removed worktrees: every package's CLI reaches every other package's primary by it.</summary>
    static string Name(int port) => $"Royder.Primary.RemoveWorktree.{port}";
    static readonly Encoding Utf8 = new UTF8Encoding(false, true);
@@ -50,19 +56,19 @@ sealed class PrimaryControlPipe(PrimarySettings settings, PrimaryRequests reques
 
    protected override async Task ExecuteAsync(CancellationToken cancel)
    {
-      while(!cancel.IsCancellationRequested && !port.HasBeenHandedOver)
+      while(!cancel.IsCancellationRequested && !_port.HasBeenHandedOver)
       {
          using var pipe = await Opened(cancel).caf();
          await pipe.WaitForConnectionAsync(cancel).caf();
          try { await Answer(pipe, cancel).caf(); }
-         catch(IOException error) { log.LogWarning("Could not deliver the local control result: {Reason}", error.Message); }
+         catch(IOException error) { _log.LogWarning("Could not deliver the local control result: {Reason}", error.Message); }
       }
-      if(!port.HasBeenHandedOver) return;
+      if(!_port.HasBeenHandedOver) return;
       // The successor answers on the pipe from now on.
       await Task.Delay(PublicPort.TimeForClientsToLetGo, cancel).caf();
-      log.LogInformation("Stopping: the successor serves the public port, and the clients have had {Seconds} seconds to let go of this primary.",
+      _log.LogInformation("Stopping: the successor serves the public port, and the clients have had {Seconds} seconds to let go of this primary.",
          PublicPort.TimeForClientsToLetGo.TotalSeconds);
-      lifetime.StopApplication();
+      _lifetime.StopApplication();
    }
 
    /// <summary>The pipe's next instance. Its name is taken until the primary that handed this one the port has answered on it.</summary>
@@ -71,10 +77,10 @@ sealed class PrimaryControlPipe(PrimarySettings settings, PrimaryRequests reques
       while(true)
          try
          {
-            return new NamedPipeServerStream(Name(settings.Port), PipeDirection.InOut, 1, PipeTransmissionMode.Byte,
+            return new NamedPipeServerStream(Name(_settings.Port), PipeDirection.InOut, 1, PipeTransmissionMode.Byte,
                PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
          }
-         catch(IOException busy) when((busy.HResult & 0xffff) == ErrorPipeBusy && !port.Predecessor.HasStopped) { await Task.Delay(50, cancel).caf(); }
+         catch(IOException busy) when((busy.HResult & 0xffff) == ErrorPipeBusy && !_port.Predecessor.HasStopped) { await Task.Delay(50, cancel).caf(); }
    }
 
    const int ErrorPipeBusy = 231;
@@ -92,7 +98,7 @@ sealed class PrimaryControlPipe(PrimarySettings settings, PrimaryRequests reques
          if(command.RootElement.ValueKind == JsonValueKind.String)
          {
             // Earlier remove-worktree clients send the absolute path as a JSON string.
-            await requests.Remove(command.RootElement.GetString() ?? "", cancel).caf();
+            await _requests.Remove(command.RootElement.GetString() ?? "", cancel).caf();
             reply = new(true, null);
          }
          else if(Verb(command) == "stop")
@@ -100,14 +106,14 @@ sealed class PrimaryControlPipe(PrimarySettings settings, PrimaryRequests reques
          else if(Verb(command) == "hand-over")
          {
             var successor = command.RootElement.GetProperty("processId").GetInt32();
-            reply = new(false, null, HandedOver: port.HandOverTo(successor));
-            log.LogInformation("Handed the public port over to the primary in process {Successor}.", successor);
+            reply = new(false, null, HandedOver: _port.HandOverTo(successor));
+            _log.LogInformation("Handed the public port over to the primary in process {Successor}.", successor);
          }
          else throw new ArgumentException("Unknown primary control command.");
       }
       catch(Exception error) when(!cancel.IsCancellationRequested) { reply = new(false, error.GetBaseException().Message); }
       await writer.WriteLineAsync(JsonSerializer.Serialize(reply)).caf();
-      if(reply.Stopping) lifetime.StopApplication();
+      if(reply.Stopping) _lifetime.StopApplication();
 
       static string? Verb(JsonDocument command) =>
          command.RootElement.ValueKind == JsonValueKind.Object && command.RootElement.TryGetProperty("command", out var verb) ? verb.GetString() : null;

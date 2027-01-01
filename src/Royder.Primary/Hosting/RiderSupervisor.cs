@@ -13,6 +13,8 @@ namespace Royder.Primary.Hosting;
 /// <summary>Commands to the packaged PowerShell launcher. The separate supervisor holds the Windows job handle.</summary>
 internal sealed class RiderSupervisor(SharedRiderSettings settings)
 {
+   readonly SharedRiderSettings _settings = settings;
+
    internal static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
 
    internal static T Read<T>(string path)
@@ -43,26 +45,26 @@ internal sealed class RiderSupervisor(SharedRiderSettings settings)
    public async Task<Reply> Command(string operation, string? solution, string? generation, CancellationToken cancellation)
    {
       cancellation.ThrowIfCancellationRequested();
-      var script = Path.Combine(settings.AssetsDirectory, "launcher", "ManagedRider.ps1");
+      var script = Path.Combine(_settings.AssetsDirectory, "launcher", "ManagedRider.ps1");
       if(!File.Exists(script)) throw new FileNotFoundException("Stage the private Rider host package before starting the primary.", script);
       var start = new ProcessStartInfo("pwsh.exe") { UseShellExecute = false, CreateNoWindow = true,
          RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true };
       start.Environment["ROYDER_MANAGED_OWNER"] = JsonSerializer.Serialize(Owner());
-      var resultFile = Path.Combine(settings.ProfileDirectory, "command-" + Guid.NewGuid().ToString("N") + ".json");
+      var resultFile = Path.Combine(_settings.ProfileDirectory, "command-" + Guid.NewGuid().ToString("N") + ".json");
       foreach(var arg in new[] {"-NoProfile", "-NonInteractive", "-File", script, "-Operation", operation,
-                                "-Profile", settings.ProfileDirectory})
+                                "-Profile", _settings.ProfileDirectory})
          start.ArgumentList.Add(arg);
       if(solution != null) Add("-Solution", solution);
       if(generation != null) Add("-Generation", generation);
       Add("-ResultFile",resultFile);
       if(operation == "start")
       {
-         Add("-RiderHome", settings.RiderHome);
-         Add("-ToolsBuild", settings.ToolsBuild);
-         if(settings.ToolsFolder != null) Add("-ToolsFolder", settings.ToolsFolder);
-         Add("-RemoteDevPort", settings.RemoteDevPort.ToString(CultureInfo.InvariantCulture));
-         Add("-RoyderPort", settings.BackendMcpPort.ToString(CultureInfo.InvariantCulture));
-         Add("-HeapMiB", settings.HeapMiB.ToString(CultureInfo.InvariantCulture));
+         Add("-RiderHome", _settings.RiderHome);
+         Add("-ToolsBuild", _settings.ToolsBuild);
+         if(_settings.ToolsFolder != null) Add("-ToolsFolder", _settings.ToolsFolder);
+         Add("-RemoteDevPort", _settings.RemoteDevPort.ToString(CultureInfo.InvariantCulture));
+         Add("-RoyderPort", _settings.BackendMcpPort.ToString(CultureInfo.InvariantCulture));
+         Add("-HeapMiB", _settings.HeapMiB.ToString(CultureInfo.InvariantCulture));
       }
       using var process = Process.Start(start) ?? throw new IOException("PowerShell did not start.");
       process.StandardInput.Close();

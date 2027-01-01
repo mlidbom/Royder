@@ -12,13 +12,14 @@ namespace Royder.Primary.Worktrees;
 /// </remarks>
 sealed class WarmUp(TimeProvider clock)
 {
+   readonly TimeProvider _clock = clock;
    readonly long _started = clock.GetTimestamp();
    readonly IThreadShared<Stage> _stage = IThreadShared.New(new Stage());
 
    /// <summary>Records what the warm-up waits for from now on, said as what follows "waits for".</summary>
    public void WaitsFor(string what) => _stage.Locked(it => it.WaitingFor = what);
 
-   public override string ToString() => $"it has run for {Duration(clock.GetElapsedTime(_started))} and waits for {_stage.Locked(it => it.WaitingFor)}";
+   public override string ToString() => $"it has run for {Duration(_clock.GetElapsedTime(_started))} and waits for {_stage.Locked(it => it.WaitingFor)}";
 
    /// <summary>Such as "45 seconds" or "6 minutes 12 seconds": whole numbers, which no culture writes with a comma.</summary>
    static string Duration(TimeSpan elapsed) =>

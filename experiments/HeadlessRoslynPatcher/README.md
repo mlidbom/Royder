@@ -1,4 +1,4 @@
-<!-- By the Codex helper royder-codex-1, 2026-11-22, its round 3: measured with a scratch copy of experiments/HeadlessHost at bc4dcf6 and scripts that stayed in its Temp folder, as did the evidence under runs/. Kept as it was written, except that the patcher's source is linked in RoslynPatcher/, where its byte-identical copy is. The patcher, and the source generator and analyzer the fixture used, are beside this file. What later runs disprove is noted in dev_docs/backlog.md. -->
+<!-- By the Codex helper royder-codex-1, 2026-11-22, its round 3: measured with a scratch copy of experiments/HeadlessHost at bc4dcf6 and scripts that stayed in its Temp folder, as did the evidence under runs/. Kept as it was written, except that the patcher's source is linked in RoslynPatcher/, where its byte-identical copy is. The patcher, and the source generator and analyzer the fixture used, are beside this file. What later runs found is in experiments/HeadlessHost/README.md. -->
 
 # Headless Royder round 3 — outbound HTTPS and worktree removal
 

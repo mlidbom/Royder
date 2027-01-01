@@ -1,6 +1,9 @@
 <Project>
    <!-- Shared by every sproj of ReSharperMcp.sln. Not by the fixture solution, whose code the specifications ask the tools
         about as it is, nor by the experiments, which no build of the solution reaches. -->
+   <!-- todo: Manage the packages' versions in one Directory.Packages.props, so that every sproj resolves each Compze package at
+        one version. Now each sproj names them itself, and an upgrade of Compze raises them one by one. Ask the user whether to pin
+        transitive versions there too. -->
    <PropertyGroup Condition="!$(MSBuildProjectDirectory.Contains('\FixtureSolution\')) And !$(MSBuildProjectDirectory.Contains('\experiments\'))">
       <!-- Every analyzer rule .NET has, at its recommended severity: the strictest level, as Compze and Cloyt build at
            (Magnus, 2026-12-08). The rules turned off, each with why, are in .editorconfig. A warning is no error: work in

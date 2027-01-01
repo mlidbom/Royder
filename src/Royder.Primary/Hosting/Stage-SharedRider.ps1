@@ -15,6 +15,11 @@ $product = Read-HostJson (Join-Path $RiderHome product-info.json)
 $name = 'DotNetAnalysisAndRefactoringMcp'
 if (!$RoyderPlugin) { $RoyderPlugin = Join-Path $env:APPDATA "JetBrains/$($product.dataDirectoryName)/plugins/$name" }
 if (!$ToolsDirectory) { $ToolsDirectory = Join-Path $env:LOCALAPPDATA "Royder/tools/$ToolsBuild" }
+# refactor: Move the two management plugins out of experiments, as the launcher was on 2026-11-28: every package ships them, so
+# they are product code. Their folders mix what the package ships with the experiments' checks and findings, such as Check.py,
+# CheckProjectStores.ps1 and the results in the READMEs: split those. Decide whether RemoteCloseWorktree, which opens worktrees
+# too, keeps its name, its plugin id and its Java package. The fixtures that the checks in tests/headless read from
+# experiments/HeadlessRoslynPatcher/FixtureChecks move to tests/headless with them.
 if (!$LifecyclePlugin) {
    & "$repo/experiments/RemoteCloseWorktree/Build.ps1" -RiderHome $RiderHome
    $LifecyclePlugin = "$repo/experiments/RemoteCloseWorktree/bin/plugin/RemoteCloseWorktree"

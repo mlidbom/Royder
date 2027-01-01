@@ -92,10 +92,19 @@ public static class PsiHelpers
    ///   the code model, else the first at all.
    /// </summary>
    /// <remarks>
-   ///   A file can be an item of several sprojs. Compze's documentation examples are <c>None</c> items of the sproj whose
-   ///   folder holds them and compile only in a website's sproj, which links them. Rider still parses the <c>None</c>
-   ///   item, but nothing it declares resolves: on 2026-12-20 a rename at a position in one refused with
-   ///   CanNotBeRenamed, and so did a batch rename by name, which finds its target again by path.
+   ///   <para>
+   ///     A file can be an item of several sprojs. Compze's documentation examples are <c>None</c> items of the sproj whose
+   ///     folder holds them and compile only in a website's sproj, which links them. Rider still parses the <c>None</c>
+   ///     item, but nothing it declares resolves: on 2026-12-20 a rename at a position in one refused with
+   ///     CanNotBeRenamed, and so did a batch rename by name, which finds its target again by path.
+   ///   </para>
+   ///   <para>
+   ///     todo: Give the code of a file that no sproj compiles symbols too, such as a program that <c>dotnet run --file</c>
+   ///     runs. Rider has a tree of it and no symbols, so <c>rename_symbol</c> answers "Cannot resolve symbol", and
+   ///     <c>list_symbols_in_file</c> lists none of its types: Compze's <c>DevScripts</c> are such programs. Rider 2026.3 may
+   ///     open such a program as a project of its own, which Royder could do. Otherwise compile it in a virtual sproj with
+   ///     the packages its <c>#:package</c> lines name.
+   ///   </para>
    /// </remarks>
    static (IProjectFile File, IPsiSourceFile Source)? SourceFileOf(IEnumerable<IProjectFile> projectFiles)
    {
@@ -255,6 +264,9 @@ public static class PsiHelpers
                              return;
 
                           var fqn = GetQualifiedName(element);
+                          //bug: The type whose fname is exactly the name asked for doesn't win over one whose fname only ends with it.
+                          //   "System.IDisposable" is ambiguous with "ABI.System.IDisposable" of WinRT.Runtime.dll, and no longer
+                          //   name would tell them apart (2027-01-01).
                           if(!name.IsQualified || name.Matches(fqn))
                              Add(element, fqn);
                        });
@@ -606,6 +618,12 @@ public static class PsiHelpers
    /// Common resolution logic used by all tools. Resolves a symbol from either symbolName+kind or filePath+line+column.
    /// Returns either a resolved element or an error object to return to the caller.
    /// </summary>
+   /// <remarks>
+   ///   bug: A null <c>line</c> or <c>column</c> crashes the call. Every tool reads them with
+   ///   <c>arguments["line"]?.Value&lt;int&gt;() ?? 0</c>, which throws an <see cref="InvalidCastException"/> for a JSON null, so
+   ///   the answer is "Null object cannot be converted to a value type" instead of which argument is missing. Take the
+   ///   arguments here, and read the position in this one place.
+   /// </remarks>
    public static (IDeclaredElement element, object error) ResolveFromArgs(
       ISolution solution,
       string symbolName,
@@ -661,6 +679,10 @@ public static class PsiHelpers
       return (null, new { error = "Provide either 'symbolName' or 'filePath'+'line'+'column'" });
    }
 
+   /// <remarks>
+   ///   todo: List fewer candidates, and how many more there are. Ten take about 2.7 KB, and each item of a batch can answer
+   ///   so. Only the scan of every type for an unqualified member stops at ten: a type's sname can have more.
+   /// </remarks>
    static object AmbiguityError(string symbolName, SymbolResolveResult result, string advice) => new
                                                                                                  {
                                                                                                     error = $"Ambiguous symbol '{symbolName}': found {result.Candidates.Count} matches. {advice}",

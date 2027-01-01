@@ -135,6 +135,12 @@ public sealed class ReloadProjectsTool : IMcpAsyncTool
    ///   Each path's project: the one with that project file, or else the one whose project file is in the nearest folder
    ///   above it, so a file Rider's model doesn't hold yet finds its project too.
    /// </summary>
+   /// <remarks>
+   ///   todo: Reload the solution for the path of its <c>.sln</c> or <c>.slnx</c>, and for a project file that the solution file
+   ///   lists and Rider's model lacks: both get "No project found". A desktop Rider can take over a minute to take in a project
+   ///   added to the solution file (2026-11-24), which <see cref="Disk.DiskChanges"/> doesn't report, and until then the
+   ///   project gets no inspections. The standalone primary opens the solution again in its private Rider.
+   /// </remarks>
    Found ProjectsOf(IEnumerable<string> paths)
    {
       var root = SolutionRoot.Of(_solution);

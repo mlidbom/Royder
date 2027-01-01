@@ -116,6 +116,9 @@ public class FindImplementationsTool : IMcpTool
          searchDomain,
          new FindResultConsumer(findResult =>
          {
+            //bug: This counts the inheritors compiled into libraries too, which the listing leaves out below. So an answer can
+            //   say "and more past maxResults" and list fewer than maxResults. Count only those with source, as
+            //   AddOverridersOf does.
             if(inheritors.Count >= maxResults)
             {
                listing.HasMorePastMaxResults = true;

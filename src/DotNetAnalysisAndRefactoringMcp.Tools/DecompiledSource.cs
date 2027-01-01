@@ -57,6 +57,10 @@ public sealed class DecompiledSource
       var hasBodies = translator.IsMethodBodiesDecompilationSupported && IsNoticeAccepted(solution);
       var options = solution.GetComponent<TranslatorOptions>().GetOptions() with { DecompileMethodBodies = hasBodies };
       using var progress = NullProgressIndicator.Create();
+      //bug: Runs without a compilation context, which CompilationContexts.For doesn't have for a compiled element. ReSharper logs
+      //   the error "Runtime features are requested with non-explicit UniversalModuleReferenceContext" each time it reads an
+      //   attribute's value so: 368 in one run of the private Rider (December 2026). Give it a context, such as that of a sproj
+      //   that references the assembly.
       var text = translator.TranslateTopLevelTypeElement(type, module, options, null, out _, progress);
 
       return text == null ? null : new DecompiledSource(type, text, hasBodies);

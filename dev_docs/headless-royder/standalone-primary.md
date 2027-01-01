@@ -18,6 +18,10 @@ answers. Each start injects the everyday global settings file, `%APPDATA%/JetBra
 and the files it injects, such as Magnus's `MyResharperSettings.DotSettings`, into the private profile's own global
 file, in Rider's order. Injected, they are read where they are, not copied.
 A solution's and a project's settings files apply from the checkout, as in any Rider.
+To find out why a severity differs, look in the backend's log for the settings files it loaded, each as
+`SettingsStorage(UserInjected::File::<path>)`. ReSharper resolves the relative path of an injected file from the injecting
+file, as if that were a folder, and prefers it to the absolute one: a sibling is `..\X.DotSettings`. Without the `..\` no
+Rider loads the file, and nothing says so: Compze's wasn't loaded from 2026-06-22 on, until its path was corrected.
 
 ## Prepare an installation
 
@@ -332,9 +336,15 @@ Build a package on the new Rider, verify it with `tests/headless/verify_on_deman
 - When the private Rider's caches of a solution are corrupted, as its health says (`cachesCorrupted`), the primary
   closes the project as soon as no call uses it, and the next call opens it again with new caches: closing deletes the
   corrupted ones. It checks every 15 seconds. Meanwhile every answer from the solution carries a WARNING, and
-  `inspect_code` runs the file daemon rather than take solution-wide analysis's results. On 2026-11-28 two ClaudeTooling
-  worktrees' caches failed within three minutes of opening, when another process held a table file their database had
-  just written. Which process held it is unknown.
+  `inspect_code` runs the file daemon rather than take solution-wide analysis's results. On 2026-11-28 the caches of
+  ClaudeTooling worktrees failed six times, each within minutes of opening. The cause: Cloyt's search for who holds a file
+  (`OpenHandlesOfTheMachine`) copies the file handles of every process to name them. Rider's `leveldb.dll` writes a table
+  file, closes it, and opens it again in a way that no writer may share. A copy of the writing handle that is still open
+  then makes that fail, and the database fails for good. In a test outside Rider with such searches running, 84 of 18,601
+  reopens failed, and none without them. The primary's logs have no corrupted caches since that day (2027-01-01). To
+  reproduce it, hold each new `.ldb` file under the profile's `system/resharper-host/temp` exclusively for 1.5 s, once its
+  writer has closed it, while a large solution opens.
+
   To close and remove a worktree under the same lifecycle operation, run
   `Royder.Primary remove-worktree <settings.json> <absolute-worktree-root>`. The command uses a Windows named pipe restricted to the current user. Git uses its ordinary clean-worktree
   checks. This command refuses a main checkout, an untrusted repository, a changed registration and a worktree
@@ -345,6 +355,45 @@ Build a package on the new Rider, verify it with `tests/headless/verify_on_deman
   checkout or sweeps a recreated directory.
 
 [Shared-JVM measurements](rider-remote-dev-server.md#round-9--two-worktrees-in-one-rider-jvm-22-november-2026)
+
+## Why it is built so
+
+- **The private Rider is Rider's own headless server,** the JVM of `remote-dev-server.exe`, started directly through Java,
+  with no client ever connected. Royder's plugin runs in it unchanged, the editing tools included, under the Rider license of
+  the user. What else was tried or looked at in November 2026:
+  - **A program of our own on the engine of JetBrains' command line tools,** the `jb` global tool
+    (`experiments/HeadlessHost`). The tools for navigation, search, hierarchies, flow and file errors answer there as in
+    Rider (`experiments/HeadlessExtension/read-tool-results.md`). Renames, namespace moves, quick-fixes and completion
+    don't work: they need `ICodeEditingZone`, which JetBrains' license check, `ZoneLicenseChecker`, refuses to the command
+    line's product. So there is no legitimate way round it. What goes through Rider's frontend, such as the rescans, the
+    saves and the main-thread tools' dispatch, would need a second implementation there. The experiment is of use where no
+    Rider is installed, such as in cloud sessions and CI.
+  - **Rider's lightweight backend,** `Rider.LightweightBackend.exe`. It has only the documents open in editors, no
+    projects, and no `DaemonZone`.
+  - **A Rider window for each worktree** costs the processor time and memory of a whole Rider each.
+- **One private Rider serves every worktree,** rather than one each, for the memory. A server of its own took about 4.3 GiB
+  for this repository, 1.8 GiB of it the JVM. A second worktree in a shared one took 1.8 to 2.2 GiB, which closing it
+  releases.
+- **Royder limits how many worktrees are open** (`maxPrivateWorktrees`) **and closes idle ones, but doesn't look at the
+  machine's free memory.** Whoever coordinates the machine knows what else is to run on it. `memory-admission-and-primary.md`
+  has the design and the measurements of an admission by free memory, which wasn't built.
+- **The load of the private Rider,** to compare with before changing anything to save load:
+  - **Memory:** 52 processes with 11.6 GB for six idle ClaudeTooling solutions (2026-11-24). Each worktree's backend took 0.3
+    to 1.5 GB, its Roslyn worker 0.4 to 1 GB and its MSBuild node about 0.1 GB, and the JVM 1.5 GB.
+  - **Processors:** an average of 0.3 to 1.3 of the 32 logical ones in each hour from 2026-11-24 16:00 to 06:40 the next day,
+    while builds and test hosts took 2 to 9.
+  - **A shorter idle time than 30 minutes doesn't help:** with 10, nearly every call of an aigent met a cold start.
+- **The private Rider runs no solution-wide analysis** (`HostProfile.ps1`), since a first pass takes about 3 processors for 1 to
+  7 minutes per solution, and edits start it again. On 2026-11-29 it kept two backends busy on an overloaded machine with no
+  call in flight. So `inspect_code` and `get_diagnostics` lack its inspections there, such as unused public members.
+  - **It could run on demand:** an argument of `inspect_code` would set `AnalysisEnabled` back for its solution, in memory,
+    and the answer would say that the analysis is running until it completes. Unverified: whether ReSharper starts it
+    without opening the solution again. Not measured: its memory.
+  - **Only one aigent had needed it** by 2026-12-11, on 2026-11-17, so it is
+    [deferred](cloyt:topic?id=ff89f87a73d34abba9c36d71285a2c88) until more do. `apply_suggestions` would need to apply the
+    fixes of its inspections too.
+- **`format_file` takes only files,** with no wider scope, and runs ReSharper's built-in Full Cleanup rather than the solution's
+  own cleanup profile. Nobody has needed more: it had one call from 2026-12-20 to 2027-01-01.
 
 ## Verification
 
@@ -403,6 +452,10 @@ process and a successful reopen in the same JVM.
 ~~~powershell
 python -B tests/headless/verify_on_demand.py --primary C:/Royder/packages/current-build/Royder.Primary.dll --assets C:/Royder/packages/current-build/RiderHost --check-replacement --check-idle
 ~~~
+
+A run of `verify_on_demand.py` can fail as git can't delete the folder of a worktree that the private Rider had open,
+with "Permission denied" (2026-11-22) or "Invalid argument" (2026-11-29). Both times nothing held the folder a moment later,
+and the next run passed. What held it isn't known.
 
 **After a change to the update, `tests/headless/verify_update.ps1`** installs a scratch primary from a package beside
 the everyday one, with a sign-in task of its own, `RoyderPrimaryScratch`, and ports of its own, updates it to each

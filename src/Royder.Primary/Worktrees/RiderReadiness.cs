@@ -14,6 +14,12 @@ namespace Royder.Primary.Worktrees;
 /// </remarks>
 sealed class RiderReadiness(PrimarySettings settings, ToolCatalog catalog)
 {
+   /// <remarks>
+   ///   performance: A call to a worktree that opens waits for the source generators too, minutes in a solution of Compze's size.
+   ///   It could be answered before they have run, with the note that a call to an open solution gets
+   ///   (<c>SourceGeneratorReadiness.CaughtUpWithin</c>). Not while Rider is reloading the projects, though: it reports
+   ///   <c>indexing</c> false then too (2026-11-24).
+   /// </remarks>
    public async Task Wait(ManagedWorktree worktree, WarmUp warmUp, CancellationToken cancel)
    {
       while(true)

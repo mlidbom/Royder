@@ -16,9 +16,21 @@ namespace Royder.Primary.Specifications.Harness;
 ///   specification: the desktop Riders and the private Rider. It trusts some of a folder of Git repositories.
 /// </summary>
 /// <remarks>
-///   A context changes <see cref="Settings"/> or <see cref="Catalog"/> in its constructor. The primary reads them and
-///   starts as the specification's lifetime starts (<see cref="InitializeAsync"/>), and a context then acts in its own
-///   override of it.
+///   <para>
+///     A context changes <see cref="Settings"/> or <see cref="Catalog"/> in its constructor. The primary reads them and
+///     starts as the specification's lifetime starts (<see cref="InitializeAsync"/>), and a context then acts in its own
+///     override of it.
+///   </para>
+///   <para>
+///     todo: Specify what no specification of the primary covers yet:<br/>
+///     - A worktree that is opened again because its caches are corrupted, or because its solution file changed
+///     (<see cref="ManagedWorktree.NeedsReopening"/>).<br/>
+///     - After an open that the private Rider refuses, the worktree is out of <see cref="WorktreeJournal"/>, and the other
+///     worktrees go on being served.<br/>
+///     - The event streams (<see cref="ToolCatalogEvents"/>).<br/>
+///     - The hand-over of the public port (<see cref="PrimaryControlPipe"/>), which only
+///     <c>tests/headless/watch_public_port.py</c> exercises, by hand.
+///   </para>
 /// </remarks>
 public abstract class APrimaryWithStandInRiders : IAsyncLifetime
 {

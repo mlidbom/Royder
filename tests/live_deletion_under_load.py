@@ -6,9 +6,10 @@ Serving/When_a_file_declaring_a_type_is_deleted_on_disk.cs and When_a_linked_com
 and puts the file back. Before each round, the calls those specifications start with must see the file again; a
 round whose file Rider hasn't taken back in yet is counted too.
 
-The flake was seen with the machine's CPU at 60 to 100 % (dev_docs/backlog.md, the entry on
-When_a_file_declaring_a_type_is_deleted_on_disk). With --cores, the sandbox Rider's processes are held to that many
-cores, and --load busy processes run on the same ones: contention like that, without loading the rest of the machine.
+The specifications failed so with the machine's CPU at 60 to 100 %, from 22 to 26 November 2026. Since then the disk sync
+asks Rider's frontend to rescan again each second (DiskSync.RescanAgainAfter), and the specifications wait until the file
+watcher has reported the change. With --cores, the sandbox Rider's processes are held to that many cores, and --load busy
+processes run on the same ones: contention like that, without loading the rest of the machine.
 
     dotnet run --project tools/DotNetAnalysisAndRefactoringMcp.DevelopmentTools -- sandbox start <fixture copy's .slnx>
     python tests/live_deletion_under_load.py --solution <fixture copy's .slnx> --cores 2 --load 4

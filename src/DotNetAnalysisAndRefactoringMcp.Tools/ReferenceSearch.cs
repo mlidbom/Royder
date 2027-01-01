@@ -45,6 +45,9 @@ public static class ReferenceSearch
       foreach(var form in ExtensionBlockMember.FormsOf(element))
       {
          if(stopped) return;
+         //review: Nothing cancels this indicator, nor those of the tools' other searches, so a call that timed out may leave
+         //   ReSharper searching. Unchecked: whether the interruption of McpToolExecution.Read already stops the search. If not,
+         //   NullProgressIndicator.CreateCancellable, with the call's lifetime, might.
          using var progress = NullProgressIndicator.Create();
          //performance: an indexer or operator of a type that many sprojs can see still leaves many files to read. The
          //   indexer of Compze's IReadOnlyEntityCollection, with 1,866 such files, took 11.8 s, and EntityId's ==, with 2,845,

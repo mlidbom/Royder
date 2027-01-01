@@ -64,6 +64,8 @@ public class GetDiagnosticsTool : IMcpTool
 
    public object Execute(JObject arguments)
    {
+      //todo: Take filePaths too, through ToolBatch, as GetFileErrorsTool does. Callers pass it, as they do to that tool and to
+      //   inspect_code, and get "filePath is required".
       var filePath = arguments["filePath"]?.ToString();
       if(string.IsNullOrEmpty(filePath))
          return new { error = "filePath is required" };
@@ -127,6 +129,9 @@ public class GetDiagnosticsTool : IMcpTool
                              // enumerates the fixes, as list_quick_fixes does.
                              var message = unreadable.Read(() => $"the message of {name}", () => highlighting.ToolTip ?? highlighting.ErrorStripeToolTip)
                                         ?? "(ReSharper failed to read its message)";
+                             //bug: Some quick-fixes ask ReSharper for runtime features, and no compilation context is set here. Rider's log
+                             //   then gets the error that CompilationContexts.For prevents elsewhere: 8 in one run of the private Rider
+                             //   (December 2026). Set the one of sourceFile.
                              var hasFix = unreadable.Read(() => $"the quick-fixes of {name}", () => DaemonHighlightingCollector.HasQuickFix(_solution, info));
                              if(InspectionIssue.At(sourceFile, range.StartOffset, severity, highlighting.GetConfigurableSeverityId() ?? name, message, hasFix) is {} issue)
                                 issues.Add(issue);

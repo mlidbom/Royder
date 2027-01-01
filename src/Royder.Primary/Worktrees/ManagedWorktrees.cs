@@ -364,6 +364,13 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
    /// <summary>How long the private Rider may take to answer that, before the maintenance goes on without it.</summary>
    static readonly TimeSpan HowLongACacheCheckMayTake = TimeSpan.FromSeconds(10);
 
+   /// <remarks>
+   ///   todo: Notice a private Rider whose JVM has run out of heap, by the <c>OutOfMemoryError</c> in its run's <c>host.stderr</c>.
+   ///   Say so in the answers, and stop it once no call uses it. It goes on running and answers nothing that needs its
+   ///   frontend: on 2026-11-28 a rename hung for 23 minutes, and every close failed for half an hour, until it was stopped by
+   ///   hand. Since then the heap is larger (<see cref="SharedRiderSettings.HeapMiB"/>), and an edit whose rescans the frontend
+   ///   doesn't answer ends the private Rider, but a close or a read that waits for it doesn't.
+   /// </remarks>
    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
    {
       using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), clock);

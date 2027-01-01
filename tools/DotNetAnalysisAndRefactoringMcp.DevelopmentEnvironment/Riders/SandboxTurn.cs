@@ -29,7 +29,10 @@ namespace DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
 ///   <para>
 ///     urgent: (Magnus, 2026-11-18) Move both suites to Compze.Threading.Interprocess's <c>IProcessLock</c>, which
 ///     serves waiters in order since 0.32.0-alpha. Preserve the experiment's uninterrupted hold through
-///     <see cref="PassTo"/> or by having its keeper take the turn itself.
+///     <see cref="PassTo"/> or by having its keeper take the turn itself. Until then the linker's copy, its
+///     <c>SandboxTurn.cs</c>, doesn't join the queue of <see cref="SandboxTurnWaiter"/>s: it tries <see cref="TheFile"/> every
+///     500 ms, so it can go before those who wait longer, and it gives up after 20 minutes in all, even while the queue
+///     moves. Move the folder of <see cref="TheFile"/> into <see cref="RoyderFolder"/> in the same step, in both suites at once.
 ///   </para>
 /// </remarks>
 public sealed class SandboxTurn : IDisposable

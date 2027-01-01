@@ -164,6 +164,8 @@ public class RenameSymbolTool : IMcpMainThreadTool, IMcpEditBatchTool, IFileDest
          return Rename(request, lifetime => HeadlessNamespaceRename.Of(_solution, @namespace, request.NewName, lifetime), targets);
       }
 
+      //bug: Asked before the compilation context of the element's file is set, below. Rider's log then gets the error that
+      //   CompilationContexts.For prevents elsewhere: 134 in one run of the specifications (2026-12-10).
       // Every factory that applies to the element, as Rider asks: until 2026-12-02 only the generic one.
       var availability = RenameRefactoringService.Instance.CheckRenameAvailability(declaredElement);
       if(availability != RenameAvailabilityCheckResult.CanBeRenamed)

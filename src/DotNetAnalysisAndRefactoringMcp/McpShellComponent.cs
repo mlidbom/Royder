@@ -145,6 +145,11 @@ public class McpShellComponent : IDisposable
    /// For peer instances: checks if the primary port is available and attempts
    /// to take it over, becoming the new primary.
    /// </summary>
+   /// <remarks>
+   /// performance: A peer checks only every 30 s. When the backend that holds the port closes its solution, no desktop Rider
+   /// answers until a peer has noticed. The standalone primary sends a refused call again for up to 40 s, so it costs a call
+   /// that wait and not a failure. A check every few seconds would shorten it: make it with the next change of the host.
+   /// </remarks>
    void TryPromoteToPrimary(McpHttpServer peer)
    {
       try

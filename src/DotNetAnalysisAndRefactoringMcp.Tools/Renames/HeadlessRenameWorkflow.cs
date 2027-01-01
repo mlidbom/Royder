@@ -116,6 +116,12 @@ sealed class HeadlessRenameWorkflow : RenameWorkflow, IHeadlessRename
    ///     <see cref="RenameWorkflow.PostExecute"/> before. Until 2026-12-02 the refusal failed the call, which said
    ///     nothing of the code it had renamed already (<see cref="FileNotRenamed"/>).
    ///   </para>
+   ///   <para>
+   ///     bug: The files that our convention of a file per type names keep the old name: <c>Outer.Nested.cs</c> when
+   ///     <c>Outer</c> or <c>Nested</c> is renamed, and <c>Type.Part.cs</c> when <c>Type</c> is. Rider renames only a file
+   ///     whose whole name is that of the type, and none for a nested type
+   ///     (<c>RelatedFileRenameProvider.GetDependentProjectFiles</c>). Neither the tool's description nor its answer says so.
+   ///   </para>
    /// </remarks>
    public FilesNamedAfterTheRenamedTypes RenameTheFiles()
    {

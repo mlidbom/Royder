@@ -1,7 +1,19 @@
 # What agents lack: mined from their real C# work
 
-The plan is in the backlog, under "Finding what agents lack, from their real work". This document holds the miner's
-method, its limits, and what it found.
+What Royder lacks is found in the aigents' real work, in four steps:
+
+1. **Mine** the records of their sessions for the C# work in which Royder fell short or would have done better, and read
+   samples of the costliest kinds.
+2. **Fix** from the top of the list: a tool's answer, a missing capability, or the instructions and descriptions.
+3. **Probe:** put questions from the mined episodes to fresh aigents, which choose their tools freely.
+4. **Measure** the days after a fix against those before it, with `mine.py daily`.
+
+A trial of whole tasks, done with text tools alone and with Royder, would only answer whether Royder helps overall, from one
+or two noisy runs a side, and not what to change. In a pilot of four runs both sides scored 15.5 of 16,
+and what was worth changing came from reading the runs.
+
+Royder's own records of its calls (`ToolCallRecords` in the tools, `calls` of the development tools) came after the miner.
+This document holds the miner's method, its limits, and what it found.
 
 ## The miner
 
@@ -87,8 +99,7 @@ What keeps agents from these tools, as far as the records show:
   choice to habit, and habit is grep. This applies to `~/.claude/rules/030-proactive-tool-use.md` and to the
   matching paragraph of `~/.codex/AGENTS.md`.
 
-The records can't show whether Royder's answers would serve every lookup's need. The probes in step 4 of the plan
-test that.
+The records can't show whether Royder's answers would serve every lookup's need. The [probes](#probes) test that.
 
 ### 2. Whole files read
 
@@ -172,5 +183,7 @@ of later changes, and guard against regressions.
   `IThreadGate.cs` after it. ReSharper lists a type's parts in no useful order. Fixed in `1be07a6`: the tools show
   the part in the file named after the type (`MainDeclaration`).
 
-So the first fix makes the navigation tools present and named, and the probe agents still chose text search. Whether
-long sessions shift shows in `mine.py daily` over the coming days.
+So the first fix makes the navigation tools present and named, and the probe agents still chose text search. Long sessions
+barely shifted: from 18 December to 1 January `mine.py daily` counted 2,291 symbols looked up as text and 86 through Royder,
+4%, with 7 to 16% on the last three days. Royder's own records have about 3,200 calls of the navigation tools from 20
+December on, far more than the miner finds. Why isn't known: programs may call them too, or the miner misses sessions.

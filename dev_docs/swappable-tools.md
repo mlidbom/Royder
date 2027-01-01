@@ -167,7 +167,25 @@ on the peer's port. The answer when no tools build loads still needs a specifica
 ## Not done yet
 
 - **Whether every MCP client acts on `notifications/tools/list_changed`** is the client's business. The specifications
-  check that the server sends it.
+  check that the server sends it. A Codex session kept its list of 26 tools after an MCP reload, where a new one showed 28
+  (2026-11-22).
+
+## Alternatives, and what they would cost
+
+- **A Rider for the aigents beside each of the user's,** so that a change of the host needs no restart of his. He has five or
+  six Riders open: one more for each costs much processor time and memory, and has to be handled. The aigent would
+  no longer work in the window that he works in, and see what he sees.
+- **Runs of the specifications that don't restart the sandbox Rider** when only the tools changed. They would save about 20 of
+  67 s (2026-11-15). But they would be a second way to run them, and weaken the check that ReSharper keeps nothing of the
+  tools build that first ran each feature, which takes a fresh process.
+- **A Windows job object that ends the sandbox Riders of a killed run with it.** A run killed before its `Dispose` leaves them
+  open, holding gigabytes, until the next run's setup stops them. In the logs of 114 starts of the sandbox Rider and 88 of its
+  peer, from 21 to 28 November 2026, none was left so. It pays once that happens: `sandbox status` and `peer status` then
+  show a Rider while nobody holds the sandbox turn.
+- **A restart of Rider for every change,** in place of the minimal host and the swapping, once a restart is cheap, such as
+  if Cloyt restarts the user's Riders and puts their windows back by itself. To find out: measure the time from closing a
+  Rider until its solutions answer indexed again. Swapping would still save a restart for each change while developing
+  the tools.
 
 ## The rename that came with it
 

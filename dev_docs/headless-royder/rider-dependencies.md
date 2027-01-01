@@ -1,4 +1,4 @@
-<!-- By the Codex helper royder-codex-1, 2026-11-22: a static analysis of the source at 496f657 and the installed assemblies, with no headless run. Kept as it was written; what later runs disprove is noted in dev_docs/backlog.md. -->
+<!-- By the Codex helper royder-codex-1, 2026-11-22: a static analysis of the source at 496f657 and the installed assemblies, with no headless run. Kept as it was written; what later runs found is in experiments/HeadlessHost/README.md and experiments/HeadlessExtension/read-tool-results.md. -->
 
 # What headless Royder needs from Rider
 

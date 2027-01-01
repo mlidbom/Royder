@@ -18,6 +18,11 @@ sealed class ReceivedToolCall
    ///   The least time left of the deadline an edit is sent to Rider with: the tools answer one Rider hasn't begun within
    ///   half of a short time left, and the answer needs time to arrive.
    /// </summary>
+   /// <remarks>
+   ///   review: An edit sent with only some seconds left, as after a wait for a cold open, is often answered as still being
+   ///   applied, and its result comes only with the worktree's next answer (<see cref="LateEditOutcomes"/>). With about 30 s
+   ///   here, it wouldn't be sent, and the answer would say that the worktree is open now and to send the edit again.
+   /// </remarks>
    static readonly TimeSpan TheLeastTimeLeftToSendAnEdit = TimeSpan.FromMilliseconds(500);
 
    /// <summary>The client's <c>_meta</c> of the call, which Rider gets with it.</summary>

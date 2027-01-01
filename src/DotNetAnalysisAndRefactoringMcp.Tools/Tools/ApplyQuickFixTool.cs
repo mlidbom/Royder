@@ -278,6 +278,9 @@ public class ApplyQuickFixTool : IMcpAsyncTool, IMcpEditTool
          // The bulb action owns its write transactions. It can change other files than the one it was found in, and add
          // or remove files.
          var recording = FilesOfAFix.Record(_solution, lifetime);
+         //bug: In a desktop Rider, a fix that adds a file can block every edit after it. Rider's Git integration asks in a modal
+         //   dialog whether to add the file to Git, and until someone answers, Rider's frontend makes no file writable
+         //   (2026-12-10). The private Rider and the sandbox Rider run without that integration.
          chosen.BulbAction.Execute(_solution, textControl);
          var files = recording.End();
 

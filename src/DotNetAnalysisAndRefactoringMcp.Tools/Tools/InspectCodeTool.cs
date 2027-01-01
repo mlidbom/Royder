@@ -222,6 +222,11 @@ public sealed class InspectCodeTool : IMcpAsyncTool, IMcpExpandableTool
                            : inspected is {} count
                               ? $"stopped after {Seconds(took)}, having inspected {count} of {scope.Files.Count} files: narrow the scope for the rest."
                               : $"stopped after {Seconds(took)}, before every file was inspected: narrow the scope for the rest.").Append('\n');
+      //bug: Not all of those inspections are left out. In the private Rider, which runs no solution-wide analysis, this line stood
+      //   above UnusedMember.Global, "Method 'AppendFormatted' is never used", in Compze.Utilities'
+      //   BoolAssert.AssertInterpolatedStringHandler.cs (2026-12-11). The method is used, by interpolated strings, which
+      //   ReSharper's finder misses (HandlerCallsInInterpolatedStrings). Find out which .Global inspections ReSharper runs without
+      //   the analysis, and how, and correct this line and the tool's description.
       answer.Append(solutionWideAnalysis == null
                            ? "With solution-wide analysis: its inspections, such as UnusedMember.Global, are in."
                            : $"Solution-wide analysis {solutionWideAnalysis}, so its inspections, such as UnusedMember.Global, are left out.").Append('\n');

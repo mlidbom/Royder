@@ -1,4 +1,4 @@
-<!-- By the Codex helper royder-codex-1, 2026-11-22, its round 4: a design draft for headless-royder to decide on, and the memory measurements it rests on. The reader and the replay are in experiments/HeadlessMemoryAdmission; their captures and the full bucket table stayed in its Temp folder. Kept as it was written, except for those links. What headless-royder decides is in dev_docs/backlog.md. -->
+<!-- By the Codex helper royder-codex-1, 2026-11-22, its round 4: a design draft for headless-royder to decide on, and the memory measurements it rests on. The reader and the replay are in experiments/HeadlessMemoryAdmission; their captures and the full bucket table stayed in its Temp folder. Kept as it was written, except for those links. What was built, and why, is in dev_docs/headless-royder/standalone-primary.md. -->
 
 # Headless Royder round 4 — memory admission and a standalone primary
 

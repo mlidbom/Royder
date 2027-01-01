@@ -265,6 +265,9 @@ public class SearchSymbolTool : IMcpTool
          var key = library != null ? $"{library}:{PsiHelpers.GetQualifiedName(element)}" : $"{file}:{line}:{column}";
          if(!_seen.Add(key)) return;
 
+         //bug: A compiled type is listed without its namespace: "class StringBuilderExtensions - [assembly Tmds.DBus.Protocol.dll]".
+         //   The tools that take a symbolName need the namespace, so the caller guesses it with further calls. List a compiled
+         //   element by its fname.
          string containingType = null;
          if(element is IClrDeclaredElement clr)
             containingType = PsiHelpers.QualifyingTypeOf(clr)?.ShortName;

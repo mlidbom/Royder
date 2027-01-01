@@ -21,6 +21,6 @@ public class When_searching_for_a_qualified_type_name(TheSandboxWithTheFixtureSo
    readonly string _memberOfAQualifiedType = sandbox.McpServer.CallTool("search_symbol", new { query = "Shapes.IShape.Area" });
 
    [XF] public void it_finds_a_type_of_the_solution() => _sourceType.Must().Contain("class Circle");
-   [XF] public void and_a_compiled_one() => _compiledType.Must().Contain("class MemoryStream");
+   [XF] public void and_a_compiled_one() => _compiledType.Must().Contain("class System.IO.MemoryStream");
    [XF] public void and_a_member_of_a_qualified_type() => _memberOfAQualifiedType.Must().Contain("method IShape.Area");
 }

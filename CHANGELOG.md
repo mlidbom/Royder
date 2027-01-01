@@ -110,6 +110,10 @@ plugin is a fork of.
 
 ### Fixed
 
+- `search_symbol` lists a type or member compiled into a library by its whole qualified name, such as
+  `class System.IO.MemoryStream`, which the tools that take a `symbolName` find as it is, a constructor's too,
+  `System.IO.MemoryStream..ctor`. It left out the namespace.
+
 - A name that is a symbol's whole qualified name, such as `System.IDisposable` or `System.IDisposable.Dispose`, is that
   symbol, where others' names end with it, such as `ABI.System.IDisposable`: one in a library wins over one in source whose
   name only ends so, too. It was ambiguous, and no longer name told them apart.

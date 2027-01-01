@@ -9,7 +9,7 @@ namespace Royder;
 /// <summary>
 ///   A symbol as an agent writes it: <c>Type</c>, <c>Type.Member</c>, <c>Ns.Type.Member</c>, optionally with
 ///   generic arguments (<c>Wait&lt;M&gt;</c>, <c>List`1</c>), a parameter list (<c>Execute(int)</c>) or
-///   <c>global::</c>.
+///   <c>global::</c>. A constructor is <c>Type..ctor</c>, as <c>search_symbol</c> lists it.
 /// </summary>
 /// <remarks>
 ///   todo: Let a parameter list choose the overload it names. It is removed here, so <c>StringBuilder.Insert(int, string)</c>
@@ -18,6 +18,9 @@ namespace Royder;
 public sealed class SymbolName
 {
    static readonly Regex Decorations = new Regex(@"<[^<>]*>|`\d+|\([^()]*\)$", RegexOptions.Compiled);
+
+   /// <summary>A constructor's sname, which begins with a dot of its own.</summary>
+   static readonly Regex Constructor = new Regex(@"(?<=\.)\.c?ctor$", RegexOptions.Compiled);
 
    SymbolName(IReadOnlyList<string> parts, StringComparison comparison)
    {
@@ -59,7 +62,8 @@ public sealed class SymbolName
          bare = Decorations.Replace(bare, "");
       }
 
-      var parts = bare.Split('.').Select(x => x.Trim()).Where(x => x.Length > 0).ToArray();
+      var constructor = Constructor.Match(bare).Value;
+      var parts = bare.Substring(0, bare.Length - constructor.Length).Split('.').Append(constructor).Select(x => x.Trim()).Where(x => x.Length > 0).ToArray();
 
       return parts.Length == 0 ? null : new SymbolName(parts, StringComparison.Ordinal);
    }

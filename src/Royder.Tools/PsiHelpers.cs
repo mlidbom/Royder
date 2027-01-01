@@ -235,7 +235,7 @@ public static class PsiHelpers
       var exact = Exact(candidates);
       foreach(var libraries in new[] { LibrarySymbolScope.REFERENCED, LibrarySymbolScope.FULL })
       {
-         if(exact.Count > 0 || candidates.Count > 0 && !name.IsQualified) break;
+         if(IsSettled()) break;
          var compiled = FindCandidates(symbols, libraries, name, kind, scanAllTypes: false, skipped, out _);
          exact = Exact(compiled);
          if(candidates.Count == 0) candidates = compiled;
@@ -253,6 +253,9 @@ public static class PsiHelpers
          return SymbolResolveResult.Found(candidates[0].element, skipped);
 
       return SymbolResolveResult.Ambiguous([.. candidates.Select(x => Candidate(x.element, x.fqn))], skipped, truncated);
+
+      // An unqualified name is no symbol's whole fname, so a library can't have a better match for it.
+      bool IsSettled() => exact.Count > 0 || candidates.Count > 0 && !name.IsQualified;
 
       List<(IDeclaredElement element, string fqn)> Exact(List<(IDeclaredElement element, string fqn)> found) =>
          [.. found.Where(it => name.IsExactly(it.fqn) && it.element is IClrDeclaredElement element && NamespaceOf(element) is { IsRootNamespace: false })];

@@ -3,9 +3,12 @@ using System;
 using System.Globalization;
 using Newtonsoft.Json.Linq;
 
-namespace Royder.Tools;
+namespace Royder.Tools.InputSchemas;
 
-/// <summary>A type that <see cref="ToolInputSchema"/> gives an argument, by JSON schema's <paramref name="name"/> of it, such as <c>integer</c>.</summary>
+/// <summary>
+///   A type that <see cref="ToolInputSchema"/> gives an argument, by JSON schema's <paramref name="name"/> of it, such as
+///   <c>integer</c>.
+/// </summary>
 /// <remarks>
 ///   Some clients pass every value as a string, such as <c>"12"</c> for a number, so a string that says a number or a boolean
 ///   is taken as one.
@@ -23,7 +26,7 @@ sealed class ToolArgumentType(string? name)
       _name switch
       {
          "integer" => Integer(value) is {} integer ? new JValue(integer) : null,
-         "boolean" => value.Type == JTokenType.Boolean ? value : value.Type == JTokenType.String && bool.TryParse(value.ToString(), out var boolean) ? new JValue(boolean) : null,
+         "boolean" => Boolean(value) is {} boolean ? new JValue(boolean) : null,
          "array"   => value as JArray,
          "object"  => value as JObject,
          "string"  => value as JValue,
@@ -33,9 +36,19 @@ sealed class ToolArgumentType(string? name)
    static int? Integer(JToken value) =>
       value.Type switch
       {
-         JTokenType.Integer or JTokenType.Float => value.Value<double>() is var number && number >= int.MinValue && number <= int.MaxValue && Math.Floor(number).Equals(number) ? (int)number : null,
+         JTokenType.Integer or JTokenType.Float => Integer(value.Value<double>()),
          JTokenType.String                      => int.TryParse(value.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var integer) ? integer : null,
          _                                      => null
+      };
+
+   static int? Integer(double number) => number is >= int.MinValue and <= int.MaxValue && Math.Floor(number).Equals(number) ? (int)number : null;
+
+   static bool? Boolean(JToken value) =>
+      value.Type switch
+      {
+         JTokenType.Boolean => value.Value<bool>(),
+         JTokenType.String  => bool.TryParse(value.ToString(), out var boolean) ? boolean : null,
+         _                  => null
       };
 
    public override string ToString() =>

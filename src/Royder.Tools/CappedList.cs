@@ -4,7 +4,10 @@ using System.Linq;
 
 namespace Royder;
 
-/// <summary>A list in an answer, of files or the like, cut to its first <see cref="MaximumEntries"/>: the reader pays for every line, and hundreds tell it no more.</summary>
+/// <summary>
+///   A list in an answer, of files or the like, cut to its first <see cref="MaximumEntries"/>: the reader pays for every
+///   line, and hundreds tell it no more.
+/// </summary>
 static class CappedList
 {
    public const int MaximumEntries = 20;

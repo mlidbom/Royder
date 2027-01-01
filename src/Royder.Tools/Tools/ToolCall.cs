@@ -73,9 +73,7 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
    /// </remarks>
    async Task<string> AnswerAsync(JObject given, ToolCallRecord record)
    {
-      var (arguments, invalid) = ToolList.WithSolutionName(ToolDefinition.Of(_tool)).ParseInputSchema().Read(given);
-      if(invalid != null) throw new InvalidArgumentsException(invalid);
-
+      var arguments = AsTheToolReadsThem(given);
       using var request = Lifetime.Define(_solution.Lifetime, $"Royder.{_tool.Name}");
       var execution = new McpToolExecution(request.Lifetime, _locks, _solution.Solution, _faults, _deadline, record);
       var task = RunAsync(arguments, execution, record);
@@ -130,6 +128,13 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
                             CancellationToken.None,
                             TaskContinuationOptions.OnlyOnFaulted,
                             TaskScheduler.Default);
+
+   /// <exception cref="InvalidArgumentsException">One of the <paramref name="given"/> arguments is none of the tool's, or of another type than it takes.</exception>
+   JObject AsTheToolReadsThem(JObject given)
+   {
+      var (arguments, invalid) = ToolList.WithSolutionName(ToolDefinition.Of(_tool)).ParseInputSchema().Read(given);
+      return invalid == null ? arguments : throw new InvalidArgumentsException(invalid);
+   }
 
    static string Seconds(TimeSpan time) => $"{time.TotalSeconds.ToString("0", CultureInfo.InvariantCulture)} s";
 

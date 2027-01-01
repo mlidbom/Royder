@@ -2,7 +2,7 @@ using System.Net.Sockets;
 using Royder;
 using Newtonsoft.Json.Linq;
 using Royder.Primary.Worktrees;
-using Royder.Tools;
+using Royder.Tools.InputSchemas;
 using Compze.Threading.Tasks;
 
 namespace Royder.Primary.Transport;
@@ -61,12 +61,25 @@ sealed class PrimaryToolCatalog(ToolCatalog pinned, OrdinaryRiders ordinary, Man
    public async Task<string?> GetValidationError(string tool, JObject arguments, CancellationToken cancel) =>
       GetValidationError(tool, await ListedDefinition(tool, cancel).caf(), arguments);
 
-   /// <summary>Why a call of <paramref name="tool"/> is refused for its <paramref name="arguments"/>, if it is one that the primary answers itself. The Riders check those of their own.</summary>
+   /// <summary>
+   ///   Why a call of <paramref name="tool"/> is refused for its <paramref name="arguments"/>, if it is one that the primary
+   ///   answers itself. The Riders check those of their own.
+   /// </summary>
    public string? GetValidationErrorOfOwnTool(string tool, JObject arguments) =>
-      GetValidationError(tool, tool switch { Warm => WarmTool, Close => CloseTool, ListSolutions => pinned.Definition(ListSolutions), _ => null }, arguments);
+      GetValidationError(tool, OwnDefinition(tool), arguments);
 
    static string? GetValidationError(string tool, JObject? definition, JObject arguments) =>
       new ToolInputSchema(tool, definition?["inputSchema"] as JObject).GetValidationError(arguments);
+
+   /// <summary>The definition of <paramref name="tool"/>, if it is one that the primary answers itself.</summary>
+   JObject? OwnDefinition(string tool) =>
+      tool switch
+      {
+         Warm          => WarmTool,
+         Close         => CloseTool,
+         ListSolutions => pinned.Definition(ListSolutions),
+         _             => null
+      };
 
    async Task<JObject?> ListedDefinition(string tool, CancellationToken cancel) =>
       (await Listed(cancel).caf()).OfType<JObject>().FirstOrDefault(it => (string?)it["name"] == tool);

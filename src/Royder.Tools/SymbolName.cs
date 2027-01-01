@@ -62,10 +62,16 @@ public sealed class SymbolName
          bare = Decorations.Replace(bare, "");
       }
 
-      var constructor = Constructor.Match(bare).Value;
-      var parts = bare.Substring(0, bare.Length - constructor.Length).Split('.').Append(constructor).Select(x => x.Trim()).Where(x => x.Length > 0).ToArray();
-
+      var parts = PartsOf(bare);
       return parts.Length == 0 ? null : new SymbolName(parts, StringComparison.Ordinal);
+   }
+
+   /// <summary>The <see cref="Parts"/> of <paramref name="bare"/>, a name without generic arguments or parameters: a <see cref="Constructor"/>'s sname is one of them, with its dot.</summary>
+   static string[] PartsOf(string bare)
+   {
+      var constructor = Constructor.Match(bare).Value;
+      var rest = bare.Substring(0, bare.Length - constructor.Length);
+      return rest.Split('.').Append(constructor).Select(it => it.Trim()).Where(it => it.Length > 0).ToArray();
    }
 
    public bool IsShort(string? name) =>

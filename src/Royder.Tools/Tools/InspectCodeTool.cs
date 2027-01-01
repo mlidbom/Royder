@@ -95,7 +95,8 @@ public sealed class InspectCodeTool : IMcpAsyncTool, IMcpExpandableTool
    internal static string CannotInspect(JObject arguments, string reason)
    {
       var paths = FileArguments.Of(arguments);
-      return $"WARNING: Nothing was inspected: {reason} Call again{(paths.Count == 0 ? "" : $", or check a file with get_diagnostics. Not inspected: {CappedList.Inline(paths)}")}.";
+      var orCheckThem = paths.Count == 0 ? "" : $", or check a file with get_diagnostics. Not inspected: {CappedList.Inline(paths)}";
+      return $"WARNING: Nothing was inspected: {reason} Call again{orCheckThem}.";
    }
 
    public async Task<object> ExecuteAsync(JObject arguments, McpToolExecution execution)
@@ -319,13 +320,16 @@ public sealed class InspectCodeTool : IMcpAsyncTool, IMcpExpandableTool
          var full = Path.GetFullPath(root.Absolute(SolutionRoot.Trimmed(path)) ?? path);
          var matches = all.Where(it => string.Equals(it.Project.ProjectFileLocation.FullPath, full, StringComparison.OrdinalIgnoreCase)
                                     || IsInOrIs(it.Source!.GetLocation().FullPath, full))
-                          .Where(it => !it.Source!.Properties.IsNonUserFile || string.Equals(it.Source.GetLocation().FullPath, full, StringComparison.OrdinalIgnoreCase))
+                          .Where(it => IsTheUsersOrAt(full, it.Source!))
                           .ToList();
          if(matches.Count == 0) notFound.Add(path);
          foreach(var match in matches) files[match.Source!.GetLocation().FullPath] = match.Source!;
       }
 
       return new Scope([.. files.Values], notFound);
+
+      static bool IsTheUsersOrAt(string path, IPsiSourceFile file) =>
+         !file.Properties.IsNonUserFile || string.Equals(file.GetLocation().FullPath, path, StringComparison.OrdinalIgnoreCase);
    }
 
    static bool IsInOrIs(string path, string folderOrFile) =>

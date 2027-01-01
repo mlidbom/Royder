@@ -9,7 +9,7 @@ namespace Royder.Tools;
 ///   Every tool reads its position here. Until 2027-01-01 each read its own, and a null <c>line</c> or <c>column</c> was
 ///   answered with "ReSharper failed on find_usages: InvalidCastException: Null object cannot be converted to a value type".
 /// </remarks>
-public sealed class LineAndColumn
+sealed class LineAndColumn
 {
    LineAndColumn(int line, int column)
    {

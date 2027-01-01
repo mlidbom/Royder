@@ -89,6 +89,15 @@ public class GetDiagnosticsTool : IMcpAsyncTool
       if(files.Count > 1 && arguments["position"] != null)
          return new { error = "'position' is in one file: pass that file alone, as filePath." };
 
+      var sections = await SectionsWithinTheDeadline(files, execution).ConfigureAwait(false);
+      if(sections.Count < files.Count)
+         sections.Add(NotChecked(files.Skip(sections.Count).ToList()));
+      return string.Join("\n\n", sections);
+   }
+
+   /// <summary>The sections of the first of the <paramref name="files"/>: of as many as the caller's deadline leaves time for.</summary>
+   async Task<List<string>> SectionsWithinTheDeadline(IReadOnlyList<ToolBatchItem> files, McpToolExecution execution)
+   {
       var sections = new List<string>();
       foreach(var file in files)
       {
@@ -100,12 +109,13 @@ public class GetDiagnosticsTool : IMcpAsyncTool
          sections.Add(await checking.ConfigureAwait(false));
       }
 
-      if(sections.Count < files.Count)
-         sections.Add($"Not checked, to answer before the caller gives up: {files[sections.Count].Arguments["filePath"]}"
-                    + (files.Count - sections.Count > 1 ? $" and the {files.Count - sections.Count - 1} after it" : "")
-                    + ". Call get_diagnostics again with the rest.");
-      return string.Join("\n\n", sections);
+      return sections;
    }
+
+   static string NotChecked(IReadOnlyList<ToolBatchItem> files) =>
+      $"Not checked, to answer before the caller gives up: {files[0].Arguments["filePath"]}"
+    + (files.Count > 1 ? $" and the {files.Count - 1} after it" : "")
+    + ". Call get_diagnostics again with the rest.";
 
    object DiagnosticsOf(JObject arguments)
    {

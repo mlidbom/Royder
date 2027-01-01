@@ -39,6 +39,8 @@ public class McpServerComponent : IDisposable
       _solution = solution;
       _swappableTools = swappableTools;
       _shellComponent = shellComponent;
+      //refactor: With the next change of the host, leave out the ?. and the ??. ReSharper annotates ISolution.SolutionFilePath and
+      //   VirtualFileSystemPath.FullPath as never null.
       FilePath = solution.SolutionFilePath?.FullPath ?? "";
 
       // A solution without a file can't be named by any call, and registered, it made "Multiple solutions are open" of

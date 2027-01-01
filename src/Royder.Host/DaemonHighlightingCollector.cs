@@ -82,6 +82,9 @@ public static class DaemonHighlightingCollector
    /// <param name="info">The highlighting to test for available quick-fixes.</param>
    public static bool HasQuickFix(ISolution solution, HighlightingInfo info)
    {
+      //refactor: With the next change of the host, move this method to the tools, where GetDiagnosticsTool is its only caller, and
+      //   leave out its checks for null: ReSharper annotates HighlightingInfo.Highlighting, the result of
+      //   QuickFixTable.EnumerateAvailableQuickFixes and QuickFixInstance.QuickFix as never null.
       if(info?.Highlighting == null)
          return false;
 

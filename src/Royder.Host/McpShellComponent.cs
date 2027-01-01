@@ -209,7 +209,7 @@ public class McpShellComponent : IDisposable
          stream.Write(body, 0, body.Length);
 
       using(var response = (HttpWebResponse)request.GetResponse())
-      using(var reader = new StreamReader(response.GetResponseStream(), Encoding.UTF8))
+      using(var reader = new StreamReader(response.GetResponseStream()!, Encoding.UTF8))
          reader.ReadToEnd();
    }
 

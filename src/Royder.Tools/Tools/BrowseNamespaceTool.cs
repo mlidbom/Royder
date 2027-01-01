@@ -169,8 +169,9 @@ public class BrowseNamespaceTool : IMcpTool
          var sf = decl.GetSourceFile();
          if(sf != null)
          {
-            var fileName = Path.GetFileName(sf.GetLocation().FullPath);
-            if(IsGeneratedFile(fileName))
+            var writtenByAGenerator = GeneratedFile.Of(sf);
+            var fileName = writtenByAGenerator?.Name ?? Path.GetFileName(sf.GetLocation().FullPath);
+            if(writtenByAGenerator == null && IsGeneratedFile(fileName))
                sb.Append(" [generated]");
 
             sb.Append(" — ").Append(fileName);

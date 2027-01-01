@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using JetBrains.ReSharper.Psi;
@@ -49,5 +50,5 @@ sealed class ImplementationListing
    string HowMany => Count == 1 ? "1 implementation" : $"{Count} implementations";
 
    /// <summary>Those that name what was asked about directly first, then by name.</summary>
-   IEnumerable<Implementation> InOrder => _implementations.OrderBy(it => it.IsDirect ? 0 : 1).ThenBy(it => it.Name);
+   IEnumerable<Implementation> InOrder => _implementations.OrderBy(it => it.IsDirect ? 0 : 1).ThenBy(it => it.Name, StringComparer.Ordinal);
 }

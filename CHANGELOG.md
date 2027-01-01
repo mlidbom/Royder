@@ -47,6 +47,11 @@ plugin is a fork of.
 
 ### Changed
 
+- Lists in the answers are in the same order on every machine: the names of types, members, namespaces and inspections by
+  their characters, upper case before lower case, and projects and paths regardless of case. Their order followed the
+  language that Windows was set to. This applies to `browse_namespace`, `find_implementations`, `flow`, `fix_usings`,
+  `get_solution_structure`, `apply_suggestions` and `apply_quick_fix`.
+
 - When `inspect_code` runs out of time, it says how many files it didn't inspect, and to call again: each call gets further,
   as ReSharper is quick with the files it has inspected. It names them only when they are 20 at most. It listed them all, as
   files whose results may be stale: 31,000 characters for a solution of 600 files. It inspects and counts only files that

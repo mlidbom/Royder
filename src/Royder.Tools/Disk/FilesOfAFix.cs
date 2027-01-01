@@ -45,7 +45,7 @@ sealed class FilesOfAFix
    {
       _projectFiles.End();
       var addedOrRemoved = new HashSet<string>(Added.Concat(Removed), StringComparer.OrdinalIgnoreCase);
-      Changed = _documents.End().Keys.Select(it => it.Moniker).Where(it => !addedOrRemoved.Contains(it)).OrderBy(it => it).ToList();
+      Changed = _documents.End().Keys.Select(it => it.Moniker).Where(it => !addedOrRemoved.Contains(it)).OrderBy(it => it, StringComparer.OrdinalIgnoreCase).ToList();
       return this;
    }
 }

@@ -69,7 +69,7 @@ public class GetSolutionStructureTool : IMcpTool
          }
 
          if(projectRefs.Count > 0)
-            sb.Append("  references: ").Append(string.Join(", ", projectRefs.OrderBy(r => r))).Append('\n');
+            sb.Append("  references: ").Append(string.Join(", ", projectRefs.OrderBy(r => r, StringComparer.OrdinalIgnoreCase))).Append('\n');
 
          // File count
          var fileCount = project.GetAllProjectFiles().Count();
@@ -78,7 +78,7 @@ public class GetSolutionStructureTool : IMcpTool
          // File list (optional)
          if(includeFiles)
          {
-            foreach(var file in project.GetAllProjectFiles().OrderBy(f => f.Location.FullPath))
+            foreach(var file in project.GetAllProjectFiles().OrderBy(f => f.Location.FullPath, StringComparer.OrdinalIgnoreCase))
             {
                sb.Append("    ").Append(root.Relative(file.Location.FullPath)).Append('\n');
             }

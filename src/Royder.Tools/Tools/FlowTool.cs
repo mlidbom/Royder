@@ -137,7 +137,7 @@ public class FlowTool : IMcpTool
 
       // Constructors first, then regular methods alphabetically
       var ctors = methods.Where(m => m.ShortName == ".ctor").ToList();
-      var regular = methods.Where(m => m.ShortName != ".ctor").OrderBy(m => m.ShortName).ToList();
+      var regular = methods.Where(m => m.ShortName != ".ctor").OrderBy(m => m.ShortName, StringComparer.Ordinal).ToList();
 
       foreach(var ctor in ctors)
       {

@@ -273,7 +273,7 @@ public class ApplySuggestionsTool : IMcpAsyncTool, IMcpEditTool
       if(ids.Count > 0)
       {
          sb.Append('\n').Append("applicable inspection ids in this file:").Append('\n');
-         foreach(var id in ids.OrderBy(x => x))
+         foreach(var id in ids.OrderBy(x => x, StringComparer.Ordinal))
             sb.Append("  ").Append(id).Append('\n');
       } else
       {
@@ -454,7 +454,7 @@ public class ApplySuggestionsTool : IMcpAsyncTool, IMcpEditTool
       {
          sb.Append('\n');
          sb.Append("skipped (not headlessly applicable — try apply_quick_fix at a position):").Append('\n');
-         foreach(var id in skipped.OrderBy(x => x))
+         foreach(var id in skipped.OrderBy(x => x, StringComparer.Ordinal))
             sb.Append("  ").Append(id).Append('\n');
       }
 

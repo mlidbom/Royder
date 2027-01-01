@@ -59,6 +59,7 @@ Edit tools (`fix_usings`, `format_file`, `rename_symbol`, `generate_members`, `a
 
 ### Failures
 
+- A call with an argument that its tool doesn't have is refused, as an error that names the argument and what the tool takes.
 - A type or member ReSharper cannot read is skipped, and the result ends with `skipped N elements ReSharper failed to read (...)`.
 - In a batch, a failing item reports one error line under its header; the other items still answer.
 - A crash is reported as one line (`ReSharper failed on <tool>: <ExceptionType>: <message>`). The stack trace goes to the Rider log.
@@ -67,7 +68,7 @@ Edit tools (`fix_usings`, `format_file`, `rename_symbol`, `generate_members`, `a
 
 Most tools support batch mode — processing multiple inputs in a single call. This reduces round-trips when querying several symbols or files at once:
 
-- **Symbol-based tools** (`find_usages`, `get_symbol_info`, `find_implementations`, `go_to_definition`) accept a `symbols` array of `{symbolName, kind, filePath, line, column}` objects.
+- **Symbol-based tools** (`find_usages`, `get_symbol_info`, `find_implementations`, `go_to_definition`, `get_symbol_source`, `flow`) accept a `symbols` array of `{symbolName, kind, filePath, line, column}` objects.
 - **File-based tools** (`get_file_errors`, `list_symbols_in_file`, `fix_usings`, `format_file`) accept a `filePaths` array of strings.
 - **`search_symbol`** accepts a `queries` array of strings.
 - **`browse_namespace`** accepts a `namespaceNames` array of strings.

@@ -18,16 +18,7 @@ sealed class LocalSolution(IMcpServer server, IMcpSolution solution) : OpenSolut
    readonly IMcpSolution _solution = solution;
 
    public override IReadOnlyList<ToolDefinition> Tools =>
-      McpTools.Of(_solution.Solution)
-              .Select(tool => new ToolDefinition
-                              {
-                                 Name = tool.Name,
-                                 Description = tool.Description,
-                                 Annotations = tool.Annotations,
-                                 InputSchema = JsonOf.Value(tool.InputSchema),
-                                 Meta = ToolDefinition.MetaOf(tool)
-                              })
-              .ToList();
+      McpTools.Of(_solution.Solution).Select(ToolDefinition.Of).ToList();
 
    public override JsonRpcResponse Call(JsonRpcRequest request, string tool, JObject arguments)
    {
@@ -35,11 +26,13 @@ sealed class LocalSolution(IMcpServer server, IMcpSolution solution) : OpenSolut
       if(called == null)
          return request.ToolError($"Unknown tool: {tool}");
 
-      //todo: Refuse an argument that the tool's input schema doesn't have, by its name, with what the tool takes. It is ignored
-      //   now, so a caller doesn't learn that a misspelled argument, or one of another tool, had no effect.
       try
       {
          return request.ToolAnswer(new ToolCall(_solution, called, CallersDeadline.Of(request.Params), FaultsForSpecifications.Of(request.Params)).Answer(arguments));
+      }
+      catch(InvalidArgumentsException invalid)
+      {
+         return request.ToolError(invalid.Message);
       }
       catch(UnfinishedEdit unfinished)
       {

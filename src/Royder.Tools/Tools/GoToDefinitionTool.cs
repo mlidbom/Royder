@@ -43,23 +43,7 @@ public class GoToDefinitionTool : IMcpAlwaysLoadedTool
                                                    line = new { type = "integer", description = "1-based line number of the symbol usage" },
                                                    column = new { type = "integer", description = "1-based column number of the symbol usage" },
                                                    format = JsonFormat.Argument,
-                                                   symbols = new
-                                                             {
-                                                                type = "array",
-                                                                description = "Array of symbols to navigate to in batch. Each item is an object with symbolName/kind or filePath/line/column. Results are concatenated with separators.",
-                                                                items = new
-                                                                        {
-                                                                           type = "object",
-                                                                           properties = new
-                                                                                        {
-                                                                                           symbolName = new { type = "string", description = "Symbol name" },
-                                                                                           kind = new { type = "string", description = "Symbol kind filter" },
-                                                                                           filePath = new { type = "string", description = "File path" },
-                                                                                           line = new { type = "integer", description = "1-based line" },
-                                                                                           column = new { type = "integer", description = "1-based column" }
-                                                                                        }
-                                                                        }
-                                                             }
+                                                   symbols = SymbolsArgument.GetSchema("to navigate to")
                                                 },
                                    required = Array.Empty<string>()
                                 };
@@ -72,7 +56,7 @@ public class GoToDefinitionTool : IMcpAlwaysLoadedTool
    /// <summary>The JSON form: every declaration the name or position stands for.</summary>
    object DeclarationsOf(JObject arguments)
    {
-      if(arguments["symbols"] != null)
+      if(ToolBatch.Of(arguments, "symbols", item: "symbolName") != null)
          return new { error = "format 'json' takes one symbol: a symbolName, or a filePath with line and column" };
 
       var symbolName = arguments["symbolName"]?.ToString();

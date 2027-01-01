@@ -5,12 +5,15 @@ namespace Royder.Primary.Specifications.Harness;
 /// <summary>A tool as a Rider or the pinned catalog lists it in answer to <c>tools/list</c>, made up by a specification.</summary>
 static class ATool
 {
-   /// <summary>A tool that takes a solution selector, <c>solutionName</c>, as each of Royder's solution tools does.</summary>
+   /// <summary>A tool that takes a position in a file and a solution selector, <c>solutionName</c>, as most of Royder's solution tools do.</summary>
    public static JObject WithASolutionSelector(string name, string description) => new()
    {
       ["name"] = name, ["description"] = description,
       ["inputSchema"] = new JObject { ["type"] = "object", ["properties"] = new JObject
-         { ["solutionName"] = new JObject { ["type"] = "string", ["description"] = "The Rider's own description of its selector." } } }
+         {
+            ["filePath"] = new JObject { ["type"] = "string" }, ["line"] = new JObject { ["type"] = "integer" }, ["column"] = new JObject { ["type"] = "integer" },
+            ["solutionName"] = new JObject { ["type"] = "string", ["description"] = "The Rider's own description of its selector." }
+         } }
    };
 
    /// <summary>

@@ -66,15 +66,20 @@ sealed class McpRequest(IMcpServer server, JsonRpcRequest request)
    {
       var tool = _request.Params?["name"]?.ToString();
       var arguments = _request.Params?["arguments"] as JObject ?? new JObject();
-      if(tool == "list_solutions")
-         return _request.ToolAnswer(JsonOf.Indented(_solutions.Listed()));
+      if(tool == ToolList.ListSolutions.Name)
+         return ToolList.ListSolutions.GetValidationError(arguments) is {} invalid
+                   ? _request.ToolError(invalid)
+                   : _request.ToolAnswer(JsonOf.Indented(_solutions.Listed()));
 
       // The solution's tools don't know the parameter: it is the server's, for routing.
       var solutionName = arguments["solutionName"]?.ToString();
       arguments.Remove("solutionName");
 
       var (chosen, refusal) = _solutions.Choose(solutionName, arguments);
-      return chosen?.Call(_request, tool, arguments) ?? _request.ToolError(refusal);
+      if(chosen != null) return chosen.Call(_request, tool, arguments);
+
+      // A misspelled filePath picks no solution, and the refusal alone would only ask for one.
+      return _request.ToolError(ToolList.Find(_solutions, tool)?.GetValidationError(arguments) is {} unknown ? $"{unknown}\n{refusal}" : refusal);
    }
 
    /// <summary>

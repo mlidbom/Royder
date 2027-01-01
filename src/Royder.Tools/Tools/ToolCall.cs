@@ -13,6 +13,7 @@ using JetBrains.Util.Logging;
 using Newtonsoft.Json.Linq;
 using Royder.Disk;
 using Royder.FileErrors;
+using Royder.Protocol;
 using Royder.Serving;
 using Royder.ToolCallRecords;
 using Royder.Tools.Json;
@@ -51,6 +52,7 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
    readonly FaultsForSpecifications _faults = faults;
 
    /// <summary>The tool's answer to <paramref name="arguments"/>, as text. The call's <see cref="ToolCallRecord"/> is appended before it returns.</summary>
+   /// <exception cref="InvalidArgumentsException">A call with an argument that the tool doesn't have.</exception>
    /// <exception cref="UnfinishedEdit">An edit's call that ended before its edit did.</exception>
    public string Answer(JObject arguments)
    {
@@ -71,6 +73,8 @@ sealed class ToolCall(IMcpSolution solution, IMcpTool tool, CallersDeadline dead
    /// </remarks>
    async Task<string> AnswerAsync(JObject arguments, ToolCallRecord record)
    {
+      if(ToolList.WithSolutionName(ToolDefinition.Of(_tool)).GetValidationError(arguments) is {} invalid) throw new InvalidArgumentsException(invalid);
+
       using var request = Lifetime.Define(_solution.Lifetime, $"Royder.{_tool.Name}");
       var execution = new McpToolExecution(request.Lifetime, _locks, _solution.Solution, _faults, _deadline, record);
       var task = RunAsync(arguments, execution, record);

@@ -53,23 +53,7 @@ public class FindUsagesTool : IMcpAlwaysLoadedTool
                                                    mode = new { type = "string", description = "'lines' (default): rg-shaped 'path' then '  line: code' rows. 'files': file paths with usage counts. 'grouped': grouped by project, then file name." },
                                                    pathPrefix = new { type = "string", description = "Only usages in files under this path, relative to the solution root (e.g. 'Shared/Battle') or absolute." },
                                                    excludeTests = new { type = "boolean", description = "Skip usages in test code: projects or folders named Test/Tests/*.Tests. Default: false." },
-                                                   symbols = new
-                                                             {
-                                                                type = "array",
-                                                                description = "Array of symbols to find usages for in batch. Each item is an object with symbolName/kind or filePath/line/column. Results are concatenated with separators.",
-                                                                items = new
-                                                                        {
-                                                                           type = "object",
-                                                                           properties = new
-                                                                                        {
-                                                                                           symbolName = new { type = "string", description = "Symbol name" },
-                                                                                           kind = new { type = "string", description = "Symbol kind filter" },
-                                                                                           filePath = new { type = "string", description = "File path" },
-                                                                                           line = new { type = "integer", description = "1-based line" },
-                                                                                           column = new { type = "integer", description = "1-based column" }
-                                                                                        }
-                                                                        }
-                                                             }
+                                                   symbols = SymbolsArgument.GetSchema("to find usages for")
                                                 },
                                    required = Array.Empty<string>()
                                 };

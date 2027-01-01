@@ -11,6 +11,8 @@ plugin is a fork of.
 
 ### Added
 
+- `get_symbol_source` takes several symbols in one call, as `symbols`, as the other tools that take a symbol do.
+
 - Edits warn about new syntax, resolve and access errors and new unresolved or ambiguous
   C# crefs that Rider finds in the changed files.
   The check lists up to ten locations, warns when it runs out of time, and runs for each
@@ -41,6 +43,10 @@ plugin is a fork of.
 - `rename_symbol` lists the crefs it left with the old name, by file and line: those Rider doesn't resolve, such as one naming an interface nested in an interface through a sibling of the type it documents, which the compiler resolves, and those that resolve only to a source generator's code, such as a type named in a JSON source-generation context's doc comment, which names the property the generator writes for it and renames after the rename. The build found them before
 
 ### Changed
+
+- A call with an argument that its tool doesn't have is refused, as an error that names the argument and what the tool
+  takes, in an item of `symbols` or `renames` too, by the standalone primary's own tools as well. A call that names no
+  open solution is refused for both. Until now the argument was ignored without a word.
 
 - The plugin's name is Royder. It was .NET Analysis&Refactoring MCP. Its id is the same, so Rider updates it as before.
   The environment variable for its port is `ROYDER_PORT`. The old one, `DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT`, still
@@ -103,6 +109,9 @@ plugin is a fork of.
   and that `get_diagnostics`, or `inspect_code` with `changedSince`, reports those. It called itself a compile check.
 
 ### Fixed
+
+- `format_file`, `fix_usings`, `generate_members` and `apply_quick_fix` refuse `dryRun`, which they don't have. Called with
+  `dryRun: true`, they made the edit, and Rider wrote it to disk up to 4 seconds after the answer.
 
 - When a checkout's solution file is renamed or deleted while a Rider has it open, the standalone primary says so, and what
   to do to reach the checkout's other solution. It said to pass the solution whose file was gone.

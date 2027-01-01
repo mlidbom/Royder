@@ -250,7 +250,7 @@ public sealed class DiskSync
             nextRescan = DateTime.UtcNow + RescanAgainAfter;
          }
 
-         await Task.Delay(ReloadPoll).ConfigureAwait(false);
+         await Task.Delay(ReloadPoll, lifetime).ConfigureAwait(false);
       }
    }
 

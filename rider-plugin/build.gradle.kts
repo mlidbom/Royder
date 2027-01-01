@@ -130,8 +130,8 @@ tasks.register<Sync>("developmentJar") {
 
 // ---- The .NET part ------------------------------------------------------------------------------------------------
 
-val host = "DotNetAnalysisAndRefactoringMcp"
-val tools = "DotNetAnalysisAndRefactoringMcp.Tools"
+val host = "Royder.Host"
+val tools = "Royder.Tools"
 val hostOutput: File = repositoryRoot.resolve("src/$host/bin/Release/net472")
 val toolsOutput: File = repositoryRoot.resolve("src/$tools/bin/Release/net472")
 val toolsBuildFolder = layout.buildDirectory.dir("tools-build")

@@ -13,17 +13,18 @@ $parent = [IO.Directory]::CreateDirectory((Join-Path $env:TEMP 'Royder/packaging
 $stagingName = [guid]::NewGuid().ToString('N')
 $stage = [IO.Directory]::CreateDirectory((Join-Path $parent $stagingName)).FullName
 try {
-   $name = 'DotNetAnalysisAndRefactoringMcp'
+   # The plugin's folder in a Rider, which has another name than the host's assembly in it.
+   $pluginFolderName = 'DotNetAnalysisAndRefactoringMcp'
    $product = Get-Content -Raw -LiteralPath (Join-Path $RiderHome product-info.json) | ConvertFrom-Json
-   $installed = Join-Path $env:APPDATA "JetBrains/$($product.dataDirectoryName)/plugins/$name"
-   $plugin = [IO.Directory]::CreateDirectory((Join-Path $stage "input/$name")).FullName
+   $installed = Join-Path $env:APPDATA "JetBrains/$($product.dataDirectoryName)/plugins/$pluginFolderName"
+   $plugin = [IO.Directory]::CreateDirectory((Join-Path $stage "input/$pluginFolderName")).FullName
    $backend = [IO.Directory]::CreateDirectory((Join-Path $plugin dotnet)).FullName
    Copy-Item -LiteralPath (Join-Path $installed lib) -Destination (Join-Path $plugin lib) -Recurse
    # At most 8 MSBuild nodes, as the builds hook gives agents' own builds: 32, MSBuild's default here, built slower.
-   & dotnet build "$root/src/$name.Tools/$name.Tools.csproj" -c Release -maxCpuCount:8 --nologo -v:q
+   & dotnet build "$root/src/Royder.Tools/Royder.Tools.csproj" -c Release -maxCpuCount:8 --nologo -v:q
    if($LASTEXITCODE) { throw 'Building the Royder tools failed.' }
-   $hostAssembly = "$root/src/$name/bin/Release/net472/$name.dll"
-   $toolsAssembly = "$root/src/$name.Tools/bin/Release/net472/$name.Tools.dll"
+   $hostAssembly = "$root/src/Royder.Host/bin/Release/net472/Royder.Host.dll"
+   $toolsAssembly = "$root/src/Royder.Tools/bin/Release/net472/Royder.Tools.dll"
    Copy-Item -LiteralPath $hostAssembly -Destination $backend
    $tools = [IO.Directory]::CreateDirectory((Join-Path $stage 'input/tools')).FullName
    Copy-Item -LiteralPath $toolsAssembly,([IO.Path]::ChangeExtension($toolsAssembly,'pdb')) -Destination $tools

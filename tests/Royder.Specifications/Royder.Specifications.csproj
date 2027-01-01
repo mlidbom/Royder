@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="xunit.v3.mtp-off" Version="4.0.3" />
+    <PackageReference Include="Compze.Must" Version="0.23.1" />
+    <PackageReference Include="Compze.SystemBX" Version="0.8.0-beta" />
+    <PackageReference Include="Compze.xUnitBDD" Version="0.19.2-beta" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\Royder.DevelopmentEnvironment\Royder.DevelopmentEnvironment.csproj" />
+    <!-- For its DLL in the output folder, which every copy of the fixture solution gets as its source generator. -->
+    <ProjectReference Include="..\Royder.FixtureSourceGenerator\Royder.FixtureSourceGenerator.csproj" />
+    <!-- For their DLLs too, which every copy of the fixture solution gets as its Roslyn analyzer and its quick-fixes. -->
+    <ProjectReference Include="..\Royder.FixtureAnalyzer\Royder.FixtureAnalyzer.csproj" />
+    <ProjectReference Include="..\Royder.FixtureAnalyzer.CodeFixes\Royder.FixtureAnalyzer.CodeFixes.csproj" />
+    <!-- A compiled C# 14 extension block. Only its DLL is referenced in the fixture solution. -->
+    <ProjectReference Include="..\Royder.FixtureSolution\Glazes\Glazes.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -5,7 +5,7 @@ Renames a type that only its own file uses, and back, round after round, and cou
 Rider's copy differs from disk. The remarks of UnsavedDocuments.UnsavedAfter say how Rider's copy goes back to the older
 text, and what Royder does about it. Run it against the sandbox Rider with the fixture solution open:
 
-    dotnet run --project tools/DotNetAnalysisAndRefactoringMcp.DevelopmentTools -- sandbox start <fixture .sln>
+    dotnet run --project tools/Royder.DevelopmentTools -- sandbox start <fixture .sln>
     python tests/live_edit_race.py --solution <fixture .sln>
 
 The renames restore the file each round, so the fixture is as it was after a run with no race. After one, the next

@@ -1,12 +1,12 @@
-# .NET Analysis&Refactoring MCP
-
-A fork of Joshua Light's [MCP Server for Code Intelligence](https://github.com/joshua-light/resharper-mcp), renamed so that it can be developed and released on its own and installed beside the original.
+# Royder
 
 Royder exposes ReSharper navigation, inspections and refactorings to AI assistants over MCP. With the standalone
 primary installed on Windows, call a tool directly with an absolute `filePath` or a full `.sln` or `.slnx` path
 as `solutionName`. It opens the trusted checkout on demand, even with desktop Rider closed.
 
 Supports C#, F#, VB, and any language with a ReSharper PSI implementation.
+
+A fork of Joshua Light's [MCP Server for Code Intelligence](https://github.com/joshua-light/resharper-mcp), with a name of its own so that it can be developed and released on its own and installed beside the original.
 
 ## Tools
 
@@ -104,7 +104,7 @@ Requires Rider 2026.3 or later. Rider 2025.3 to 2026.2 get version 0.13.0 from t
 
 ### From JetBrains Marketplace
 
-Install the plugin from Rider: **Settings → Plugins → Marketplace** → search for ".NET Analysis&Refactoring MCP".
+Install the plugin from Rider: **Settings → Plugins → Marketplace** → search for "Royder".
 
 ### From a release
 
@@ -129,7 +129,7 @@ Add to your MCP client config (e.g. Claude Code `settings.json`):
 
 With only the Rider plugin installed, the server starts when you open a solution in Rider.
 
-Set `DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT` environment variable to override the default port.
+Set the environment variable `ROYDER_PORT` to override the default port.
 
 File arguments pick a solution in their own Git work tree, even when only one solution is open. Files in a nested work tree need a solution there. A relative path shared by several open solutions needs an absolute path or `solutionName`. You can also select a solution explicitly for a linked file outside its work tree.
 

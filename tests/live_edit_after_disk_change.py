@@ -6,7 +6,7 @@ WaitingForYourGo` became `KinSuggestionsm WaitingForYourGo`. Each round here rew
 length of a comment above the symbol, renames the symbol at once, and compares the file with the text expected: the
 one written, with the rename applied. Run it against the sandbox Rider with the fixture solution open:
 
-    dotnet run --project tools/DotNetAnalysisAndRefactoringMcp.DevelopmentTools -- sandbox start <fixture .slnx>
+    dotnet run --project tools/Royder.DevelopmentTools -- sandbox start <fixture .slnx>
     python tests/live_edit_after_disk_change.py --solution <fixture .slnx>
 
 It leaves the file as the fixture has it.

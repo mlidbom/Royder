@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent
 HOME = ROOT / "environment"
 REPO = ROOT / "fixture-repository"
 HOST = ROOT / "HeadlessHost"
-SOLUTION = "DotNetAnalysisAndRefactoringMcp.FixtureSolution.slnx"
+SOLUTION = "Royder.FixtureSolution.slnx"
 PROGRAM = "IShape.Area"
 JB = Path(os.environ["USERPROFILE"]) / ".dotnet/tools/.store/jetbrains.resharper.globaltools/2026.3.0.1/jetbrains.resharper.globaltools/2026.3.0.1/tools/net10.0/any"
 NO_WINDOW = subprocess.CREATE_NO_WINDOW
@@ -80,7 +80,7 @@ def prepare(source):
     # bug: since 2026-12-03 the fixture solution holds a frozen copy of Compze, 2,400 files and 129 sprojs, which this
     #   copies too: the footprint measured would be another solution's, and with NuGet's sources cleared above, Compze's
     #   packages wouldn't restore. Copy only the hand-written sprojs, and a solution file listing them alone.
-    copy_inputs(source, "tests/DotNetAnalysisAndRefactoringMcp.FixtureSolution", REPO)
+    copy_inputs(source, "tests/Royder.FixtureSolution", REPO)
     (REPO / ".gitignore").write_text("bin/\nobj/\n")
     run("git", "init", "-b", "fixture", REPO)
     run("git", "-C", REPO, "add", ".")

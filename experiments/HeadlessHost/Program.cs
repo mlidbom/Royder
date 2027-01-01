@@ -53,7 +53,7 @@ static class Program
          hostInfo, isEverythingOnStdErr: true, loadAllPackages: false, options);
       if(startupArguments.Any(it => it.StartsWith("-x=", StringComparison.Ordinal)))
       {
-         if(Environment.GetEnvironmentVariable("DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT") is not ("23910" or "23920"))
+         if(Environment.GetEnvironmentVariable("ROYDER_PORT") is not ("23910" or "23920"))
             throw new InvalidOperationException("This host loads Royder only with experimental base port 23910 or 23920.");
          host = host.CustomAdd(new CommandLinePluginsMixin<InspectCodeSettingsData>(hostInfo, options));
       }

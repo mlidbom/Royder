@@ -3,13 +3,13 @@
 // Takes the real sandbox turn and hands it to a keeper. No Rider is needed.
 #:property TargetFramework=net11.0-windows10.0.19041.0
 #:package Microsoft.Extensions.TimeProvider.Testing@11.0.1
-#:project ../tools/DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment/DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.csproj
-#:include ../tools/DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment/Riders/SandboxTurnWait.cs
+#:project ../tools/Royder.DevelopmentEnvironment/Royder.DevelopmentEnvironment.csproj
+#:include ../tools/Royder.DevelopmentEnvironment/Riders/SandboxTurnWait.cs
 
 using System.Diagnostics;
 using System.Globalization;
-using DotNetAnalysisAndRefactoringMcp.DevelopmentEnvironment.Riders;
 using Microsoft.Extensions.Time.Testing;
+using Royder.DevelopmentEnvironment.Riders;
 
 if(args is ["keep"])
 {

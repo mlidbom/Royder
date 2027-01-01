@@ -18,7 +18,7 @@ The printed evidence directory contains `observations.jsonl` with the tool names
 
 ## Observed answers
 
-Here `<outer>` and `<peer>` stand for sibling worktree roots, `<inner>` is `<outer>/.claude/worktrees/inner`, and `<probe>` is `tools/DotNetAnalysisAndRefactoringMcp.DevelopmentTools/RoutingProbe.cs`. Paths are abbreviated for readability.
+Here `<outer>` and `<peer>` stand for sibling worktree roots, `<inner>` is `<outer>/.claude/worktrees/inner`, and `<probe>` is `tools/Royder.DevelopmentTools/RoutingProbe.cs`. Paths are abbreviated for readability.
 
 | Case | What the caller received | Independent check |
 | --- | --- | --- |
@@ -54,10 +54,10 @@ Both ports had no listener at the end. All three engine PIDs exited and the priv
 
 ## Why it behaves this way
 
-- `McpHttpServer.RegisterPeer` keys registrations by solution path. `OpenSolutions.UniquePathSegments` selects a directory segment that distinguishes solutions of the same name. Registering a replacement for the same path updates that registration. [McpHttpServer.cs](../../src/DotNetAnalysisAndRefactoringMcp/McpHttpServer.cs) · [OpenSolutions.cs](../../src/DotNetAnalysisAndRefactoringMcp.Tools/Serving/OpenSolutions.cs)
-- `OpenSolutions.Choose` handles an explicit `solutionName` first and unconditionally selects a sole open solution next. Only when several are open does it examine `FileArguments.Of`. For absolute paths, `OpenSolution.Holds` checks a directory prefix and `Closeness` ranks matching roots. Relative paths use file existence. A nested, unhosted Git worktree still has its parent's prefix. [OpenSolutions.cs](../../src/DotNetAnalysisAndRefactoringMcp.Tools/Serving/OpenSolutions.cs) · [OpenSolution.cs](../../src/DotNetAnalysisAndRefactoringMcp.Tools/Serving/OpenSolution.cs)
-- In this repository the nested worktree sits outside the outer solution's project directories. `PsiHelpers.ResolveFile` cannot find its absolute file among those project items. That later check prevented an incorrect symbol answer or write in the tested layout. Its rescan advice also assumes a Rider frontend. [PsiHelpers.cs](../../src/DotNetAnalysisAndRefactoringMcp.Tools/PsiHelpers.cs)
-- `PeerSolution.Health` reports unreachability without changing registrations. `PeerSolution.Call` removes peers only when the outer `WebException.Status` is `ConnectFailure`. The observed refusal took the generic error branch. The primary's watchdog pings its own listener. Normal peer shutdown explicitly sends `internal/deregister` with the solution path. [PeerSolution.cs](../../src/DotNetAnalysisAndRefactoringMcp.Tools/Serving/PeerSolution.cs) · [PrimaryServer.cs](../../src/DotNetAnalysisAndRefactoringMcp.Tools/Serving/PrimaryServer.cs) · [McpShellComponent.cs](../../src/DotNetAnalysisAndRefactoringMcp/McpShellComponent.cs)
+- `McpHttpServer.RegisterPeer` keys registrations by solution path. `OpenSolutions.UniquePathSegments` selects a directory segment that distinguishes solutions of the same name. Registering a replacement for the same path updates that registration. [McpHttpServer.cs](../../src/Royder.Host/McpHttpServer.cs) · [OpenSolutions.cs](../../src/Royder.Tools/Serving/OpenSolutions.cs)
+- `OpenSolutions.Choose` handles an explicit `solutionName` first and unconditionally selects a sole open solution next. Only when several are open does it examine `FileArguments.Of`. For absolute paths, `OpenSolution.Holds` checks a directory prefix and `Closeness` ranks matching roots. Relative paths use file existence. A nested, unhosted Git worktree still has its parent's prefix. [OpenSolutions.cs](../../src/Royder.Tools/Serving/OpenSolutions.cs) · [OpenSolution.cs](../../src/Royder.Tools/Serving/OpenSolution.cs)
+- In this repository the nested worktree sits outside the outer solution's project directories. `PsiHelpers.ResolveFile` cannot find its absolute file among those project items. That later check prevented an incorrect symbol answer or write in the tested layout. Its rescan advice also assumes a Rider frontend. [PsiHelpers.cs](../../src/Royder.Tools/PsiHelpers.cs)
+- `PeerSolution.Health` reports unreachability without changing registrations. `PeerSolution.Call` removes peers only when the outer `WebException.Status` is `ConnectFailure`. The observed refusal took the generic error branch. The primary's watchdog pings its own listener. Normal peer shutdown explicitly sends `internal/deregister` with the solution path. [PeerSolution.cs](../../src/Royder.Tools/Serving/PeerSolution.cs) · [PrimaryServer.cs](../../src/Royder.Tools/Serving/PrimaryServer.cs) · [McpShellComponent.cs](../../src/Royder.Host/McpShellComponent.cs)
 
 ## Implications for on-demand hosts
 

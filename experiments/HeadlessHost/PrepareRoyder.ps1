@@ -2,8 +2,8 @@ param([Parameter(Mandatory)][string] $Cache, [string] $JbHome, [switch] $Include
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path "$PSScriptRoot/../..").Path
 $artifacts = Join-Path $PSScriptRoot 'obj/package-build'
-$hostName = 'DotNetAnalysisAndRefactoringMcp'
-$toolsName = "$hostName.Tools"
+$hostName = 'Royder.Host'
+$toolsName = 'Royder.Tools'
 dotnet build "$repo/src/$toolsName" --artifacts-path $artifacts -c Debug -v:q --nologo | Out-Host
 if ($LASTEXITCODE) { throw 'The Royder build failed.' }
 $hostFolder = "$artifacts/bin/$hostName/debug"

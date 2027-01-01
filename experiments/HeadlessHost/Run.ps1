@@ -38,7 +38,7 @@ if ($ProbeMissingImport) {
    $existingDefines = $engine.Environment['DefineConstants']
    $engine.Environment['DefineConstants'] = "$existingDefines;ROYDER_HEADLESS_IMPORT_PROBE".TrimStart(';')
 }
-$engine.Environment['DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT'] = if ($ExpectedRoyderPort -eq 23921) { '23920' } else { [string]$ExpectedRoyderPort }
+$engine.Environment['ROYDER_PORT'] = if ($ExpectedRoyderPort -eq 23921) { '23920' } else { [string]$ExpectedRoyderPort }
 $engine.Environment['JETBRAINS_NO_CHECK_FOR_UPDATES'] = '1'
 $engine.Environment['TEMP'] = [IO.Directory]::CreateDirectory((Join-Path $Cache 'temp')).FullName
 $engine.Environment['TMP'] = $engine.Environment['TEMP']
@@ -56,7 +56,7 @@ $extensions = @()
 if ($Royder) {
    $package = & "$PSScriptRoot/PrepareRoyder.ps1" -Cache $Cache -JbHome $JbHome -IncludeZoneProbe:([bool]$RequestZones) -LiveDaemon:$LiveDaemon
    if ($RequestZones) { $engine.Environment['ROYDER_ZONE_REQUEST'] = $RequestZones }
-   $engine.Environment['DOTNET_ANALYSIS_AND_REFACTORING_MCP_TOOLS'] = $package.Tools
+   $engine.Environment['ROYDER_TOOLS'] = $package.Tools
    $extensions += "Royder.LiveHost/[$($package.Version)]"
    $feed = $package.Feed
 } else {

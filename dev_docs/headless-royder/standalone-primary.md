@@ -90,7 +90,7 @@ on the existing public port, install `%LOCALAPPDATA%/Royder/primary/settings.jso
 `port` set to 23751 and `desktopPort` set to 23761. At startup the Rider plugin reads the desktop port from that
 file (`RoyderFolder.InstalledPrimarysSettings`), and a host from before 2026-12-08 from
 `%LOCALAPPDATA%/DotNetAnalysisAndRefactoringMcp/primary/settings.json`, which the junction there leads to.
-An explicit `DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT` still takes precedence for isolated Riders. Each backend
+An explicit `ROYDER_PORT` still takes precedence for isolated Riders. Each backend
 cluster reserves ten consecutive MCP ports. Omit `desktopPort` on an installation with no ordinary Rider.
 
 The primary holds `rider.backendMcpPort` and each private backend needs one of the next nine ports. Set
@@ -143,7 +143,7 @@ user's own temporary folder, `TMP` in the user's environment, which the sign-in 
 since an agent's process has `C:\Dev\AgentTMP`. To roll back, run the update with the previous package's folder.
 
 **The first update from an installation in `%LOCALAPPDATA%/DotNetAnalysisAndRefactoringMcp`,** from before
-2026-12-08, moves it to Royder's folder ("Royder's folders" in the airule `Royder/CLAUDE`). It copies the
+2026-12-08, moves it to Royder's folder (`DevelopmentEnvironment.RoyderFolder`). It copies the
 settings to `%LOCALAPPDATA%/Royder/primary` and installs from there, with the tools folder there too. Once the previous
 primary and its private Rider have stopped, `tools/Move-RoyderOutOfItsOldFolder.ps1` renames the old folder aside and
 puts a junction to Royder's folder in its place, for the desktop Riders started before their host moved, which read the
@@ -196,10 +196,10 @@ Build a package on the new Rider, verify it with `tests/headless/verify_on_deman
 ## Call and removal behavior
 
 - A cold `tools/list` works immediately. File tools open a trusted main checkout or linked worktree on first use: of
-  the solutions Git lists there, the one that fits the files best, as for open solutions (`SolutionFit`, under
-  "Multi-solution support within a Rider plugin cluster" in the airule `Royder/CLAUDE`). Use an absolute `.sln`
-  or `.slnx` in `solutionName` when solution discovery is ambiguous. Use `warm_worktree` with `solutionPath` to start it
-  explicitly. Concurrent callers share one open. Tool calls, including edits, are dispatched once.
+  the solutions Git lists there, the one that fits the files best, as for open solutions (`Routing.SolutionFit`).
+  Use an absolute `.sln` or `.slnx` in `solutionName` when solution discovery is ambiguous. Use `warm_worktree` with
+  `solutionPath` to start it explicitly. Concurrent callers share one open. Tool calls, including edits, are
+  dispatched once.
 - **The private Rider serves one solution per worktree** (`OpenOrOpeningSolution`). A call naming files and no solution
   goes to the one the worktree has open or opening when that one lists the projects of the files, before
   `.royder.json` and the rest of `SolutionFit`'s ranking (`ManagedWorktrees.SolutionFor`). A call for another of the
@@ -217,13 +217,13 @@ Build a package on the new Rider, verify it with `tests/headless/verify_on_deman
   is Claude Code's default per-request limit for an HTTP server; `MCP_TOOL_TIMEOUT`, or a `timeout` on the server's
   entry in `.mcp.json`, raises it. cloyt-owner-rep kept the default (2026-11-24): "still opening, retry" tells an
   agent more than a long wait.
-- An edit is never answered as failed, or unanswered, while it can still land (since 2026-12-03; "An edit that
-  runs out of time" in the airule `Royder/CLAUDE`). The primary gives the tools what is left of its deadline in
-  the call's `_meta`, and they cancel an edit Rider hasn't begun by then, which never begins, and say so. An edit they
-  haven't answered by the deadline Rider has begun: the answer says it may still land, and where: the files the call
-  names, and any other it changes, such as those that use the symbol it renames. An edit tool's definition says it is
-  one, in its `_meta`. An edit is not sent with less than half a second of the deadline left, as after a warm-up that
-  took nearly all of it: the answer says so, and that nothing was changed.
+- An edit is never answered as failed, or unanswered, while it can still land (since 2026-12-03, `Tools.EditCall`).
+  The primary gives the tools what is left of its deadline in the call's `_meta`, and they cancel an edit Rider
+  hasn't begun by then, which never begins, and say so. An edit they haven't answered by the deadline Rider has
+  begun: the answer says it may still land, and where: the files the call names, and any other it changes, such as
+  those that use the symbol it renames. An edit tool's definition says it is one, in its `_meta`. An edit is not
+  sent with less than half a second of the deadline left, as after a warm-up that took nearly all of it: the answer
+  says so, and that nothing was changed.
   - **If the frontend answers no rescan** while the edit waits to begin, the tools cancel the edit and set
     `dev.magnus.royder/frontendNotAnswering` to true beside `dev.magnus.royder/unfinishedEdit` in the answer's
     `_meta`. The primary ends its private Rider at once and says that nothing was changed. While it ends, the primary
@@ -432,7 +432,7 @@ and release of the final idle host. Include `--main-checkout` to exercise a real
 its existing project settings byte-for-byte and timestamp-for-timestamp, and verify that a removal request leaves
 it open. Run with `--check-timeout` to verify a timed-out cold edit never executes, and that an edit the private Rider
 is still applying past its timeout ends with the private Rider, lands nowhere, and is told of in the next answer: its
-primary runs with `DOTNET_ANALYSIS_AND_REFACTORING_MCP_FAULTS_FOR_SPECIFICATIONS=allowed`, which the private Rider
+primary runs with `ROYDER_FAULTS_FOR_SPECIFICATIONS=allowed`, which the private Rider
 inherits, so that the call can hold Rider's main thread and shorten its timeout by its `_meta`. `--check-solution-edit` verifies that a project added to an open solution's file
 joins the others. `--check-global-settings` verifies, with an everyday APPDATA of its own, that the private Rider
 applies the everyday global settings over the file they inject. `--check-close-during-call` verifies that a call in
@@ -467,7 +467,7 @@ installation as it was before 2026-12-08 and checks the move into Royder's folde
 pwsh tests/headless/verify_update.ps1 -Packages <old package>, <new package>, <new package>, <old package> -OldLayout -OpenAProject
 ~~~
 
-The ordinary Rider regression suite is `dotnet test tests/DotNetAnalysisAndRefactoringMcp.Specifications`.
+The ordinary Rider regression suite is `dotnet test tests/Royder.Specifications`.
 With an ordinary Rider running, `tests/headless/verify_ordinary_routing.py` compares the two endpoints'
 solution lists and JSON declarations for a specified solution and symbol. `tests/headless/verify_source_generator_readiness.py`
 checks, with the installed Rider, that `/health` reports source generators' readiness on a cold open, and

@@ -9,10 +9,10 @@ plugin does it itself.
 
 ## The design
 
-- **The host**, `src/DotNetAnalysisAndRefactoringMcp`, is what Rider loads as the plugin: only what has to outlive a
+- **The host**, `src/Royder.Host`, is what Rider loads as the plugin: only what has to outlive a
   tools build, or what ReSharper holds on to (see "The minimal host" below), the interfaces the tools implement, and
   the loader (`Swapping/`). It changes rarely, and a change to it still needs a restart.
-- **The tools**, `src/DotNetAnalysisAndRefactoringMcp.Tools`, are everything that answers a request: the MCP protocol,
+- **The tools**, `src/Royder.Tools`, are everything that answers a request: the MCP protocol,
   the routing to solutions and peers, a call's flow, the tools themselves. The host loads a build of them into a
   collectible `AssemblyLoadContext`, and swaps it for a newer one between calls. Every Rider on the machine picks a new
   build up at its next call, with no restart.
@@ -27,7 +27,7 @@ and **publishing** is uploading the plugin to the Marketplace, nothing else.
   it was built against. Folders of builds are named by the time they were deployed, so the newest sorts last. A build
   is written as `<name>.incomplete` and renamed when complete.
 - **Which build a host serves:** the newest built against itself, from the first of two folders that has one. First
-  the folder `DOTNET_ANALYSIS_AND_REFACTORING_MCP_TOOLS` names (the sandbox's), or else
+  the folder `ROYDER_TOOLS` names (the sandbox's), or else
   `%LOCALAPPDATA%\Royder\tools` (Magnus's everyday Riders'; `SwappableTools.FirstFolder`); then the plugin's own `tools`
   folder, which holds the build it was installed with. A Rider still running an older host keeps serving the newest
   build for that host, until it restarts into the new one.
@@ -199,6 +199,9 @@ The restructuring is the kind of change upstream wouldn't take, so the fork was 
 | Plugin id | `dev.magnus.dotnet-analysis-and-refactoring-mcp` |
 | MCP server name in the projects' `.mcp.json` | `dotnet-analysis-and-refactoring`, replacing `resharper-joshua`, and in the rules that name it |
 | Default port | 23751; the original's is 23741, the sandbox's stays 23841 |
+
+These were the names until 2027-01-01, when the display name, the root namespace and the code became `Royder`, and the two
+assemblies `Royder.Host` and `Royder.Tools`.
 
 Magnus decided against asking JetBrains beforehand whether swapping assemblies at run time passes Marketplace review
 (2026-11-14): asking risks a no to something we'd do anyway.

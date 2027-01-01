@@ -111,7 +111,7 @@ def capture(experiment, case, scratch):
         ("file", "inspect_code", dict(filePath=str(SHELL), minSeverity="suggestion", maxResults=50)),
         ("control", "get_diagnostics", dict(filePath=str(project_folder / "Control.cs"), minSeverity="hint")),
         ("raised", "get_diagnostics", dict(filePath=str(project_folder / "Raised.cs"), minSeverity="hint")),
-        ("source", "get_symbol_source", dict(symbolName="DotNetAnalysisAndRefactoringMcp.McpShellComponent.WatchdogPing", kind="method")),
+        ("source", "get_symbol_source", dict(symbolName="Royder.McpShellComponent.WatchdogPing", kind="method")),
     ]:
         if label in {"control", "raised"} and not project_folder.exists():
             continue

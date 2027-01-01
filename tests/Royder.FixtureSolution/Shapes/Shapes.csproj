@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- Only the external restore in the transitive reference specification sees this reference. -->
+  <ItemGroup Condition="'$(WithPigments)' == 'true'">
+    <ProjectReference Include="..\Pigments\Pigments.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Shapes.Web" />
+    <Compile Include="..\Shared\StencilPattern.cs" Link="StencilPattern.cs" />
+    <Compile Include="..\Shared\Library\BrushPattern.cs" Link="BrushPattern.cs" />
+    <!-- A move outside the sproj changes these links only when MSBuild evaluates the sproj again. -->
+    <Compile Include="..\Shared\FirstStamp.cs" Link="FirstStamp.cs" Condition="Exists('..\Shared\FirstStamp.cs')" />
+    <Compile Include="..\Shared\SecondStamp.cs" Link="SecondStamp.cs" Condition="Exists('..\Shared\SecondStamp.cs')" />
+  </ItemGroup>
+
+  <!-- Only Shapes.Web compiles the examples, as only Compze's website compiles its documentation examples. -->
+  <ItemGroup>
+    <Compile Remove="Examples\**\*.cs" />
+    <None Include="Examples\**\*.cs" />
+  </ItemGroup>
+
+  <!-- Built from tests/Royder.FixtureSourceGenerator, and put here in each copy of the solution. -->
+  <ItemGroup>
+    <Analyzer Include="..\Analyzers\Royder.FixtureSourceGenerator.dll" />
+  </ItemGroup>
+
+</Project>

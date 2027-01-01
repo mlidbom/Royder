@@ -7,7 +7,7 @@ for four minutes. A read-only file has the frontend ask the user whether to clea
 file that uses the symbol read-only, renames the symbol by name, and reports what the call answered and when, with the
 solution's health meanwhile. Run it against the sandbox Rider with a copy of the fixture solution open:
 
-    dotnet run --project tools/DotNetAnalysisAndRefactoringMcp.DevelopmentTools -- sandbox run <copy .slnx> python tests/live_stuck_edit.py --solution <copy .slnx>
+    dotnet run --project tools/Royder.DevelopmentTools -- sandbox run <copy .slnx> python tests/live_stuck_edit.py --solution <copy .slnx>
 
 It leaves the file writable again; the rename may have landed.
 

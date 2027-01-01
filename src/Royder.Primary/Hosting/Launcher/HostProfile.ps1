@@ -159,8 +159,9 @@ function New-HostPlan($ProfilePath, $Run, $Solution, $RiderHome, $ToolsBuild, $R
    # host. The pinned build is then the plugin's own, as an installed plugin's is, served while the shared folder has none.
    $folders.tools = [IO.Directory]::CreateDirectory($(if ($ToolsFolder) { [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetFullPath($ToolsFolder)) } else { Join-Path $Run tools })).FullName
    $plan.tools = $folders.tools
-   $plugin = 'DotNetAnalysisAndRefactoringMcp'
-   $installedPlugin = Join-Path $env:APPDATA "JetBrains/$($product.dataDirectoryName)/plugins/$plugin"
+   # The plugin's folder in a Rider, which has another name than the host's assembly in it.
+   $pluginFolderName = 'DotNetAnalysisAndRefactoringMcp'
+   $installedPlugin = Join-Path $env:APPDATA "JetBrains/$($product.dataDirectoryName)/plugins/$pluginFolderName"
    # The everyday Riders' tools builds, in Royder's folder.
    $toolsSource = Join-Path $env:LOCALAPPDATA "Royder/tools/$ToolsBuild"
    if ($ManagedAssets) {
@@ -170,22 +171,22 @@ function New-HostPlan($ProfilePath, $Run, $Solution, $RiderHome, $ToolsBuild, $R
                'on-demand opens wait for a package built for the new Rider (tools/New-RoyderPrimaryPackage.ps1 -Install).'
       }
       if ($package.build -cne $ToolsBuild) { throw 'Staged tools do not match the configured pin.' }
-      $installedPlugin = Join-Path $ManagedAssets "plugins/$plugin"
+      $installedPlugin = Join-Path $ManagedAssets "plugins/$pluginFolderName"
       $toolsSource = Join-Path $ManagedAssets "tools/$ToolsBuild"
       $ExtraPlugin = @('RemoteCloseWorktree','RemoteRoslynPatcher' | ForEach-Object { Join-Path $ManagedAssets "plugins/$_" })
    }
-   Copy-PluginTree $installedPlugin (Join-Path $folders.plugins $plugin)
+   Copy-PluginTree $installedPlugin (Join-Path $folders.plugins $pluginFolderName)
    foreach ($source in $ExtraPlugin) {
       $dir = Get-Item -LiteralPath $source
       if (!$dir.PSIsContainer) { throw "Expected an extracted plugin directory: $source" }
       Copy-PluginTree $dir.FullName (Join-Path $folders.plugins $dir.Name)
    }
-   $buildDir = if ($ToolsFolder) { Join-Path $folders.plugins "$plugin/tools/$ToolsBuild" } else { Join-Path $folders.tools $ToolsBuild }
+   $buildDir = if ($ToolsFolder) { Join-Path $folders.plugins "$pluginFolderName/tools/$ToolsBuild" } else { Join-Path $folders.tools $ToolsBuild }
    Copy-PluginTree $toolsSource $buildDir
-   $plan.hostHash = (Get-FileHash -LiteralPath (Join-Path $folders.plugins "$plugin/dotnet/$plugin.dll")).Hash.ToLowerInvariant()
+   $plan.hostHash = (Get-FileHash -LiteralPath (Join-Path $folders.plugins "$pluginFolderName/dotnet/Royder.Host.dll")).Hash.ToLowerInvariant()
    if (([IO.File]::ReadAllText((Join-Path $buildDir host.sha256))).Trim() -ne $plan.hostHash) { throw 'Deployed build and copied host have different host.sha256.' }
    if ($ManagedAssets -and ($package.hostHash -ne $plan.hostHash -or
-       $package.toolsHash -ne (Get-FileHash -LiteralPath (Join-Path $buildDir "$plugin.Tools.dll")).Hash -or
+       $package.toolsHash -ne (Get-FileHash -LiteralPath (Join-Path $buildDir Royder.Tools.dll)).Hash -or
        $package.lifecycleHash -ne (Get-FileHash -LiteralPath (Join-Path $folders.plugins 'RemoteCloseWorktree/lib/RemoteCloseWorktree.jar')).Hash -or
        $package.patcherHash -ne (Get-FileHash -LiteralPath (Join-Path $folders.plugins 'RemoteRoslynPatcher/dotnet/Royder.RemoteRoslynPatcher.dll')).Hash)) {
       throw 'A packaged plugin or tools assembly no longer matches the staged pin.'
@@ -248,7 +249,7 @@ function New-HostPlan($ProfilePath, $Run, $Solution, $RiderHome, $ToolsBuild, $R
       # are gone: on 2026-11-24 seven dotnet processes, by all signs such nodes, held up a worktree's reopening, and its
       # calls, for about 40 minutes.
       MSBUILDDISABLENODEREUSE='1'
-      DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT=[string]$RoyderPort; DOTNET_ANALYSIS_AND_REFACTORING_MCP_TOOLS=$folders.tools }
+      ROYDER_PORT=[string]$RoyderPort; ROYDER_TOOLS=$folders.tools }
    if ($ManagedAssets) { $plan.environment.ROYDER_REMOTE_ROSLYN_WORKING_DIRECTORY = [IO.Directory]::CreateDirectory((Join-Path $Run roslyn)).FullName }
    if ($isolated) { $plan.environment.ROYDER_PRIVATE_PROJECT_STORES = $plan.projectStores }
    return $plan

@@ -15,9 +15,10 @@ from xml.sax.saxutils import escape
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 HARNESS = REPOSITORY / "src/Royder.Primary/Hosting/Launcher/RemoteDevHost.ps1"
-HOST = "DotNetAnalysisAndRefactoringMcp"
-TOOLS = HOST + ".Tools"
-REAL_PROJECT = HOST + ".DevelopmentEnvironment"
+PLUGIN_FOLDER = "DotNetAnalysisAndRefactoringMcp"  # in a Rider: another name than the host's assembly in it
+HOST = "Royder.Host"
+TOOLS = "Royder.Tools"
+REAL_PROJECT = "Royder.DevelopmentEnvironment"
 FIXTURES = REPOSITORY / "experiments/HeadlessRoslynPatcher/FixtureChecks"
 HTTP = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -33,13 +34,13 @@ def stage_tools(root, rider, env):
     host_output = REPOSITORY / "src" / HOST / "bin/Release/net472"
     identity = hashlib.sha256((host_output / (HOST + ".dll")).read_bytes()).hexdigest()
     settings = json.loads((rider / "product-info.json").read_text(encoding="utf-8-sig"))["dataDirectoryName"]
-    plugin = Path("JetBrains") / settings / "plugins" / HOST
+    plugin = Path("JetBrains") / settings / "plugins" / PLUGIN_FOLDER
     private_plugin = root / "roaming-input" / plugin
     shutil.copytree(Path(os.environ["APPDATA"]) / plugin / "lib", private_plugin / "lib")
     (private_plugin / "dotnet").mkdir()
     shutil.copyfile(host_output / (HOST + ".dll"), private_plugin / "dotnet" / (HOST + ".dll"))
     build = "readiness-" + hashlib.sha256((output / (TOOLS + ".dll")).read_bytes()).hexdigest()[:12]
-    destination = root / "input" / HOST / "tools" / build
+    destination = root / "input/Royder/tools" / build
     destination.mkdir(parents=True)
     for suffix in [".dll", ".pdb"]:
         shutil.copyfile(output / (TOOLS + suffix), destination / (TOOLS + suffix))

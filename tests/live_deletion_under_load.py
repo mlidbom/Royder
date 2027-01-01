@@ -11,7 +11,7 @@ asks Rider's frontend to rescan again each second (DiskSync.RescanAgainAfter), a
 watcher has reported the change. With --cores, the sandbox Rider's processes are held to that many cores, and --load busy
 processes run on the same ones: contention like that, without loading the rest of the machine.
 
-    dotnet run --project tools/DotNetAnalysisAndRefactoringMcp.DevelopmentTools -- sandbox start <fixture copy's .slnx>
+    dotnet run --project tools/Royder.DevelopmentTools -- sandbox start <fixture copy's .slnx>
     python tests/live_deletion_under_load.py --solution <fixture copy's .slnx> --cores 2 --load 4
 
 The sandbox's processes get every core back at the end, and the busy processes end.

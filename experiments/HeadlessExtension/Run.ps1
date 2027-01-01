@@ -5,7 +5,7 @@ param([switch]$UseJbLauncher, [switch]$CompareReadTools, [string]$SettingsExperi
 $ErrorActionPreference = 'Stop'
 if ($CompareReadTools -and $SettingsExperiment) { throw 'Choose either the read-tool comparison or the settings experiment.' }
 $repository = (Resolve-Path "$PSScriptRoot/../..").Path
-$solution = Join-Path $repository 'ReSharperMcp.sln'
+$solution = Join-Path $repository 'Royder.sln'
 $version = '2026.3.0.1'
 $package = 'jetbrains.resharper.globaltools'
 $jb = (Get-Command jb -CommandType Application).Source

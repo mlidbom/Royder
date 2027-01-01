@@ -1,5 +1,5 @@
 param(
-   [string] $Solution = (Join-Path $PSScriptRoot '..\..\ReSharperMcp.sln'),
+   [string] $Solution = (Join-Path $PSScriptRoot '..\..\Royder.sln'),
    [string] $Symbol = 'ToolBatch.Of',
    [string] $Cache,
    [switch] $Listen,

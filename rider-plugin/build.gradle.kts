@@ -109,7 +109,7 @@ intellijPlatform {
 // the GitHub release body (release.yml runs getChangelog).
 changelog {
     path = repositoryRoot.resolve("CHANGELOG.md").path
-    repositoryUrl = "https://github.com/mlidbom/dotnet-analysis-and-refactoring-mcp-for-rider"
+    repositoryUrl = "https://github.com/mlidbom/Royder"
 }
 
 kotlin {

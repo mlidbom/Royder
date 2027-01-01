@@ -12,7 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 ROOT = HERE.parents[1]
-SOLUTION = ROOT / "ReSharperMcp.sln"
+SOLUTION = ROOT / "Royder.sln"
 CACHE = HERE / "obj" / "live"
 HEADLESS_PORT = 23910
 RIDER_PORT = 23751

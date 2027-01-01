@@ -109,7 +109,7 @@ Install the plugin from Rider: **Settings → Plugins → Marketplace** → sear
 ### From a release
 
 Download the signed zip from the repository's
-[Releases](https://github.com/mlidbom/dotnet-analysis-and-refactoring-mcp-for-rider/releases), then in Rider:
+[Releases](https://github.com/mlidbom/Royder/releases), then in Rider:
 **Settings → Plugins → ⚙ → Install Plugin from Disk…**, and restart Rider.
 
 ## MCP client configuration

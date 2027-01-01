@@ -80,7 +80,7 @@ catalog can also be captured from a running sandbox with `capture-catalog <port>
 ~~~powershell
 $primary = 'C:/Royder/packages/current-build/Royder.Primary.exe'
 $config = 'C:/Royder/state/primary.json'
-& $primary prepare-catalog $config C:/Dev/my-agent-worktree/ReSharperMcp.sln
+& $primary prepare-catalog $config C:/Dev/my-agent-worktree/Royder.sln
 & $primary serve $config
 ~~~
 

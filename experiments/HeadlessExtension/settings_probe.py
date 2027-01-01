@@ -18,7 +18,7 @@ KEY = "{http://schemas.microsoft.com/winfx/2006/xaml}Key"
 
 
 def hashes(experiment):
-    solution = REPOSITORY / "ReSharperMcp.sln"
+    solution = REPOSITORY / "Royder.sln"
     projects = [REPOSITORY / name for name in re.findall(r'^Project\(.*?\) = "[^"]+", "([^"]+\.csproj)"',
                                                          solution.read_text(encoding="utf-8-sig"), re.MULTILINE)]
     files = [*JETBRAINS.rglob("*.DotSettings"), *JETBRAINS.rglob("*.DotSettings.user"),

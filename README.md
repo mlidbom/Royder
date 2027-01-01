@@ -62,7 +62,7 @@ File paths may be absolute, or relative to the repository root or the solution's
 
 Before every call the server checks the files the call names, and the files it saw change on disk, against Rider's copy. A stale copy is reconciled with disk the way Rider does when its own file watcher reports a change, and Rider is asked to rescan, so a new file joins its project. A file open in an editor tab reloads at Rider's pace; the call waits up to 10 s for it. A copy with unsaved edits in Rider is never touched; the result notes that it reflects Rider's copy.
 
-Edit tools (`fix_usings`, `format_file`, `rename_symbol`, `move_type_to_namespace`, `generate_members`, `apply_quick_fix`, `apply_suggestions`) refuse to run while Rider's copy of a named or changed file still differs from disk, because the edit would be applied to the old text and saved over the new one. `dryRun: true` calls are never refused.
+Edit tools (`fix_usings`, `format_file`, `rename_symbol`, `move_type_to_namespace`, `generate_members`, `apply_quick_fix`, `apply_suggestions`) refuse to run while Rider's copy of a named or changed file still differs from disk, because the edit would be applied to the old text and saved over the new one. A dry run is never refused for that: `rename_symbol`, `move_type_to_namespace` and `apply_suggestions` have one, with `dryRun: true`.
 
 ### Failures
 

@@ -73,9 +73,6 @@ sealed class StandInPrivateRider(string toolsBuild, string stagedHost) : AStandI
    /// <summary>What must finish before the private Rider's processes end, as when waiting for its supervisor.</summary>
    public Task WhileEndingAtOnce { private get; set; } = Task.CompletedTask;
 
-   /// <summary>The port of the backend that serves <paramref name="solution"/>.</summary>
-   public int PortOfTheBackendOf(string solution) => _backends[solution].Port;
-
    /// <summary>Whether a backend serves <paramref name="solution"/>: from its open until its close, or its backend's end.</summary>
    public bool HasABackendFor(string solution) => _backends.ContainsKey(solution);
 

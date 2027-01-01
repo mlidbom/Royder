@@ -16,11 +16,6 @@ public abstract class Where_the_answer_says_an_edit_still_being_applied_may_land
 {
    ToolAnswer _answer = null!;
 
-   protected Where_the_answer_says_an_edit_still_being_applied_may_land()
-   {
-      ((JArray)Catalog["tools"]!).Add(ATool.ThatEditsFiles(TheTool));
-   }
-
    protected string TheSolution => GitRepositories.SolutionOf(Repositories.Named);
 
    protected abstract string TheTool { get; }
@@ -30,6 +25,7 @@ public abstract class Where_the_answer_says_an_edit_still_being_applied_may_land
 
    public override async ValueTask InitializeAsync()
    {
+      ((JArray)Catalog["tools"]!).Add(ATool.ThatEditsFiles(TheTool));
       await base.InitializeAsync();
       await DesktopRiders.Opens(TheSolution);
       _answer = await CallHeldBy(DesktopRiders, TheTool, TheEdit);

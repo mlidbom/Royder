@@ -18,6 +18,8 @@ public class The_base_port_of_the_private_Rider_s_backends : APrimaryWithStandIn
 {
    const int ABackendsPort = 34567;
 
+   static readonly HttpClient Http = PrimaryServices.RiderClient();
+
    string TheSolution => GitRepositories.SolutionOf(Repositories.Named);
 
    /// <summary>The HTTP address of the base port, at which a backend asks the cluster's primary.</summary>
@@ -32,10 +34,9 @@ public class The_base_port_of_the_private_Rider_s_backends : APrimaryWithStandIn
    /// <summary>The base port's answer to the JSON-RPC <paramref name="method"/>, asked as a backend asks it.</summary>
    async Task<JObject> Asked(string method, JObject? parameters = null)
    {
-      using var http = new HttpClient();
       var request = new JObject { ["jsonrpc"] = "2.0", ["id"] = 1, ["method"] = method, ["params"] = parameters ?? [] };
       using var content = new StringContent(request.ToString(), Encoding.UTF8, "application/json");
-      using var response = await http.PostAsync(TheBasePortsAddress, content);
+      using var response = await Http.PostAsync(TheBasePortsAddress, content);
       return JObject.Parse(await response.EnsureSuccessStatusCode().Content.ReadAsStringAsync());
    }
 

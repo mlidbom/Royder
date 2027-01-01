@@ -37,8 +37,8 @@ public class McpShellComponent : IDisposable
    const int MaxPortAttempts = 10;
 
    /// <summary>The environment variable that sets the first port to try, instead of the one in the primary's settings.</summary>
-   //todo: Read only ROYDER_PORT once nobody uses the old name. These do: Cloyt reads it (RoyderClient.PortEnvironmentVariable),
-   // and the symbol linker reads it in its plugin and sets it for its sandbox Rider. README.md gave it to everybody up to 0.15.1.
+   //todo: Read only ROYDER_PORT once nobody uses the old name. The symbol linker does: it reads it in its plugin and sets it for
+   // its sandbox Rider. README.md gave it to everybody up to 0.15.1.
    static readonly RenamedVariable PortVariable = new("ROYDER_PORT", oldName: "DOTNET_ANALYSIS_AND_REFACTORING_MCP_PORT");
 
    readonly ICriticalSection _serverChanges = new CriticalSection();

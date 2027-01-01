@@ -44,6 +44,9 @@ plugin is a fork of.
 
 ### Changed
 
+- `rename_symbol` lists the first 20 files that it changed or would change, those that it renamed first, and how many more
+  there are, which `git status` shows. It listed them all: 25,000 characters for a rename that changed 382 files.
+
 - A call with an argument that its tool doesn't have is refused, as an error that names the argument and what the tool
   takes, in an item of `symbols` or `renames` too, by the standalone primary's own tools as well. A call that names no
   open solution is refused for both. Until now the argument was ignored without a word.

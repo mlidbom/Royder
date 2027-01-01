@@ -61,8 +61,8 @@ public class RenameSymbolTool : IMcpMainThreadTool, IMcpEditBatchTool, IFileDest
       "A parameter rename includes the same position throughout the member's " +
       "hierarchy by default. Set renameParameterInHierarchy to false for just that declaration and its usages. " +
       "Provide either a symbolName (e.g. 'MyClass' or 'Namespace.MyClass') or a file path with position " +
-      "(line/column), plus the required 'newName'. Returns any conflicts the refactoring detected, and the files it " +
-      "changed, saved before it answers. A rename or preview warns of unresolved code usages of the old name to check by hand. " +
+      "(line/column), plus the required 'newName'. Returns any conflicts the refactoring detected, and the first 20 files it " +
+      "changed, saved before it answers, with how many more there are. A rename or preview warns of unresolved code usages of the old name to check by hand. " +
       "Set 'dryRun' to true to preview conflicts and affected files WITHOUT " +
       "modifying any code or renaming any file. A rename with an error conflict, such as a usage ReSharper can't " +
       "update correctly or a protected member it would hide, is not applied unless 'applyDespiteConflicts' is true. " +

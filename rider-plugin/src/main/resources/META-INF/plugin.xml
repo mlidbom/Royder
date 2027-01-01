@@ -1,11 +1,13 @@
 <idea-plugin require-restart="true">
   <id>dev.magnus.dotnet-analysis-and-refactoring-mcp</id>
-  <name>.NET Analysis&amp;Refactoring MCP</name>
+  <name>Royder</name>
   <vendor url="https://github.com/mlidbom/dotnet-analysis-and-refactoring-mcp-for-rider">Magnus Lidbom</vendor>
   <depends>com.intellij.modules.rider</depends>
   <description><![CDATA[
-    <p>An MCP (Model Context Protocol) server that runs inside the ReSharper/Rider backend process,
-    exposing code intelligence features to AI assistants via HTTP.</p>
+    <p>Royder gives AI assistants ReSharper's knowledge of your code. They find symbols and their usages, read
+    decompiled sources, run inspections, and rename, move and fix code across the whole solution, as you do in Rider.</p>
+
+    <p>It is an MCP (Model Context Protocol) server that runs inside Rider's ReSharper backend and answers over HTTP.</p>
 
     <p>A fork of Joshua Light's <a href="https://github.com/joshua-light/resharper-mcp">MCP Server for Code Intelligence</a>.</p>
 

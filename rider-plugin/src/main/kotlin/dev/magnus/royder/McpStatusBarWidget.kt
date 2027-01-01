@@ -53,7 +53,7 @@ class McpStatusBarWidget : StatusBarWidget, StatusBarWidget.TextPresentation {
 
     override fun getAlignment(): Float = Component.CENTER_ALIGNMENT
 
-    override fun getTooltipText(): String = ".NET Analysis&Refactoring MCP"
+    override fun getTooltipText(): String = "Royder"
 
     override fun getClickConsumer(): Consumer<MouseEvent>? = Consumer { event ->
         showPopup(event.component)

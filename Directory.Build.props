@@ -1,5 +1,5 @@
 <Project>
-   <!-- Shared by every sproj of ReSharperMcp.sln. Not by the fixture solution, whose code the specifications ask the tools
+   <!-- Shared by every sproj of Royder.sln. Not by the fixture solution, whose code the specifications ask the tools
         about as it is, nor by the experiments, which no build of the solution reaches. -->
    <!-- todo: Manage the packages' versions in one Directory.Packages.props, so that every sproj resolves each Compze package at
         one version. Now each sproj names them itself, and an upgrade of Compze raises them one by one. Ask the user whether to pin

@@ -20,7 +20,7 @@
 [CmdletBinding()]
 param([string]$PackagesFolder,
       # The solution the capture opens: one in a repository the installed settings name.
-      [string]$Solution = (Join-Path $PSScriptRoot '../ReSharperMcp.sln'),
+      [string]$Solution = (Join-Path $PSScriptRoot '../Royder.sln'),
       [switch]$Install,
       [int]$MinutesToWaitForTheManagedProjectsToClose = 60)
 

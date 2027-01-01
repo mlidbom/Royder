@@ -194,7 +194,7 @@ The restructuring is the kind of change upstream wouldn't take, so the fork was 
 | Where | Name |
 |---|---|
 | Marketplace display name (at most 30 characters) | `.NET Analysis&Refactoring MCP` |
-| GitHub repository | `dotnet-analysis-and-refactoring-mcp-for-rider`: on GitHub nothing else says it's a Rider plugin, and only the Marketplace name has the naming rules (renaming it on GitHub waits for Magnus's word) |
+| GitHub repository | `dotnet-analysis-and-refactoring-mcp-for-rider`: on GitHub nothing else says it's a Rider plugin, and only the Marketplace name has the naming rules |
 | Root namespace and assemblies | `DotNetAnalysisAndRefactoringMcp`, `DotNetAnalysisAndRefactoringMcp.Tools` |
 | Plugin id | `dev.magnus.dotnet-analysis-and-refactoring-mcp` |
 | MCP server name in the projects' `.mcp.json` | `dotnet-analysis-and-refactoring`, replacing `resharper-joshua`, and in the rules that name it |
@@ -204,6 +204,8 @@ These were the names until 2027-01-01, when the display name, the root namespace
 assemblies `Royder.Host` and `Royder.Tools`. The plugin's folder in a Rider and its jar, which had the root namespace's name,
 became `plugins\Royder` and `Royder.jar`. The MCP server's name became `royder`, both as the key that MCP clients have it
 under, which decides what they call its tools, such as `mcp__royder__find_usages`, and as the name it gives in its handshake.
+The solution file, which was `ReSharperMcp.sln`, became `Royder.sln`, and the repository on GitHub `mlidbom/Royder`. GitHub
+redirects the old address as long as no other repository of `mlidbom` takes the old name.
 
 Magnus decided against asking JetBrains beforehand whether swapping assemblies at run time passes Marketplace review
 (2026-11-14): asking risks a no to something we'd do anyway.

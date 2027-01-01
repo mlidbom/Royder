@@ -64,7 +64,7 @@ sealed class ManagedWorktrees(PrimarySettings settings, IPrivateRider host, Priv
    ///   <c>ClaudeTooling.slnx</c> was opening, chose the cfproj's own solution, whose folder holds the file more closely.
    /// </remarks>
    public async Task<string> SolutionFor(RegisteredWorktree worktree, IReadOnlyList<string> absolutePaths, string? explicitSolution, CancellationToken cancel) =>
-      explicitSolution == null && OpenOrOpeningSolutionOf(worktree) is { } served && File.Exists(served.Path)
+      explicitSolution == null && OpenOrOpeningSolutionOf(worktree) is { FileIsGone: false } served
       && new PathsToRoute(absolutePaths).AreTheirProjectsListedBy(SolutionFile.Read(served.Path))
          ? served.Path
          : await worktree.SolutionFor(absolutePaths, explicitSolution, cancel).caf();

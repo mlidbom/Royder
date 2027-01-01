@@ -8,7 +8,7 @@
 python -B -X utf8 experiments/HeadlessRouting/Check.py
 ```
 
-Use Windows, Python with `psutil`, Git, PowerShell 7, and the [live host prerequisites](../HeadlessHost/README.md). The driver restores the two solutions it opens. It creates a shallow private Git repository at the current commit under `%TEMP%/royder-headless/royder-codex-3/routing-*` and three detached worktrees of that repository. The solutions have the same name, `ReSharperMcp`. Their fixture files have the same relative path and different class declarations.
+Use Windows, Python with `psutil`, Git, PowerShell 7, and the [live host prerequisites](../HeadlessHost/README.md). The driver restores the two solutions it opens. It creates a shallow private Git repository at the current commit under `%TEMP%/royder-headless/royder-codex-3/routing-*` and three detached worktrees of that repository. The solutions have the same name, `Royder`. Their fixture files have the same relative path and different class declarations.
 
 The outer host starts first. Both hosts use base port 23920. The launcher checks that the expected port is free before each start, and the driver verifies the actual port, role and solution after indexing. A file lock serializes copies of the driver. Reserve 23920 and 23921 for the run. Production Royder can try up to ten consecutive ports on a bind failure, so a third-party collision after preflight would still be a race. The observed Royder listeners were 23920 and 23921. Each host has a separate app-data root, package directory, tools build, logs, temporary files and indexing cache outside its worktree.
 

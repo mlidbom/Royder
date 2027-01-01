@@ -15,7 +15,7 @@ pwsh -NoProfile -File experiments/HeadlessExtension/Run.ps1
 ```
 
 The driver builds the host and tools, packs two DLLs, and runs the global tool's own
-`inspectcode.exe` on this checkout's `ReSharperMcp.sln`. It selects the installed .NET 10 patch
+`inspectcode.exe` on this checkout's `Royder.sln`. It selects the installed .NET 10 patch
 explicitly. To repeat through the stock `jb inspectcode` launcher, append `-UseJbLauncher`.
 The launcher's `net10.0` runtime configuration selects `LatestMajor` and chose .NET 11.0.0 here.
 Both modes use `--no-build`, a private solution cache and port 23900. After the query, the driver

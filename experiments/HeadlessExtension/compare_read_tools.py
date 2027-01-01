@@ -141,7 +141,7 @@ def main(directory):
             answers[host] = answer(reply, tool)
             print(f"{case} {host} {answers[host][0]} ({time.monotonic() - started:.1f}s)", flush=True)
             if tool == "list_solutions":
-                expected = str(REPOSITORY / "ReSharperMcp.sln")
+                expected = str(REPOSITORY / "Royder.sln")
                 solutions = answers[host][1]["solutions"]
                 if not any(it["path"] == expected for it in solutions):
                     raise RuntimeError(f"{host} does not have {expected} open")

@@ -19,7 +19,7 @@ def git(directory, *args):
 class Worktree:
     def __init__(self, root, marker):
         self.root = root
-        self.solution = root / "ReSharperMcp.sln"
+        self.solution = root / "Royder.sln"
         self.source = root / SOURCE
         self.marker = marker
         self.files = {

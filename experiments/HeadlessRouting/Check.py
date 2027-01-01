@@ -56,7 +56,7 @@ class Observations:
         answer = self.call(case, tool, filePath=str(tree.source), expect_refusal=True)
         require("Path is outside open solutions" in answer and str(tree.root) in answer, answer)
         for open_tree in open_trees:
-            require(f"ReSharperMcp ({open_tree.root})" in answer, answer)
+            require(f"Royder ({open_tree.root})" in answer, answer)
 
 
 def snapshot(trees):
@@ -104,7 +104,7 @@ def check_pair(observe, trees):
     require_declaration(unique, f"{peer.marker}Only")
     no_file = observe.call("no file or solution", "get_solution_structure")
     require("Multiple solutions are open" in no_file, no_file)
-    same_name = observe.call("shared solution name", "get_solution_structure", solutionName="ReSharperMcp")
+    same_name = observe.call("shared solution name", "get_solution_structure", solutionName="Royder")
     require("Ambiguous solution name" in same_name, same_name)
     before = snapshot(trees)
     original = peer.source.read_bytes()

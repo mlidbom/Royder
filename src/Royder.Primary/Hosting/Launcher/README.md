@@ -24,7 +24,7 @@ profile **under the current user's TEMP** and choose free loopback ports. The de
 ```powershell
 $tool = (Resolve-Path .\src\Royder.Primary\Hosting\Launcher\RemoteDevHost.ps1).Path
 $profileDir = Join-Path $env:TEMP 'royder-headless\my-worktree'
-$solution = 'C:\Dev\RoyderRemoteRound9-tool\worktree\ReSharperMcp.sln'
+$solution = 'C:\Dev\RoyderRemoteRound9-tool\worktree\Royder.sln'
 $launch = @{
    Profile       = $profileDir
    Solution      = $solution

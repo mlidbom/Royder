@@ -22,7 +22,7 @@ The script builds only the experiment. The analysed solution must already have i
 pwsh -NoProfile -File .\experiments\HeadlessHost\Run.ps1 -Royder -Listen -Symbol '-'
 ```
 
-This serves the worktree's `ReSharperMcp.sln` on loopback port **23910** until `exit` or end of input. The launcher builds the existing host and tools into the experiment's `obj/package-build`, packs only the host DLL in a local Wave 263 package and supplies a private tools build with its matching `host.sha256`. The live program uses InspectCode's `CommandLinePluginsMixin` for package discovery. Both `/health` and `list_solutions` answered with this checkout's solution, indexing complete and 25 tools. The built-in `document <absolute path>` command reads the engine's actual project document without invoking Royder's disk sync. `refactorings` reports the active zones and the two language helpers used by the rename and namespace-move workflows.
+This serves the worktree's `Royder.sln` on loopback port **23910** until `exit` or end of input. The launcher builds the existing host and tools into the experiment's `obj/package-build`, packs only the host DLL in a local Wave 263 package and supplies a private tools build with its matching `host.sha256`. The live program uses InspectCode's `CommandLinePluginsMixin` for package discovery. Both `/health` and `list_solutions` answered with this checkout's solution, indexing complete and 25 tools. The built-in `document <absolute path>` command reads the engine's actual project document without invoking Royder's disk sync. `refactorings` reports the active zones and the two language helpers used by the rename and namespace-move workflows.
 
 ### Removing a target worktree while its Roslyn worker runs
 
@@ -47,7 +47,7 @@ Both removals had the same engine and Roslyn worker alive immediately before and
 python -X utf8 experiments/HeadlessHost/Check.py all
 ```
 
-To compare the two ReSharper backends with the same `ReSharperMcp.sln` open in the headless host and everyday Rider, run
+To compare the two ReSharper backends with the same `Royder.sln` open in the headless host and everyday Rider, run
 
 ```powershell
 python -X utf8 experiments/HeadlessHost/Check.py all --paired

@@ -80,7 +80,7 @@ catalog can also be captured from a running sandbox with `capture-catalog <port>
 ~~~powershell
 $primary = 'C:/Royder/packages/current-build/Royder.Primary.exe'
 $config = 'C:/Royder/state/primary.json'
-& $primary prepare-catalog $config C:/Dev/my-agent-worktree/ReSharperMcp.sln
+& $primary prepare-catalog $config C:/Dev/my-agent-worktree/Royder.sln
 & $primary serve $config
 ~~~
 
@@ -212,6 +212,12 @@ Build a package on the new Rider, verify it with `tests/headless/verify_on_deman
   own, and otherwise waited for the open and was refused with "This worktree already serves …": on 2026-12-09 a call
   for a file of a cfproj of `~/.claude` replaced its worktree's opening `ClaudeTooling.slnx` with the cfproj's own
   solution, whose folder holds the file more closely, and the calls naming `ClaudeTooling.slnx` were refused.
+- **When the file of an open solution is gone,** as after its checkout merged a branch that renames it, no answer says to
+  pass that solution (since 2027-01-01):
+  - Open in the private Rider: the primary closes it once no call uses it, within seconds. Until then a call for another
+    solution is refused, saying so and to send it again, and a call for the one that is gone is refused with the
+    solutions that the checkout has. While Rider is still opening it, the refusal says to `close_worktree` it first.
+  - Open in a desktop Rider: a call for another solution is refused, saying that only the user can close it there.
 - Every tool call is answered within `answerWithinSeconds`, 55 by default, since Claude Code gives up on an MCP call
   after 60 seconds and then tells the agent only "The operation timed out.". A cold open still running by then answers
   that the solution is still opening, how long the warm-up has run and what it waits for, such as Rider indexing it,
@@ -327,7 +333,8 @@ Build a package on the new Rider, verify it with `tests/headless/verify_on_deman
   project open, and answered `Nothing to close` when the cleanup had closed it first.
   A solution open in a desktop Rider it never closes: it answers an error, `This solution belongs to an ordinary
   Rider.`, after closing the private Rider's copy of that worktree if it had one. Another solution of a trusted worktree
-  in which a desktop Rider has a solution open gets `An ordinary Rider owns this worktree: <root>`.
+  in which a desktop Rider has a solution open gets `An ordinary Rider owns this worktree: <root>`, unless the file of the
+  open one is gone.
 - Each row of `/health`'s `solutions` says which Rider has the solution open, in `openIn`: `desktopRider` or
   `privateRider` (since 2026-11-29). The hub's review of a worktree for removal reads it, and tells Magnus to close in
   his Rider what is open there, rather than say the removal has Royder close it.
@@ -436,7 +443,7 @@ it open. Run with `--check-timeout` to verify a timed-out cold edit never execut
 is still applying past its timeout ends with the private Rider, lands nowhere, and is told of in the next answer: its
 primary runs with `ROYDER_FAULTS_FOR_SPECIFICATIONS=allowed`, which the private Rider
 inherits, so that the call can hold Rider's main thread and shorten its timeout by its `_meta`. `--check-solution-edit` verifies that a project added to an open solution's file
-joins the others. `--check-global-settings` verifies, with an everyday APPDATA of its own, that the private Rider
+joins the others. `--check-solution-rename` verifies that a solution renamed while it is open is served under its new name. `--check-global-settings` verifies, with an everyday APPDATA of its own, that the private Rider
 applies the everyday global settings over the file they inject. `--check-close-during-call` verifies that a call in
 flight in one worktree gets its real answer while another worktree's project closes: a rename that holds its backend's
 main thread while `close_worktree` closes the worktree opened first, whose backend relayed every call before 2026-12-07.

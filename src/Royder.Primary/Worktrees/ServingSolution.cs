@@ -12,6 +12,10 @@ sealed class ServingSolution(string name, string path, int toolCount, RiderEndpo
    /// <summary>The desktop Riders' endpoint, which answers for it: null for a solution of the private Rider.</summary>
    public RiderEndpoint? DesktopRiders { get; } = desktopRiders;
    public override int ToolCount { get; } = toolCount;
+
+   /// <summary>Whether its file no longer exists, though a Rider has it open, as after its checkout merged a branch that renamed it.</summary>
+   public bool FileIsGone => !File.Exists(FilePath);
+
    public override string WorkTree { get; } = RequestedPath.WorkTreeOf(Path.GetDirectoryName(path)) ?? Path.GetDirectoryName(path)!;
 
    public override string Absolute(string path)

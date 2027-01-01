@@ -212,6 +212,12 @@ Build a package on the new Rider, verify it with `tests/headless/verify_on_deman
   own, and otherwise waited for the open and was refused with "This worktree already serves …": on 2026-12-09 a call
   for a file of a cfproj of `~/.claude` replaced its worktree's opening `ClaudeTooling.slnx` with the cfproj's own
   solution, whose folder holds the file more closely, and the calls naming `ClaudeTooling.slnx` were refused.
+- **When the file of an open solution is gone,** as after its checkout merged a branch that renames it, no answer says to
+  pass that solution (since 2027-01-01):
+  - Open in the private Rider: the primary closes it once no call uses it, within seconds. Until then a call for another
+    solution is refused, saying so and to send it again, and a call for the one that is gone is refused with the
+    solutions that the checkout has. While Rider is still opening it, the refusal says to `close_worktree` it first.
+  - Open in a desktop Rider: a call for another solution is refused, saying that only the user can close it there.
 - Every tool call is answered within `answerWithinSeconds`, 55 by default, since Claude Code gives up on an MCP call
   after 60 seconds and then tells the agent only "The operation timed out.". A cold open still running by then answers
   that the solution is still opening, how long the warm-up has run and what it waits for, such as Rider indexing it,
@@ -327,7 +333,8 @@ Build a package on the new Rider, verify it with `tests/headless/verify_on_deman
   project open, and answered `Nothing to close` when the cleanup had closed it first.
   A solution open in a desktop Rider it never closes: it answers an error, `This solution belongs to an ordinary
   Rider.`, after closing the private Rider's copy of that worktree if it had one. Another solution of a trusted worktree
-  in which a desktop Rider has a solution open gets `An ordinary Rider owns this worktree: <root>`.
+  in which a desktop Rider has a solution open gets `An ordinary Rider owns this worktree: <root>`, unless the file of the
+  open one is gone.
 - Each row of `/health`'s `solutions` says which Rider has the solution open, in `openIn`: `desktopRider` or
   `privateRider` (since 2026-11-29). The hub's review of a worktree for removal reads it, and tells Magnus to close in
   his Rider what is open there, rather than say the removal has Royder close it.

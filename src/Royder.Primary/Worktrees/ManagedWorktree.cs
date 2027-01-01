@@ -95,7 +95,11 @@ sealed class ManagedWorktree(RegisteredWorktree registration, PendingWorktree op
    public void MarkCachesCorrupted() => _activity.Locked(it => it.CachesCorrupted = true);
 
    /// <summary>Whether Rider's model of the solution can't be trusted any more, and the project is to be opened again.</summary>
-   public bool NeedsReopening => SolutionFileChanged || CachesCorrupted;
+   /// <remarks>
+   ///   <see cref="SolutionFileChanged"/> doesn't notice a solution file that disappeared while Rider was opening it: it
+   ///   was gone already when the open was ready.
+   /// </remarks>
+   public bool NeedsReopening => SolutionFileChanged || SolutionFileIsGone || CachesCorrupted;
 
    public bool Ready => _activity.Locked(it => it.Ready);
    public TimeSpan IdleFor => _activity.Locked(it => clock.GetElapsedTime(it.LastUse));

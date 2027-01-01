@@ -54,6 +54,8 @@ plugin is a fork of.
   still works. If you change it, also change the names of the tools where your permissions and instructions have them,
   such as `mcp__royder__find_usages`.
 
+- The repository's address is https://github.com/mlidbom/Royder. The old address redirects to it.
+
 - `rename_symbol` now renames a parameter at the same position throughout its member's hierarchy, including
   sibling implementations, even when the spelling differs. The answer lists the members and identifies compiled
   ones that stay unchanged. Set `renameParameterInHierarchy` to false on the call or a batch item to rename
@@ -101,6 +103,9 @@ plugin is a fork of.
   and that `get_diagnostics`, or `inspect_code` with `changedSince`, reports those. It called itself a compile check.
 
 ### Fixed
+
+- When a checkout's solution file is renamed or deleted while a Rider has it open, the standalone primary says so, and what
+  to do to reach the checkout's other solution. It said to pass the solution whose file was gone.
 
 - Positions in a file that one sproj holds as a `None` item and another compiles, such as Compze's
   documentation examples, now resolve to the compiled copy, and edits there no longer hang Rider on

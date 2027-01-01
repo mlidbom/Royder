@@ -83,11 +83,7 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
          if(managementTarget == null && call.Tool == PrimaryToolCatalog.Close)
             return await ClosedByTheDeadline(call, path, worktrees.CloseUnregistered(path, CancellationToken.None)).caf();
          var target = managementTarget ?? throw new InvalidOperationException("Expected a configured main checkout or one of its linked worktrees.");
-         if(desktop.Any(it => RegisteredWorktree.SamePath(it.WorkTree, target.Root)))
-         {
-            await worktrees.YieldToOrdinaryRider(target.Root, call.Cancel).caf();
-            throw new InvalidOperationException($"An ordinary Rider owns this worktree: {target.Root}");
-         }
+         await RefuseIfAnOrdinaryRiderOwns(target, $"An ordinary Rider owns this worktree: {target.Root}").caf();
          if(call.Tool == PrimaryToolCatalog.Close)
             return await ClosedByTheDeadline(call, path, worktrees.CloseRequested(target, path, false, CancellationToken.None)).caf();
          var solution = await target.SolutionFor([], path, call.Cancel).caf();
@@ -116,14 +112,12 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
 
       async Task<JObject> InThePrivateRider(RegisteredWorktree worktree)
       {
-         if(desktop.Any(it => RegisteredWorktree.SamePath(it.WorkTree, worktree.Root)))
-         {
-            await worktrees.YieldToOrdinaryRider(worktree.Root, call.Cancel).caf();
-            throw new InvalidOperationException($"An ordinary Rider owns this worktree. Select its open solution: {worktree.Root}{(refusal == null ? "" : $". {refusal}")}");
-         }
+         await RefuseIfAnOrdinaryRiderOwns(worktree, $"An ordinary Rider owns this worktree. Select its open solution: {worktree.Root}{(refusal == null ? "" : $". {refusal}")}").caf();
          if(selector == null && absolutePaths.Any(path => worktrees.Registration(path) != worktree))
             return Rpc.ToolResult(call.Id, "The files belong to different worktrees. Send one worktree per call.", true);
-         var solutionPath = chosen?.FilePath ?? await worktrees.SolutionFor(worktree, absolutePaths, explicitPath, call.Cancel).caf();
+         var solutionPath = chosen is { FileIsGone: false }
+                               ? chosen.FilePath
+                               : await worktrees.SolutionFor(worktree, absolutePaths, selector == null ? null : explicitPath ?? chosen?.FilePath, call.Cancel).caf();
          if(selector == null)
          {
             var candidate = new ServingSolution(Path.GetFileNameWithoutExtension(solutionPath), solutionPath, 0, desktopRiders: null);
@@ -135,6 +129,19 @@ sealed class PrimaryRequests(PrimarySettings settings, OrdinaryRiders ordinary, 
          var use = await worktrees.Use(worktree, solutionPath, call.Deadline, call.Cancel).caf();
          var inThePrivateRider = new SolutionInThePrivateRider(solutionPath, call.Deadline.Elapsed - waitingSince);
          return await AnsweredByTheDeadline(call, ForwardToThePrivateRider(call, worktree, inThePrivateRider, use, edit), edit, worktree.Root, inThePrivateRider).caf();
+      }
+
+      // Throws when a desktop Rider has a solution of the worktree open, saying what to do: otherwise, unless its file is gone.
+      async Task RefuseIfAnOrdinaryRiderOwns(RegisteredWorktree worktree, string otherwise)
+      {
+         var owned = desktop.Where(it => RegisteredWorktree.SamePath(it.WorkTree, worktree.Root)).ToList();
+         if(owned.Count == 0) return;
+         await worktrees.YieldToOrdinaryRider(worktree.Root, call.Cancel).caf();
+         throw new InvalidOperationException(
+            owned.All(it => it.FileIsGone)
+               ? $"An ordinary Rider has '{owned[0].FilePath}' open, but that file no longer exists. Only the user can close it there: ask them to. "
+               + $"Until then, Royder opens no other solution of {worktree.Root}."
+               : otherwise);
       }
 
       string NotOpenable(string path) =>

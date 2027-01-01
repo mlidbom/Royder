@@ -32,15 +32,18 @@ public class When_the_callers_deadline_leaves_no_time_for_the_diagnostics_of_sev
 
 public class When_asking_for_the_diagnostics_at_a_position_of_several_files(TheSandboxWithTheFixtureSolution sandbox)
 {
+   static readonly string[] Files = ["Shapes/Circle.cs", "Shapes/Square.cs"];
+
    [XF] public void it_says_to_pass_one_file() =>
-      sandbox.McpServer.CallTool("get_diagnostics", new { filePaths = new[] { "Shapes/Circle.cs", "Shapes/Square.cs" }, position = new { line = 1, column = 1 } })
+      sandbox.McpServer.CallTool("get_diagnostics", new { filePaths = Files, position = new { line = 1, column = 1 } })
              .Must().Contain("'position' is in one file: pass that file alone, as filePath.");
 }
 
 public class When_a_call_names_no_file(TheSandboxWithTheFixtureSolution sandbox)
 {
+   static readonly string[] Tools = ["get_diagnostics", "get_file_errors", "list_symbols_in_file", "fix_usings", "format_file", "apply_suggestions"];
+
    [XF] public void each_tool_that_takes_files_says_what_to_pass() =>
-      new[] { "get_diagnostics", "get_file_errors", "list_symbols_in_file", "fix_usings", "format_file", "apply_suggestions" }
-        .Select(it => (Tool: it, Answer: sandbox.McpServer.CallTool(it, new {})))
-        .ToList().Must().Satisfy(it => it.All(tool => tool.Answer.ContainsOrdinal("No file to work on: pass filePath, or several as filePaths.")));
+      Tools.Select(it => (Tool: it, Answer: sandbox.McpServer.CallTool(it, new {})))
+           .ToList().Must().Satisfy(it => it.All(tool => tool.Answer.ContainsOrdinal("No file to work on: pass filePath, or several as filePaths.")));
 }

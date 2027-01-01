@@ -38,15 +38,18 @@ public class When_a_rename_changes_more_files_than_it_lists(TheSandboxWithTheFix
             foreach(var number in Enumerable.Range(1, 25))
                File.WriteAllText(Path.Combine(folder, $"Member{number}.cs"), $"namespace Shapes.Drawing.Crowding;\n\npublic sealed record Member{number}(Crowd Crowd);\n");
          });
-         sandbox.McpServer.WaitUntilRiderHasTakenInTheChangesOnDisk(sandbox.PathOf("Shapes/Circle.cs"), TimeSpan.FromMinutes(1));
+         WaitUntilRiderHasTakenThemIn();
          var preview = Call(dryRun: true);
          var answer = Call(dryRun: false);
          return new Observed(preview, answer, Directory.GetFiles(folder).Count(it => File.ReadAllText(it).ContainsOrdinal("Throng")));
       }
       finally
       {
-         sandbox.McpServer.ChangeOnDiskAndWaitForTheFileWatcher(() => Directory.Delete(folder, recursive: true));
+         Directory.Delete(folder, recursive: true);
+         WaitUntilRiderHasTakenThemIn();
       }
+
+      void WaitUntilRiderHasTakenThemIn() => sandbox.McpServer.WaitUntilRiderHasTakenInTheChangesOnDisk(sandbox.PathOf("Shapes/Circle.cs"), TimeSpan.FromMinutes(1));
 
       string Call(bool dryRun) => sandbox.McpServer.CallTool("rename_symbol", new { symbolName = "Shapes.Drawing.Crowding.Crowd", newName = "Throng", dryRun });
    }

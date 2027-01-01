@@ -13,6 +13,7 @@ namespace Royder.Specifications.Serving;
 public class When_an_argument_of_a_call_is_null_empty_or_of_another_type(TheSandboxWithTheFixtureSolution sandbox)
 {
    const string Circle = "Shapes/Circle.cs";
+   static readonly string[] ListOfKinds = ["type", "method"];
 
    [XF] public void each_tool_that_takes_a_position_says_that_a_null_line_is_missing() =>
       AnswersTo(new { filePath = Circle, line = (int?)null, column = 8 }).Must().Satisfy(it => it.All(answer => answer.Answer.ContainsOrdinal("'line' is missing: pass filePath, line and column")));
@@ -37,7 +38,7 @@ public class When_an_argument_of_a_call_is_null_empty_or_of_another_type(TheSand
              .Must().Be("find_usages: 'symbols[1].line' must be a whole number, not 4.5.");
 
    [XF] public void a_list_where_the_tool_takes_a_string_is_refused() =>
-      sandbox.McpServer.Refusal("search_symbol", new { query = "Circle", kinds = new[] { "type", "method" } }).Must().Be("search_symbol: 'kinds' must be a string, not [\"type\",\"method\"].");
+      sandbox.McpServer.Refusal("search_symbol", new { query = "Circle", kinds = ListOfKinds }).Must().Be("search_symbol: 'kinds' must be a string, not [\"type\",\"method\"].");
 
    [XF] public void a_string_that_says_a_number_or_a_boolean_is_taken_as_one() =>
       Answer("find_usages", new { filePath = Circle, line = "4", column = "21", excludeTests = "true" }).Must().Contain("class Circle — ");

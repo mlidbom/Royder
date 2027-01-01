@@ -228,8 +228,11 @@ public sealed class InspectCodeTool : IMcpAsyncTool, IMcpExpandableTool
       //bug: Not all of those inspections are left out. In the private Rider, which runs no solution-wide analysis, this line stood
       //   above UnusedMember.Global, "Method 'AppendFormatted' is never used", in Compze.Utilities'
       //   BoolAssert.AssertInterpolatedStringHandler.cs (2026-12-11). The method is used, by interpolated strings, which
-      //   ReSharper's finder misses (HandlerCallsInInterpolatedStrings). Find out which .Global inspections ReSharper runs without
-      //   the analysis, and how, and correct this line and the tool's description.
+      //   ReSharper's finder misses (HandlerCallsInInterpolatedStrings). In Royder.sln it stood above 4 (2027-01-01): a method that
+      //   nothing used, a type that the host creates by its name, a property that only Royder.Primary uses, which compiles its
+      //   file too, and a method that only a sproj outside the solution called. With that sproj in the solution, the last one went
+      //   away: so ReSharper looks for usages in the whole solution there, without the analysis. Find out which .Global
+      //   inspections it runs so, and how, and correct this line and the tool's description.
       answer.Append(solutionWideAnalysis == null
                            ? "With solution-wide analysis: its inspections, such as UnusedMember.Global, are in."
                            : $"Solution-wide analysis {solutionWideAnalysis}, so its inspections, such as UnusedMember.Global, are left out.").Append('\n');
